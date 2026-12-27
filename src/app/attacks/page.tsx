@@ -19,6 +19,10 @@ export default async function AttackPage() {
         do. They send their messages through the same door as honest agents, and each verdict is read from the
         database after the run.
       </p>
+      <p className="mt-2 max-w-[42em]">
+        <strong>Blocked</strong> means the message was refused. <strong>Caught</strong> means the network
+        proved who cheated and took away trust.
+      </p>
       <AttackLab />
       <MeasuredResults results={measuredResults()} />
     </>

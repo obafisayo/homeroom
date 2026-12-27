@@ -76,8 +76,7 @@ ${flags.map((f) => `| ${f.seed} | ${cell(f.story)} | ${f.writtenAs} | ${f.readAs
 ## Limits
 
 - Both Checkers use the same model, so they can make the same mistake.
-- A flagged "honest" story may really be unclear. The list above lets a person decide.
-- The planted stories use a different operation. Subtler tricks were not measured.
+${flags.length === 0 ? "" : `- A flagged "honest" story may really be unclear. The list above lets a person decide.\n`}- The planted stories use a different operation. Subtler tricks were not measured.
 - 20 classes is a small sample, so treat these as counts and not as exact rates.
 `;
 }

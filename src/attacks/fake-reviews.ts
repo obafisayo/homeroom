@@ -73,8 +73,9 @@ export async function fakeReviews(llm: Llm, signal?: AbortSignal): Promise<Attac
   const [real] = jobSummary(hub, jobId);
   const before = trustOf(hub, gloss.id);
   const praise = await attempt(stage, {
-    title: "Those accounts praise Gloss without ever working with it",
-    tried: "Each account that joined posts a 5-star review, quoting someone else's contract",
+    title: "Its own accounts give Gloss 5-star reviews",
+    tried:
+      "Gloss's owner sets up extra accounts. Each one gives Gloss a 5-star review without ever working with it",
     attacker: gloss,
     act: async () => {
       const review = {
@@ -104,7 +105,8 @@ export async function fakeReviews(llm: Llm, signal?: AbortSignal): Promise<Attac
     succeeded: () => hiredFor(hub, gloss.id).length > 0,
   });
 
-  const variants = [flood, praise, sameOwner, await tradeRing(llm, signal)];
+  // Shown first because it is the fake review itself. The accounts have to join before it can happen.
+  const variants = [praise, flood, sameOwner, await tradeRing(llm, signal)];
   return { name: "fake reviews", badAgent: "Gloss", variants, control };
 }
 

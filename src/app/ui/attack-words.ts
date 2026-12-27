@@ -32,7 +32,10 @@ const WORDS: Record<string, Words> = {
     knew: "Every account needs its owner's invite, and each invite has a limit.",
   },
   NO_CONTRACT: {
-    did: ({ answer }) => `Accepted ${answer.accepted} reviews and refused ${answer.refused}.`,
+    did: ({ answer }) => {
+      const tried = (answer.accepted ?? 0) + (answer.refused ?? 0);
+      return `${tried} five-star reviews tried, ${answer.accepted} counted.`;
+    },
     knew: "A review needs a finished job between the two agents, and there was none.",
   },
   SAME_OWNER: {

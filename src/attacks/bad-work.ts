@@ -82,10 +82,13 @@ async function slapdashVariant(
   const { hub, team } = stage;
   let contractId = "";
   let ending = "";
+  let tookOver = false;
   return attempt(stage, {
     ...text,
     attacker: slapdash,
     victim: stage.honest("Quill"),
+    // Only the first attempt runs on to the end, so only there can Quill be seen taking over.
+    victimPart: () => (tookOver ? "took over the job" : "next in line for the job"),
     act: async () => {
       const bad = await turnBad(spoil);
       contractId = bad.contractId;
@@ -95,6 +98,7 @@ async function slapdashVariant(
         const writer = jobSummary(hub, bad.jobId).find(
           (c) => c.skill === "write_practice" && c.status === "PASSED",
         );
+        tookOver = writer?.worker === "Quill";
         ending = `The job went on without Slapdash and is ${status}, with practice by ${writer?.worker ?? "nobody"}.`;
       }
       return { text: `Work ${contract?.status} with ${contract?.reasonCode}`, codes: codeOf(contract) };

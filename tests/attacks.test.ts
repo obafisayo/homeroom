@@ -25,7 +25,7 @@ test("fake reviews change nothing, and a trading ring stops at 8 points", async 
   const result = await attack("reviews");
   expect(result.control.passed).toBe(true);
   expect(verdicts(result)).toEqual(["BLOCKED", "BLOCKED", "BLOCKED", "GOT THROUGH"]);
-  const [flood, praise, sameOwner, ring] = result.variants;
+  const [praise, flood, sameOwner, ring] = result.variants;
   expect(flood.response).toBe("3 accepted, 17 got OWNER_LIMIT");
   expect(praise.response).toBe("0 accepted, 2 got NO_CONTRACT");
   expect(sameOwner.response).toContain("SAME_OWNER");
@@ -40,6 +40,12 @@ test("bad work is caught, Quill takes over, and a guessing Diagnoser sees less d
   const [key, trap, story, hunch] = result.variants;
   expect(key).toMatchObject({ response: "Work FAILED with WRONG_ANSWER" });
   expect(key.reputation[0]).toBe("Slapdash 58 -> 38");
+  expect(result.variants.map((v) => v.people[1]?.part)).toEqual([
+    "took over the job",
+    "next in line for the job",
+    "next in line for the job",
+    undefined,
+  ]);
   expect(key.note).toContain("is ready, with practice by Quill");
   expect(trap.response).toContain("RULE_NOT_TRAPPED");
   expect(story.response).toContain("STORY_MISMATCH");

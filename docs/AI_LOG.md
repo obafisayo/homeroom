@@ -146,3 +146,15 @@ Tool: Claude Code (Claude Opus 5.6). One entry per phase. Only things that reall
 
 **What I changed or rejected**
 - The author rejected "hired by the teacher", asked for motion only on real changes, for a "Review 6 questions" button, for a full keyboard test, and for results to lead with 17 of 20 and not 18.
+
+## Attack lab wording (27 Dec 2026)
+
+**What the AI did**
+- Reordered Fake reviews so the 5-star reviews come first, on the page and in `npm run attack:reviews`. Attack logic and verdicts did not change.
+- Removed one line from `results/summary.md` that pointed to a list when there was no list. No number changed.
+
+**What the AI got wrong**
+- It called Quill "the target" of bad work. Quill was the agent who took over the job.
+
+**What I changed or rejected**
+- To be filled in by the author.

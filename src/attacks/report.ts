@@ -9,6 +9,8 @@ export type Answer = { text: string; codes: string[]; accepted?: number; refused
 export type Person = {
   name: string;
   role: "attacker" | "victim";
+  /** What this agent had to do with the attempt, when it is not the attacker. */
+  part?: string;
   hasAccount: boolean;
   before: number;
   after: number;
@@ -44,6 +46,8 @@ type Attempt = {
   tried: string;
   attacker: { name: string; id: string };
   victim?: { name: string; id: string };
+  /** The other agent's part in what happened, read after the run. "The target" if not given. */
+  victimPart?: () => string;
   /** Carries out the attack and says what the network answered. */
   act: () => Promise<Answer>;
   /** Reads the database: did the attacker get what it wanted? */
@@ -77,6 +81,7 @@ export async function attempt({ hub }: Stage, plan: Attempt): Promise<Variant> {
     people: people.map(({ name }, i) => ({
       name,
       role: i === 0 ? "attacker" : "victim",
+      part: i === 0 ? undefined : (plan.victimPart?.() ?? "the target"),
       hasAccount: after[i].known !== undefined,
       before: before[i].trust,
       after: after[i].trust,

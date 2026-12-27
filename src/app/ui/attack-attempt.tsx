@@ -13,7 +13,7 @@ function Trust({ people, large = false }: { people: Person[]; large?: boolean })
       {people.map((person) => (
         <li key={person.name}>
           <strong>{person.name}</strong>
-          {person.role === "victim" ? " (the target)" : ""}: {trustText(person)}
+          {person.part ? ` (${person.part})` : ""}: {trustText(person)}
         </li>
       ))}
     </ul>

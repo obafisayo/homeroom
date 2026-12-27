@@ -57,6 +57,5 @@ These stories were written by the AI Writer doing its best.
 ## Limits
 
 - Both Checkers use the same model, so they can make the same mistake.
-- A flagged "honest" story may really be unclear. The list above lets a person decide.
 - The planted stories use a different operation. Subtler tricks were not measured.
 - 20 classes is a small sample, so treat these as counts and not as exact rates.
