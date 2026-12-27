@@ -1,3 +1,74 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+@layer base {
+  body {
+    @apply bg-paper font-sans text-body text-ink antialiased;
+  }
+  table {
+    font-variant-numeric: tabular-nums;
+  }
+  :focus-visible {
+    outline: 3px solid #1f4fbf;
+    outline-offset: 2px;
+  }
+  mark {
+    @apply rounded-sm bg-mistake text-ink;
+  }
+}
+
+@layer components {
+  .button {
+    @apply inline-flex min-h-11 items-center justify-center rounded border border-action bg-action px-5 font-bold text-white;
+  }
+  .button:hover {
+    @apply bg-[#183F99];
+  }
+  .button:disabled {
+    @apply cursor-not-allowed border-line bg-transparent text-quiet;
+  }
+  .button-stop {
+    @apply border-ink bg-ink;
+  }
+  .button-stop:hover {
+    @apply bg-[#26365C];
+  }
+  .link {
+    @apply font-bold text-action underline underline-offset-4;
+  }
+
+  /* Squared paper, behind the class table only. */
+  .squared {
+    background-image:
+      linear-gradient(#e6ecf5 1px, transparent 1px), linear-gradient(90deg, #e6ecf5 1px, transparent 1px);
+    background-size: 20px 20px;
+  }
+
+  /* The highlighter is drawn across once, when the mistake is found. */
+  .drawn {
+    background: linear-gradient(#ffe75c, #ffe75c) no-repeat 0 0 / 100% 100%;
+    animation: draw 600ms ease-out;
+  }
+  .settled {
+    animation: settle 700ms ease-out;
+  }
+}
+
+@keyframes draw {
+  from {
+    background-size: 0 100%;
+  }
+}
+@keyframes settle {
+  from {
+    background-color: #dbe5f8;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .drawn,
+  .settled {
+    animation: none;
+  }
+}

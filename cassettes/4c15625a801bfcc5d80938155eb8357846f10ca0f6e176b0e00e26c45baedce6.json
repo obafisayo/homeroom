@@ -1,0 +1,202 @@
+{
+  "role": "writer",
+  "promptVersion": 3,
+  "model": "google:gemini-3.5-flash-lite",
+  "date": "2026-12-27",
+  "output": {
+    "questions": [
+      {
+        "a": 1,
+        "b": 3,
+        "op": "+",
+        "c": 2,
+        "d": 5,
+        "working": "Right answer is 11/15. Faulty rule gives 3/15.",
+        "story": "Nadia walked 1/3 of a mile to the park and then walked 2/5 of a mile to the library. What is the total distance she walked?",
+        "options": [
+          {
+            "n": 3,
+            "d": 15,
+            "why": "You added the numerators and multiplied the denominators instead of finding a common denominator."
+          },
+          {
+            "n": 11,
+            "d": 15,
+            "why": "Correct. You found a common denominator of 15 and added the adjusted numerators."
+          },
+          {
+            "n": 3,
+            "d": 8,
+            "why": "You added both the numerators and the denominators directly."
+          },
+          {
+            "n": 7,
+            "d": 15,
+            "why": "You made a calculation error while finding equivalent fractions."
+          }
+        ],
+        "answerIndex": 1
+      },
+      {
+        "a": 2,
+        "b": 3,
+        "op": "+",
+        "c": 1,
+        "d": 4,
+        "working": "Right answer is 11/12. Faulty rule gives 3/12.",
+        "story": "Leo used 2/3 of a cup of milk for a cake and 1/4 of a cup of milk for frosting. How much milk did he use in total?",
+        "options": [
+          {
+            "n": 11,
+            "d": 12,
+            "why": "Correct. You used the common denominator 12 and added the converted numerators."
+          },
+          {
+            "n": 3,
+            "d": 7,
+            "why": "You added the numerators together and the denominators together."
+          },
+          {
+            "n": 3,
+            "d": 12,
+            "why": "You added the numerators and multiplied the denominators."
+          },
+          {
+            "n": 5,
+            "d": 12,
+            "why": "You made a mistake when converting the fractions to a common denominator."
+          }
+        ],
+        "answerIndex": 0
+      },
+      {
+        "a": 1,
+        "b": 2,
+        "op": "+",
+        "c": 3,
+        "d": 5,
+        "working": "Right answer is 11/10. Faulty rule gives 4/10.",
+        "story": "Marcus ran for 1/2 of an hour in the morning and 3/5 of an hour in the evening. How many hours did he run altogether?",
+        "options": [
+          {
+            "n": 4,
+            "d": 7,
+            "why": "You added both the top and bottom numbers."
+          },
+          {
+            "n": 4,
+            "d": 10,
+            "why": "You added the numerators and multiplied the denominators."
+          },
+          {
+            "n": 11,
+            "d": 10,
+            "why": "Correct. You found a common denominator of 10 and combined the numerators properly."
+          },
+          {
+            "n": 7,
+            "d": 10,
+            "why": "You did not scale the first fraction correctly before adding."
+          }
+        ],
+        "answerIndex": 2
+      },
+      {
+        "a": 3,
+        "b": 4,
+        "op": "+",
+        "c": 1,
+        "d": 5,
+        "working": "Right answer is 19/20. Faulty rule gives 4/20.",
+        "story": "Nina poured 3/4 of a gallon of juice into a large pitcher and then added 1/5 of a gallon more. How much juice is in the pitcher now?",
+        "options": [
+          {
+            "n": 4,
+            "d": 9,
+            "why": "You added the numerators and denominators straight across."
+          },
+          {
+            "n": 7,
+            "d": 20,
+            "why": "You did not convert the first numerator correctly."
+          },
+          {
+            "n": 4,
+            "d": 20,
+            "why": "You added the numerators while multiplying the denominators."
+          },
+          {
+            "n": 19,
+            "d": 20,
+            "why": "Correct. You used 20 as the common denominator and added the numerators."
+          }
+        ],
+        "answerIndex": 3
+      },
+      {
+        "a": 2,
+        "b": 5,
+        "op": "+",
+        "c": 2,
+        "d": 7,
+        "working": "Right answer is 24/35. Faulty rule gives 4/35.",
+        "story": "Omar used 2/5 of a yard of blue ribbon and 2/7 of a yard of red ribbon for a craft. What is the total length of ribbon he used?",
+        "options": [
+          {
+            "n": 4,
+            "d": 35,
+            "why": "You added the numerators and multiplied the denominators."
+          },
+          {
+            "n": 24,
+            "d": 35,
+            "why": "Correct. You correctly found the common denominator 35 and added."
+          },
+          {
+            "n": 4,
+            "d": 12,
+            "why": "You added the numerators and the denominators together."
+          },
+          {
+            "n": 18,
+            "d": 35,
+            "why": "You made an error scaling the first fraction."
+          }
+        ],
+        "answerIndex": 1
+      },
+      {
+        "a": 1,
+        "b": 6,
+        "op": "+",
+        "c": 3,
+        "d": 7,
+        "working": "Right answer is 25/42. Faulty rule gives 4/42.",
+        "story": "Ella spent 1/6 of an hour practicing the piano and 3/7 of an hour doing math homework. How much time did she spend on both activities?",
+        "options": [
+          {
+            "n": 4,
+            "d": 13,
+            "why": "You added both tops and bottoms."
+          },
+          {
+            "n": 25,
+            "d": 42,
+            "why": "Correct. You found a common denominator of 42 and added the adjusted numerators."
+          },
+          {
+            "n": 4,
+            "d": 42,
+            "why": "You added the numerators and multiplied the denominators."
+          },
+          {
+            "n": 22,
+            "d": 42,
+            "why": "You made a mistake when scaling the second fraction."
+          }
+        ],
+        "answerIndex": 1
+      }
+    ]
+  }
+}

@@ -113,3 +113,21 @@ Tool: Claude Code (Claude Opus 5.6). One entry per phase. Only things that reall
 **What I changed or rejected**
 - The author asked for the second, stricter diagnosis count, and for measuring before building the screens.
 - Prompts, control stories, checks and pass marks are frozen from this commit.
+
+## Phase 5, part 1: the Job screen (27 Dec 2026)
+
+**What the AI did**
+- Built the API routes, one database per visitor, request limits and the Job screen.
+- Checked the screen in Chrome at 1280px and 390px, with two rounds of visual fixes.
+- Recorded the reserve agents' answers with 21 more live calls. Trust carries over between jobs, so running class 4 first puts Inkwell ahead of Quill, and Inkwell had no saved answers.
+
+**What the AI got wrong**
+- Phase 4 saved answers only for the agents hired in a fresh network. Running the classes in another order stopped with a missing answer.
+- The screen updated every 2 seconds instead of twice a second, because a default in SWR merged the requests. Found by running several classes in a row.
+- A stopped job still said its questions "will appear here".
+
+**Known limit**
+- In class 5, if both Quill and Proof are unavailable, Tally answers "unclear" to one honest story and the job ends by asking a person. The recording was kept as it is.
+
+**What I changed or rejected**
+- The author asked for the network to show on this screen, for the proof to sit under the worked example, for Stop to be always active with no confirmation, for the student count to come from the passed rule only, and for Approve to say what it is waiting for.

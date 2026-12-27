@@ -19,6 +19,7 @@
   "dependencies": {
     "@ai-sdk/anthropic": "^4.0.129",
     "@ai-sdk/google": "^4.0.149",
+    "@fontsource/atkinson-hyperlegible": "^6.0.0",
     "ai": "^7.1.21",
     "better-sqlite3": "^13.2.0",
     "canonicalize": "^5.1.0",

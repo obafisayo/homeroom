@@ -115,6 +115,8 @@ src/
     log.ts           event log
     seed.ts          owners, agents, class
     progress.ts      what a job needs next, and its summary
+    view.ts          what the teacher's screen may see
+    view-team.ts     who was hired, by whom, why, and the trust change
   agents/
     client.ts        holds the private key, signs, sends
     keys.ts          creates and loads private keys in data/keys
@@ -137,7 +139,13 @@ src/
     trials.ts        one diagnosis, one honest set, one attack
     summary.ts       turns the rows into summary.md
     index.ts         command line entry
+  server/            runs the network for a visitor
+    visitor.ts       cookie, one database per visitor, 6-hour clean-up
+    run.ts           starts a job, stops it, adds the visible pause
+    http.ts          size limits and clear errors
+    limits.ts        request rate limits
   app/               pages and API routes
+    ui/              the parts of the screens
 cassettes/           saved AI responses
 results/             attack and accuracy numbers
 docs/                ONE_PAGER.md, AI_LOG.md, DEMO_SCRIPT.md
@@ -469,8 +477,8 @@ Show counts such as "17 of 20", not only percentages. Include the model name and
 |---|---|
 | `POST /api/hub` | Signed envelopes from any agent |
 | `POST /api/jobs` | Teacher starts a job |
-| `GET /api/state?after=seq` | Agents, job, contracts, new events. UI polls each second |
-| `POST /api/control` | `pause`, `resume`, `stopAll`, `resumeAll`, `resetTrust`, `approve`, each with a reason |
+| `GET /api/state?after=seq` | Agents, job, contracts, new events. UI polls twice a second while agents work, else every 2 seconds. Never returns `ruleName` or `followsRule` |
+| `POST /api/control` | `pause`, `resume`, `stopAll`, `resumeAll`, `resetTrust`, `approve`, each with a reason. `stopAll` uses "Stopped by the teacher" if none is given; `note` adds a note afterwards, logged as `STOP_NOTE` |
 | `POST /api/attacks/[name]` | Runs one attack in its own database |
 | `POST /api/reset` | Fresh start for this visitor |
 
@@ -482,9 +490,11 @@ Each visitor gets a random cookie and their own SQLite file, so judges cannot af
 3. **Attack lab** (`/attacks`): three cards, each with Run, the four-line result and the control result.
 4. **Activity** (`/activity`): who, what, why and result, with a filter for refused actions.
 
-A **Stop everything** button sits in the header of every page. It must halt a job in the middle of an AI call.
+A **Stop everything** button sits in the header of every page. It must halt a job in the middle of an AI call. It is always active and stops at once, with no confirmation. A stopped notice then offers Resume and an optional note.
 
-Design: calm and school-like, off-white background, dark ink, one accent colour, green and red only for pass and fail. Every status needs a word as well as a colour. Must be readable at 1280px in a screen recording.
+Design: a maths teacher's marked workbook. Cool white page, navy ink, one blue for buttons and links, navy for Stop. Highlighter yellow means only the class's mistake, and appears only after the hub passes the rule. Green and red mean only pass and fail, always with a word. Every fraction is stacked. Font: Atkinson Hyperlegible from `@fontsource`, so it works offline. Must be readable at 1280px in a screen recording and at 390px on a phone.
+
+In the UI only, each recorded AI step pauses for 1.5 seconds so people can follow it, and is labelled "Recorded AI response".
 
 ---
 
@@ -543,7 +553,7 @@ Build `src/agents`. Make one test call first to confirm the model. Then add `npm
 
 **Checks**
 - [ ] `LLM_MODE=live npm run demo` finishes with a real model on 3 different classes. On Windows, set the mode in `.env.local`
-- [ ] `npm run record` saves 5 classes, one for each rule
+- [ ] `npm run record` saves 5 classes, one for each rule, and the same classes with the reserve agents
 - [ ] With no key and no internet, `npm run demo` works from saved responses
 - [ ] A missing saved response gives a clear error
 - [ ] Prompts contain no real names, checked by a test

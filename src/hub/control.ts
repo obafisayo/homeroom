@@ -55,6 +55,9 @@ export const stopAll = (hub: Hub, reason: string): Reply =>
 export const resumeAll = (hub: Hub, reason: string): Reply =>
   act(hub, "RESUME_ALL", reason, {}, () => undefined);
 
+/** Lets a person say more after stopping. It changes nothing except the log. */
+export const addNote = (hub: Hub, note: string): Reply => act(hub, "STOP_NOTE", note, {}, () => undefined);
+
 export const pause = (hub: Hub, agentId: string, reason: string): Reply =>
   act(hub, "PAUSE", reason, { agentId }, () => {
     if (mustFind(hub, agentId).status !== "active")

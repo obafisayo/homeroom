@@ -10,7 +10,7 @@ export const GROUP_MIN_MATCHES = 8;
 export type Coverage = { wrong: number; matched: number; coverage: number };
 export type Verdict = "PASSED" | "FAILED" | "NOT_ENOUGH_EVIDENCE";
 
-function matches(rule: Rule, question: Question, given: Fraction): boolean {
+export function matches(rule: Rule, question: Question, given: Fraction): boolean {
   const predicted = applyRule(rule, question);
   return predicted !== null && sameValue(predicted, given);
 }

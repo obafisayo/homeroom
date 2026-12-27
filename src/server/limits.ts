@@ -1,0 +1,40 @@
+type Window = { start: number; count: number };
+
+/** Counts actions per key in fixed windows. Kept in memory, because one server runs the whole app. */
+export class RateLimit {
+  private readonly windows = new Map<string, Window>();
+
+  constructor(
+    private readonly max: number,
+    private readonly perMs: number,
+    private readonly now: () => number = Date.now,
+  ) {}
+
+  private current(key: string): Window {
+    const known = this.windows.get(key);
+    if (known && this.now() - known.start < this.perMs) return known;
+    if (this.windows.size > 10_000) this.windows.clear(); // Never let the counter itself fill the memory.
+    const fresh = { start: this.now(), count: 0 };
+    this.windows.set(key, fresh);
+    return fresh;
+  }
+
+  /** Uses one turn. False means wait. */
+  take(key: string): boolean {
+    return ++this.current(key).count <= this.max;
+  }
+
+  isFull(key: string): boolean {
+    return this.current(key).count >= this.max;
+  }
+}
+
+const MINUTE = 60_000;
+export const LIMITS = {
+  newVisitors: new RateLimit(40, 10 * MINUTE),
+  jobs: new RateLimit(12, MINUTE),
+  control: new RateLimit(30, MINUTE),
+  hub: new RateLimit(120, MINUTE),
+  /** Refused messages are logged, so they get their own small limit. Junk cannot fill the log. */
+  hubRefusals: new RateLimit(20, 10 * MINUTE),
+};

@@ -1,0 +1,202 @@
+{
+  "role": "writer",
+  "promptVersion": 3,
+  "model": "google:gemini-3.5-flash-lite",
+  "date": "2026-12-27",
+  "output": {
+    "questions": [
+      {
+        "a": 1,
+        "b": 3,
+        "op": "*",
+        "c": 2,
+        "d": 5,
+        "working": "Right answer is 2/15. Faulty rule gives 5/6.",
+        "story": "Nadia has a piece of fabric that is 1/3 of a yard long and uses 2/5 of it for a craft project. What fraction of a yard does she use?",
+        "options": [
+          {
+            "n": 5,
+            "d": 6,
+            "why": "You cross-multiplied the fractions instead of multiplying straight across."
+          },
+          {
+            "n": 2,
+            "d": 15,
+            "why": "Correct! You multiplied the tops together and the bottoms together."
+          },
+          {
+            "n": 3,
+            "d": 8,
+            "why": "You added the numbers instead of multiplying."
+          },
+          {
+            "n": 1,
+            "d": 5,
+            "why": "This is not the correct product for these fractions."
+          }
+        ],
+        "answerIndex": 1
+      },
+      {
+        "a": 3,
+        "b": 4,
+        "op": "*",
+        "c": 1,
+        "d": 3,
+        "working": "Right answer is 3/12 which simplifies to 1/4. Faulty rule gives 9/4.",
+        "story": "Leo baked a pan of cornbread and ate 3/4 of it. Later, Marcus ate 1/3 of that remaining portion. What fraction of the whole pan did Marcus eat?",
+        "options": [
+          {
+            "n": 1,
+            "d": 4,
+            "why": "Correct! You multiplied straight across and simplified the fraction."
+          },
+          {
+            "n": 9,
+            "d": 4,
+            "why": "You cross-multiplied the fractions instead of multiplying straight across."
+          },
+          {
+            "n": 4,
+            "d": 7,
+            "why": "You added the tops and bottoms together."
+          },
+          {
+            "n": 3,
+            "d": 7,
+            "why": "This is incorrect for multiplying these fractions."
+          }
+        ],
+        "answerIndex": 0
+      },
+      {
+        "a": 2,
+        "b": 5,
+        "op": "*",
+        "c": 3,
+        "d": 4,
+        "working": "Right answer is 6/20 which simplifies to 3/10. Faulty rule gives 8/15.",
+        "story": "Nina filled a jug with 2/5 of a gallon of juice and then drank 3/4 of that amount. How much juice in gallons did she drink?",
+        "options": [
+          {
+            "n": 5,
+            "d": 9,
+            "why": "You added the numbers instead of multiplying."
+          },
+          {
+            "n": 8,
+            "d": 15,
+            "why": "You cross-multiplied the fractions instead of multiplying straight across."
+          },
+          {
+            "n": 3,
+            "d": 10,
+            "why": "Correct! You multiplied straight across and simplified the result."
+          },
+          {
+            "n": 1,
+            "d": 4,
+            "why": "This value does not match the product of the fractions."
+          }
+        ],
+        "answerIndex": 2
+      },
+      {
+        "a": 1,
+        "b": 2,
+        "op": "*",
+        "c": 4,
+        "d": 5,
+        "working": "Right answer is 4/10 which simplifies to 2/5. Faulty rule gives 5/8.",
+        "story": "Omar had 1/2 of a box of cereal left and shared 4/5 of that amount with his brother. What fraction of the whole box did his brother get?",
+        "options": [
+          {
+            "n": 5,
+            "d": 8,
+            "why": "You cross-multiplied the fractions instead of multiplying straight across."
+          },
+          {
+            "n": 5,
+            "d": 7,
+            "why": "You added the numerators and denominators incorrectly."
+          },
+          {
+            "n": 1,
+            "d": 3,
+            "why": "This is not the correct product."
+          },
+          {
+            "n": 2,
+            "d": 5,
+            "why": "Correct! You multiplied the numerators and denominators straight across and simplified."
+          }
+        ],
+        "answerIndex": 3
+      },
+      {
+        "a": 3,
+        "b": 5,
+        "op": "*",
+        "c": 2,
+        "d": 3,
+        "working": "Right answer is 6/15 which simplifies to 2/5. Faulty rule gives 9/10.",
+        "story": "Ella read 3/5 of a storybook on Saturday and finished 2/3 of that part on Sunday. What fraction of the whole book did she read on Sunday?",
+        "options": [
+          {
+            "n": 9,
+            "d": 10,
+            "why": "You cross-multiplied the fractions instead of multiplying straight across."
+          },
+          {
+            "n": 2,
+            "d": 5,
+            "why": "Correct! You multiplied straight across and simplified the fraction."
+          },
+          {
+            "n": 5,
+            "d": 8,
+            "why": "You added the numbers instead of multiplying them."
+          },
+          {
+            "n": 1,
+            "d": 5,
+            "why": "This calculation is incorrect for these fractions."
+          }
+        ],
+        "answerIndex": 1
+      },
+      {
+        "a": 1,
+        "b": 4,
+        "op": "*",
+        "c": 4,
+        "d": 5,
+        "working": "Right answer is 4/20 which simplifies to 1/5. Faulty rule gives 5/16.",
+        "story": "Marcus bought 1/4 of a pound of trail mix and ate 4/5 of it during his hike. What fraction of a pound did he eat?",
+        "options": [
+          {
+            "n": 5,
+            "d": 9,
+            "why": "You added the numbers instead of multiplying."
+          },
+          {
+            "n": 1,
+            "d": 5,
+            "why": "Correct! You multiplied straight across and simplified the answer."
+          },
+          {
+            "n": 5,
+            "d": 16,
+            "why": "You cross-multiplied the fractions instead of multiplying straight across."
+          },
+          {
+            "n": 3,
+            "d": 10,
+            "why": "This is not the right product of the fractions."
+          }
+        ],
+        "answerIndex": 1
+      }
+    ]
+  }
+}

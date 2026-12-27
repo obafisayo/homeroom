@@ -1,0 +1,49 @@
+"use client";
+
+import useSWR, { mutate } from "swr";
+import type { Op } from "@/core/questions";
+import type { ClassTable, TeacherView } from "@/hub/view";
+
+export type State = TeacherView & {
+  recorded: boolean;
+  running: boolean;
+  problem: string | null;
+  classes: { number: number; op: Op }[];
+};
+
+const STATE = "/api/state";
+export const UNREACHABLE = "Homeroom cannot be reached. Check that the server is running.";
+
+async function read<T>(url: string, options?: RequestInit): Promise<T> {
+  const response = await fetch(url, options).catch(() => {
+    throw new Error(UNREACHABLE);
+  });
+  const data = await response.json().catch(() => ({ error: UNREACHABLE }));
+  if (!response.ok) throw new Error(data.error ?? UNREACHABLE);
+  return data as T;
+}
+
+/** Asks twice a second while agents work, and every two seconds otherwise. */
+export const useNetwork = () =>
+  useSWR<State, Error>(STATE, read, {
+    refreshInterval: (state) => (state?.running ? 500 : 2000),
+    dedupingInterval: 200, // The default of 2 seconds would swallow three polls out of four.
+    errorRetryInterval: 2000,
+  });
+
+export const useClass = (classNumber: number | null) =>
+  useSWR<ClassTable, Error>(classNumber === null ? null : `${STATE}?class=${classNumber}`, read, {
+    revalidateOnFocus: false,
+  });
+
+/** Sends one action, then shows the result at once. Returns a problem to show, or null. */
+export async function act(path: "/api/jobs" | "/api/control", body: object): Promise<string | null> {
+  try {
+    const headers = { "content-type": "application/json" };
+    await read(path, { method: "POST", headers, body: JSON.stringify(body) });
+    await mutate(STATE);
+    return null;
+  } catch (error) {
+    return error instanceof Error ? error.message : UNREACHABLE;
+  }
+}

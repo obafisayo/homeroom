@@ -1,20 +1,32 @@
-import { mkdirSync } from "node:fs";
-import path from "node:path";
-import Database from "better-sqlite3";
+import { RECORDED_CLASSES } from "@/agents/team";
+import { TABLE_RULES } from "@/core/questions";
+import { previewClass, teacherView } from "@/hub/view";
+import { HttpError, respond } from "@/server/http";
+import { usesRecordings } from "@/server/run";
+import { currentVisitor } from "@/server/visitor";
 
-export const runtime = "nodejs";
-export const dynamic = "force-dynamic";
-
-/** Phase 0 only: proves an API route can open a SQLite file. Phase 5 replaces the body. */
-export function GET() {
-  const folder = path.join(process.cwd(), "data");
-  mkdirSync(folder, { recursive: true });
-  const db = new Database(path.join(folder, "setup.sqlite"));
-  try {
-    db.pragma("user_version = 1"); // a real write, so a read-only disk fails here
-    const row = db.prepare("select sqlite_version() as version").get();
-    return Response.json({ ok: true, sqlite: row });
-  } finally {
-    db.close();
-  }
+/** ?class=2 shows a class before any job. Otherwise it is everything the screens need. */
+export function GET(request: Request) {
+  return respond(async () => {
+    const query = new URL(request.url).searchParams;
+    const wanted = query.get("class");
+    if (wanted !== null) {
+      const choice = RECORDED_CLASSES.find((c) => String(c.classSeed) === wanted);
+      if (!choice) throw new HttpError(404, "There is no such class.");
+      return previewClass(choice.classSeed, choice.ruleName);
+    }
+    const { hub, run } = await currentVisitor({ create: true });
+    const after = query.get("after");
+    const seq = after === null ? null : Number(after);
+    if (seq !== null && !Number.isSafeInteger(seq)) throw new HttpError(400, "after must be a whole number.");
+    const view = teacherView(hub, seq);
+    const mine = view.job && run?.jobId === view.job.id ? run : null;
+    return {
+      ...view,
+      recorded: usesRecordings(),
+      running: mine?.active ?? false,
+      problem: mine?.problem ?? null,
+      classes: RECORDED_CLASSES.map((c) => ({ number: c.classSeed, op: TABLE_RULES[c.ruleName].op })),
+    };
+  });
 }

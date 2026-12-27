@@ -1,0 +1,63 @@
+"use client";
+
+import { useState } from "react";
+import { act, type State, useNetwork } from "./network";
+import { DOING, TO_HIRE } from "./words";
+
+/** One line on who is working at this moment. */
+export function workingNow({ stopped, job, running }: State): string {
+  if (stopped) return "Everything is stopped";
+  if (job?.workingNow) return `${job.workingNow.name} ${DOING[job.workingNow.skill]}`;
+  if (running && job?.hiring) return `${job.hiring.name} is hiring ${TO_HIRE[job.hiring.skill]}`;
+  if (job?.status === "ready") return "Finished, ready for you to approve";
+  if (job?.status === "approved") return "Finished and approved";
+  return "Nobody is working";
+}
+
+/** Always active. One press stops at once, with nothing to confirm. */
+function StopButton() {
+  const { data } = useNetwork();
+  const [problem, setProblem] = useState<string | null>(null);
+  // Resume is not put in this spot, or a double click would stop and start again.
+  if (data?.stopped) return <p className="font-bold">Everything is stopped</p>;
+  const stop = async () => {
+    setProblem(await act("/api/control", { action: "stopAll" }));
+    document.getElementById("stopped")?.focus();
+  };
+  return (
+    <div className="text-right">
+      <button type="button" className="button button-stop whitespace-nowrap" onClick={stop}>
+        Stop everything
+      </button>
+      {problem && (
+        <p role="alert" className="mt-1 text-note text-fail">
+          Not stopped: {problem}
+        </p>
+      )}
+    </div>
+  );
+}
+
+export function Header() {
+  return (
+    <header className="border-b border-line">
+      <div className="mx-auto flex min-h-[68px] max-w-[1216px] items-center justify-between px-4 md:px-8">
+        <p className="text-section font-bold">Homeroom</p>
+        <div className="hidden md:block">
+          <StopButton />
+        </div>
+      </div>
+    </header>
+  );
+}
+
+/** On a phone, who is working and how to stop them stay in reach of a thumb. */
+export function PhoneBar() {
+  const { data } = useNetwork();
+  return (
+    <div className="fixed inset-x-0 bottom-0 z-20 flex min-h-[72px] items-center justify-between gap-3 border-t border-ink bg-white px-4 py-3 md:hidden">
+      {!data?.stopped && <p className="text-note font-bold">{data ? workingNow(data) : "Loading"}</p>}
+      <StopButton />
+    </div>
+  );
+}

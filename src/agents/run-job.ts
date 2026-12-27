@@ -7,6 +7,7 @@ import type { Reading } from "../core/readings";
 import { type Rule, showWorking, workingAsText } from "../core/rule";
 import type { Diagnosis } from "../core/schemas";
 import { disagreements } from "../hub/checking";
+import { pause } from "../hub/control";
 import { hiddenTest, jobSummary } from "../hub/progress";
 import { CAST, openNetwork } from "../hub/seed";
 import { loadKeys } from "./keys";
@@ -32,8 +33,12 @@ function printQuestion(question: PracticeQuestion, rule: Rule, index: number): v
 
 const showSum = (sum: Reading) => (sum ? `${sum.a}/${sum.b} ${sum.op} ${sum.c}/${sum.d}` : "unclear");
 
-async function runClass(llm: Llm, choice: ClassChoice): Promise<boolean> {
+/** Reserves lead once they are trusted more, so each mix of Writer and Checker needs saved answers. */
+const AWAY = [["Quill"], ["Proof"], ["Quill", "Proof"]];
+
+async function runClass(llm: Llm, choice: ClassChoice, away: string[] = []): Promise<boolean> {
   console.log(`\n=== Class ${choice.classSeed}: 30 students, 12 questions ===`);
+  if (away.length > 0) console.log(`Without ${away.join(" and ")}`);
   console.log(llm.mode === "replay" ? "Recorded AI responses\n" : `Real AI calls (${llm.mode} mode)\n`);
   const hub = openNetwork(":memory:");
   const keys = loadKeys(
@@ -42,6 +47,7 @@ async function runClass(llm: Llm, choice: ClassChoice): Promise<boolean> {
   );
   const say = (name: string, text: string) => console.log(`${name.padEnd(8)} ${text}`);
   const team = await joinTeam({ hub, keys, llm, say });
+  for (const [id, { name }] of team.members) if (away.includes(name)) pause(hub, id, "Trying the reserve");
   const before = llm.calls;
   const { jobId, status } = await runJob(team, choice);
 
@@ -85,6 +91,9 @@ async function main(): Promise<void> {
   const classes = record ? RECORDED_CLASSES : [chosen];
   for (const choice of classes) if (await runClass(llm, choice)) ready++;
   if (record) {
+    for (const choice of classes)
+      for (const away of AWAY)
+        if (!(await runClass(llm, choice, away))) console.log(`NOT FINISHED without ${away.join(" and ")}`);
     // The attacks use AI too. Anything already asked above is reused, not asked again.
     for (const run of Object.values(ATTACKS)) printResult(await run(llm));
     console.log(`\n${ready} of ${classes.length} classes finished.`);

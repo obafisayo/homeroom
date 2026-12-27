@@ -42,7 +42,8 @@ export async function joinTeam({ hub, keys, llm, signal, transport, say }: TeamS
     const invite = demoInvite(ownerName);
     const body = { publicKey: client.publicKey, invite, displayName: name, skills: [skill], about };
     const reply = await client.send("REGISTER", body);
-    if (!reply.ok && reply.reasonCode !== "ALREADY_REGISTERED")
+    // After a restart an agent has already joined, and the network may be stopped. Both are fine.
+    if (!reply.ok && !["ALREADY_REGISTERED", "NETWORK_STOPPED"].includes(reply.reasonCode))
       throw new Error(`${name} could not join: ${reply.reason}`);
     members.set(client.id, {
       name,
