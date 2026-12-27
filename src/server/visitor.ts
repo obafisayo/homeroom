@@ -9,6 +9,7 @@ import type { Hub } from "../hub/db";
 import { CAST, openNetwork } from "../hub/seed";
 import { HttpError, tooMany } from "./http";
 import { LIMITS } from "./limits";
+import { addressOf, isHttps } from "./proxy";
 
 const COOKIE = "homeroom";
 const FOLDER = join("data", "visitors");
@@ -24,8 +25,15 @@ const store = globalThis as typeof globalThis & { homeroomVisitors?: Map<string,
 store.homeroomVisitors ??= new Map();
 const visitors = store.homeroomVisitors;
 
+const keyFile = (id: string) => join(KEY_FOLDER, `${id}.json`);
+const deleteNetwork = (id: string) => {
+  for (const end of ["", "-wal", "-shm"]) rmSync(join(FOLDER, `${id}.sqlite${end}`), { force: true });
+};
+
 async function open(id: string): Promise<Visitor> {
   mkdirSync(FOLDER, { recursive: true });
+  // Without their keys the agents can never sign again, so that network is of no use. Start a new one.
+  if (!existsSync(keyFile(id))) deleteNetwork(id);
   const hub = openNetwork(join(FOLDER, `${id}.sqlite`));
   const names = CAST.map((member) => member.displayName);
   const team = await joinTeam({ hub, keys: loadKeys(id, names), llm: llmFromEnv(process.env) });
@@ -46,8 +54,8 @@ async function sweep(): Promise<void> {
     known?.lab?.abort();
     known?.hub.db.$client.close();
     visitors.delete(id);
-    for (const end of ["", "-wal", "-shm"]) rmSync(join(FOLDER, `${file}${end}`), { force: true });
-    rmSync(join(KEY_FOLDER, `${id}.json`), { force: true });
+    deleteNetwork(id);
+    rmSync(keyFile(id), { force: true });
   }
 }
 
@@ -57,15 +65,22 @@ export async function currentVisitor({ create = false } = {}): Promise<Visitor> 
   const given = jar.get(COOKIE)?.value ?? "";
   // Checked before it is used in a file path.
   const isKnown = UUID.test(given) && (visitors.has(given) || existsSync(join(FOLDER, `${given}.sqlite`)));
-  if (!isKnown && !create) throw new HttpError(400, "Open the Homeroom page first.");
-  const id = isKnown ? given : randomUUID();
+  // A restart can lose the file of someone who was here before. They get a fresh network under the same id,
+  // so two requests sent at once still end up in the same place.
+  const wasHere = UUID.test(given);
+  if (!wasHere && !create) throw new HttpError(400, "Open the Homeroom page first.");
+  const id = wasHere ? given : randomUUID();
   if (!isKnown) {
     const from = await headers();
-    const address = from.get("x-forwarded-for")?.split(",").at(-1)?.trim() ?? "local";
-    if (!LIMITS.newVisitors.take(address)) throw tooMany();
+    if (!LIMITS.newVisitors.take(addressOf(from))) throw tooMany();
     await sweep();
-    const secure = from.get("x-forwarded-proto") === "https";
-    jar.set(COOKIE, id, { httpOnly: true, sameSite: "lax", secure, path: "/", maxAge: LIFE_MS / 1000 });
+    jar.set(COOKIE, id, {
+      httpOnly: true,
+      sameSite: "lax",
+      secure: isHttps(from),
+      path: "/",
+      maxAge: LIFE_MS / 1000,
+    });
   }
   let visitor = visitors.get(id);
   if (!visitor) {

@@ -2,7 +2,7 @@ import { z } from "zod";
 import { addNote, approve, pause, resetTrust, resume, resumeAll } from "@/hub/control";
 import { getJob } from "@/hub/jobs";
 import { isStopped } from "@/hub/log";
-import { approval } from "@/hub/view";
+import { approval, teacherView } from "@/hub/view";
 import { HttpError, readJson, respond, tooMany } from "@/server/http";
 import { LIMITS } from "@/server/limits";
 import { stopEverything } from "@/server/run";
@@ -41,6 +41,8 @@ export function POST(request: Request) {
         case "note":
           return addNote(hub, order.reason);
         case "approve": {
+          if (teacherView(hub, null).job?.id !== order.jobId)
+            throw new HttpError(409, "That job is no longer here. The page now shows the latest one.");
           const { allowed, waitingFor } = approval(hub, getJob(hub, order.jobId));
           if (!allowed) throw new HttpError(409, `${waitingFor}.`);
           return approve(hub, order.jobId, order.reason);

@@ -5,6 +5,8 @@ import { HttpError, respond } from "@/server/http";
 import { usesRecordings } from "@/server/run";
 import { currentVisitor } from "@/server/visitor";
 
+const CUT_SHORT = "The server restarted during this job. Start it again.";
+
 /** ?class=2 shows a class before any job. Otherwise it is everything the screens need. */
 export function GET(request: Request) {
   return respond(async () => {
@@ -25,7 +27,7 @@ export function GET(request: Request) {
       ...view,
       recorded: usesRecordings(),
       running: mine?.active ?? false,
-      problem: mine?.problem ?? null,
+      problem: mine ? mine.problem : view.job?.status === "open" ? CUT_SHORT : null,
       classes: RECORDED_CLASSES.map((c) => ({ number: c.classSeed, op: TABLE_RULES[c.ruleName].op })),
     };
   });
