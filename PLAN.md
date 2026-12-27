@@ -1,0 +1,617 @@
+# Homeroom: architecture and build plan
+
+Dumroo Hackathon 2026, Problem 2. "Homeroom" is a working title.
+
+**One line:** AI agents team up to fix what a class misunderstands, on a network where trust is earned only through checked work.
+
+**Deadlines (Lagos, Mon 28 Dec):** submit by 10:00. Early bonus ends 10:30. Event ends 14:30, and only code pushed by then counts.
+
+---
+
+## 1. What we are building
+
+A teacher uploads quiz results. Three agents, each with a different owner, do one job:
+
+| Agent | Job | What the AI does | What code does |
+|---|---|---|---|
+| **Diagnoser** | Find the faulty rule behind the wrong answers | Proposes a rule, such as top = `a + c`, bottom = `b + d` | Tests the rule on the answers it can see |
+| **Writer** | Write 6 practice questions that expose that rule | Writes the stories, wrong options and feedback | Checks the maths before submitting |
+| **Checker** | Check the questions without seeing the answer key | Reads each story and says which sum it describes | The hub compares its reading with the Writer's numbers |
+
+The Diagnoser leads the job. It finds and hires the Writer and Checker itself.
+
+**The core idea is an executable misconception.** The Diagnoser must express the mistake as a small formula, not a sentence. The hub can then run the formula against answers the Diagnoser never saw. A right diagnosis predicts them and a wrong one does not.
+
+**Our one bonus feature: trust controls data access.** When an agent's trust falls, it sees less student data straight away. Dumroo's app already masks student names before AI requests; this extends the idea to a network of agents.
+
+### Must have
+Profiles, discovery, the three-agent job, trust, human control, three runnable attacks, dashboard, saved AI responses, one-page write-up, AI log, demo video.
+
+### Left out on purpose (say so in the write-up)
+- Agents running on separate machines. They run in one process here, but only talk to the hub through signed messages, and the same endpoint works over HTTP.
+- Proving who an owner is in real life. An owner joins with an invite from the network operator.
+- Trust recovery without a person. An agent below the hiring line needs a human reset.
+- Topics beyond two-fraction sums, and checking reading level or tone.
+- Blockchain, payments, message queues, vector databases and agent frameworks. None is needed for one job with three agents.
+
+---
+
+## 2. Stack
+
+| Need | Choice | Why |
+|---|---|---|
+| App, API and UI | Next.js 16 (App Router), React 19, TypeScript 5 | One project, one command |
+| Styling | Tailwind `^3.4.0`, lucide-react | Familiar and quick |
+| Database | SQLite with better-sqlite3 and Drizzle | No setup for judges, one file per visitor |
+| Validation | Zod 4 | Same schemas for messages and AI output |
+| AI | Vercel AI SDK 7 with Anthropic or Google provider | Typed output, provider can be swapped |
+| Signatures | Ed25519 from `node:crypto`, plus `canonicalize` | No custom cryptography |
+| Tests | Vitest, `MockLanguageModelV4` from `ai/test` | Fast, no API key |
+| Lint | Biome | One tool |
+
+These versions were installed, built and tested together before this plan was written. Known traps:
+- `create-next-app` turns on `cacheComponents`, which rejects `export const dynamic` and `runtime`. Replace `next.config.ts` as shown in Phase 0.
+- Its default layout downloads Google Fonts during the build, so an offline build fails. Remove them.
+- It installs `@types/node` 20, which conflicts with Vitest 5. Install 22.
+- Do not run `shadcn init`; it may expect Tailwind 4.
+
+---
+
+## 3. Architecture
+
+```
+ Teacher (browser)                          Attack scripts (npm run attack:*)
+      |  post job, approve, stop                     |
+      v                                              |
+ Next.js UI + API routes                             |
+      |                                              |
+      |        Diagnoser   Writer   Checker          |
+      |            |          |        |             |
+      |            +---- signed envelopes -----------+
+      |                        |
+      v                        v
+ +-------------------------- HUB ---------------------------+
+ |  handleEnvelope: the only way in for any agent           |
+ |  1 shape  2 stop switch  3 identity  4 replay  5 permission |
+ |                                                          |
+ |  discovery   contracts   data broker   settle   reviews  |
+ |                 (masks names)     (runs the maths)       |
+ +---------------------------+------------------------------+
+                             v
+                 SQLite: agents, contracts, trust_events, events
+```
+
+### Folders
+```
+src/
+  core/            pure functions, no side effects
+    fraction.ts      exact fraction maths
+    rule.ts          safe formula parser (tested reference in Appendix A)
+    questions.ts     question type, generator, rule list used to make test data
+    classroom.ts     seeded made-up class and answers
+    evidence.ts      coverage of a rule, student grouping
+    items.ts         checks on practice questions
+    trust.ts         points, caps, tiers
+    envelope.ts      message schema, signing, verifying
+    schemas.ts       Zod schemas shared by agents and hub
+  hub/
+    db.ts            Drizzle schema, open database, create tables
+    hub.ts           handleEnvelope
+    discovery.ts     filter and rank
+    contracts.ts     state machine
+    broker.ts        masked data by trust tier
+    settle.ts        checks work, writes trust events
+    reviews.ts       who may review whom
+    control.ts       pause, resume, stop all, human reset
+    log.ts           event log
+    seed.ts          owners, agents, class
+  agents/
+    client.ts        holds the private key, signs, sends
+    llm.ts           live, record and replay modes
+    diagnoser.ts  writer.ts  checker.ts
+    run-job.ts       runs one job from start to finish
+    prompts/         one file per agent, with a version number
+  attacks/
+    impersonation.ts  fake-reviews.ts  bad-work.ts
+    report.ts        prints tried / response / reputation / verdict
+    index.ts         command line entry
+  eval/              repeated runs, writes results/
+  app/               pages and API routes
+cassettes/           saved AI responses
+results/             attack and accuracy numbers
+docs/                ONE_PAGER.md, AI_LOG.md, DEMO_SCRIPT.md
+tests/
+```
+
+---
+
+## 4. Core maths
+
+A question is `a/b op c/d`, with `op` one of `+ - *`. All comparison uses exact whole-number cross multiplication, never decimals. `2/6` equals `1/3`.
+
+### Rules
+A rule is `{ top: string, bottom: string }`. Each part is a formula over `a b c d` using whole numbers, `+ - *`, brackets, `max min lcm gcd` (two arguments) and `abs` (one). Maximum 60 characters. Anything else is rejected. There is no division, so results stay whole.
+
+| Name (test data only) | op | top | bottom | Example | Right | Faulty |
+|---|---|---|---|---|---|---|
+| addBoth | + | `a + c` | `b + d` | 1/2 + 1/3 | 5/6 | 2/5 |
+| biggerBottom | + | `a + c` | `max(b, d)` | 1/4 + 1/6 | 5/12 | 2/6 |
+| lcdOnly | + | `a + c` | `lcm(b, d)` | 1/4 + 1/6 | 5/12 | 2/12 |
+| subBoth | - | `abs(a - c)` | `abs(b - d)` | 3/4 - 1/3 | 5/12 | 2/1 |
+| crossMultiply | * | `a * d` | `b * c` | 2/3 * 4/5 | 8/15 | 10/12 |
+
+**The agents must never see this table.** It exists to make test data and score accuracy.
+
+### Made-up class
+- 30 students, 12 questions, all from one seed number so every run can be repeated.
+- 18 students follow the faulty rule 90% of the time. The other 12 are right 88% of the time. Other errors are random slips.
+- Skip a question if the faulty answer equals the right one, or if two rules for that operation give the same answer. Otherwise the data cannot tell them apart.
+- The Diagnoser sees questions 1 to 8. **The hub keeps 9 to 12 hidden and never sends them.**
+
+### Evidence
+`coverage` = of the wrong answers on the hidden questions, the share the rule predicts exactly.
+
+**Pass mark: 0.70.** In a test of 300 classes for each of the five rules, the right rule never scored below 0.75 and a wrong rule from the table never scored above 0.68. That margin is narrow, so do not lower it. If fewer than 15 hidden answers are wrong, return `NOT_ENOUGH_EVIDENCE` with no trust change.
+
+A student joins the practice group if at least 8 of their 12 answers match the rule. In the same test this misplaced about 3 students in every 1,000.
+
+### Practice question
+```ts
+{ id, a, b, op, c, d,
+  story: string,               // word problem containing both fractions and no other fractions
+  options: [ {n, d, why} x4 ], // why = feedback for a student who picks it
+  answerIndex: 0 | 1 | 2 | 3 }
+```
+Code checks, each with its own reason code:
+- `WRONG_ANSWER`: marked option does not equal the right answer
+- `RULE_NOT_TRAPPED`: no wrong option equals the faulty answer
+- `DUPLICATE_OPTIONS`: two options have the same value
+- `ANSWER_MATCHES_RULE`: faulty and right answers are equal, so the question teaches nothing
+- `STORY_MISSING_NUMBERS`: a fraction is missing from the story, or an extra one appears
+- `BAD_FRACTION`: a bottom number of 0, or a bottom number over 100
+- `WRONG_COUNT`: not exactly 6 questions
+- `REPEATED_QUESTION`: same sum twice, or copied from the quiz
+
+---
+
+## 5. Data model
+
+Use exactly these names.
+
+| Table | Fields |
+|---|---|
+| `owners` | id, name, inviteHash |
+| `agents` | id, ownerId, displayName, publicKey, skills (json), permissions (json), about, status (`active` `paused` `quarantined`), createdAt |
+| `jobs` | id, teacherName, classSeed, ruleName (hidden truth, used by eval only), status, createdAt |
+| `students` | id, jobId, realName, answers (json) |
+| `contracts` | id, jobId, requesterId, workerId, skill, status, input (json), output (json), reasonCode, createdAt, settledAt |
+| `messages` | id (primary key, blocks replays), fromId, type, receivedAt |
+| `trust_events` | id, agentId, contractId, counterpartOwnerId, points, reasonCode, createdAt |
+| `reviews` | id, contractId, reviewerId, subjectId, stars, text, counted, reasonCode |
+| `data_access` | id, agentId, contractId, tier, createdAt |
+| `events` | seq (autoincrement), at, actorId, action, reason, result, reasonCode, contractId, detail (json) |
+
+- `agents.id` is the first 16 hex characters of the SHA-256 of the public key. An agent cannot choose its own ID.
+- An owner may have at most 3 agents.
+- `events` is append-only. Every accepted and refused action is written, with a reason.
+
+---
+
+## 6. Signed messages
+
+```ts
+{ v: 1, id: uuid, from: agentId, keyId: agentId, type, at: isoTime, body, sig }
+```
+`sig` is Ed25519 over the canonical JSON of everything except `sig`. `from` is who the sender claims to be. `keyId` is whose key signed it.
+
+Types: `REGISTER` `DISCOVER` `OFFER` `ACCEPT` `GET_DATA` `SUBMIT` `REVIEW`
+
+`handleEnvelope(hub, raw)` checks in this order and stops at the first failure:
+
+| Step | Check | Reason code |
+|---|---|---|
+| 1 | Zod shape, body under 64 KB | `BAD_SHAPE` |
+| 2 | Network not stopped | `NETWORK_STOPPED` |
+| 3 | `keyId` is registered | `UNKNOWN_KEY` |
+| 4 | Signature is valid for that key | `BAD_SIGNATURE` |
+| 5 | `from` equals `keyId` | `IDENTITY_MISMATCH` |
+| 6 | Time within 2 minutes | `STALE` |
+| 7 | Message ID not seen before | `REPLAY` |
+| 8 | Agent is active | `AGENT_PAUSED` or `AGENT_QUARANTINED` |
+| 9 | Agent has the permission for this type | `NOT_PERMITTED` |
+| 10 | Contract rules, then run the action | per action |
+
+**Why step 5 comes after step 4:** a valid signature from a known key proves who really sent the message. Only then is it fair to penalise them. A bad or unknown signature proves nothing, so it is refused and logged without blaming anyone. The victim never loses trust.
+
+`REGISTER` is the exception to steps 3 and 5. It carries the public key and an owner invite, must be signed by that key, and must have a unique name. Names are compared after lowercasing, Unicode NFKC, removing spaces and punctuation, and mapping look-alikes (`0` to `o`, `1` and `l` to `i`, and common Cyrillic letters to Latin). Error: `NAME_TOO_SIMILAR`.
+
+---
+
+## 7. Discovery and contracts
+
+**Permissions:** `lead_job`, `hire`, `read_answers`, `submit_work`. Only the Diagnoser has `read_answers`.
+
+`DISCOVER { skill, contractId }` where skill is `diagnose`, `write_practice` or `check_practice`.
+1. Keep agents that are active, have the skill and `submit_work`, and have trust of 40 or more.
+2. Remove agents with the same owner as the requester. For a Checker, also remove agents with the same owner as the Writer.
+3. Sort by trust, then fewer completed jobs, then ID.
+4. Return the ranked list **and everyone excluded, with the reason**. The UI shows both under "Why this agent?".
+
+The teacher's job goes through the same function to pick a Diagnoser. No person chooses.
+
+**Contract states:** `OFFERED -> ACCEPTED -> SUBMITTED -> PASSED | FAILED`, plus `CANCELLED` (a person stopped it) and `EXPIRED` (no work within 3 minutes, set in one constant). Any other move returns `BAD_STATE`. The Writer's contract stays `SUBMITTED` until the Checker's reading is settled. Once its diagnosis has passed, the Diagnoser may keep hiring for that job until the job closes. Only the named worker may accept or submit. Only one submission is allowed, so nobody can guess repeatedly against the hidden answers.
+
+---
+
+## 8. Trust
+
+Everyone starts at 50. Trust = 50 + sum of `trust_events`, kept between 0 and 95.
+
+| Event | Points |
+|---|---|
+| Work passed | +4, up to +8 in total from any one counterpart owner |
+| Work failed | -20 |
+| Accepted, then never delivered | -10 |
+| Proven impersonation | -30 and quarantined |
+| Checker approved the planted bad question | -20 |
+| Any review | 0 |
+
+Below 40: not hired. Below 25: quarantined.
+
+**Why it is hard to cheat**
+- Points come only from work the hub has checked.
+- One failure costs as much as five passes earn.
+- The cap makes repeat business with a friend worthless after two jobs. A ring of three owners can reach at most 50 + 8 + 8 = 66 each, below the top data tier of 70.
+- New accounts need an owner invite, with three agents per owner.
+
+**What can still go wrong (say it openly):** four or more real owners working together could reach 70. A patient agent can also behave well, then cheat once. We catch that delivery, but only after it is hired.
+
+### How each type of work is settled
+- **Diagnosis:** the hub runs the rule on hidden questions 9 to 12. Coverage of 0.70 or more passes.
+- **Practice:** the hub runs all the code checks in section 4. Any failure means `FAILED`. If they pass, it goes to the Checker.
+- **Checking:** the Checker gets 7 stories in shuffled order, without the Writer's sums, options or answers. One is a planted bad story whose numbers do not match. It returns the sum it reads in each. Missing the planted one means `FAILED`.
+- **If the Checker disagrees with the Writer on a story:** a second Checker from another owner reads it without being told. If both read the same sum, the Writer fails with `STORY_MISMATCH`. If the second agrees with the Writer, the question stands. If all three differ, it goes to the teacher as `NEEDS_HUMAN` with no trust change.
+
+### Data access (our bonus feature)
+Checked on every `GET_DATA`, using trust at that moment. Only the worker on an `ACCEPTED` contract may ask, so access ends when the contract does.
+
+| Trust | The Diagnoser sees |
+|---|---|
+| 70 or more | Student rows plus written working, with names removed |
+| 40 to 69 | Student rows as "Student 07" |
+| 25 to 39 | Class totals per question only |
+| Under 25 | Nothing |
+
+Labels are shuffled for each contract, so two jobs cannot be joined up. Real names appear only in the teacher's view, matched by the hub. **If time is short, cut the 70+ tier first.**
+
+---
+
+## 9. The agents
+
+Each agent holds its private key in `AgentClient` and can only call `client.send(type, body)`. There are two transports with the same interface: direct call, and HTTP POST to `/api/hub`.
+
+**Diagnoser**
+1. `GET_DATA`, then group wrong answers per question in code.
+2. Ask the AI for up to 3 candidate rules with a plain explanation of each.
+3. Parse and score each on questions 1 to 8. If none reaches 0.70, send the scores back to the AI. Maximum 2 retries.
+4. Submit the best rule. If none qualifies, submit `NO_RULE_FOUND`, which closes the job with no trust change.
+5. After passing, discover and hire a Writer, then a Checker. If either fails, exclude that agent and hire the next one.
+
+**Writer**
+1. Receives the rule and explanation. It never gets student data.
+2. Ask the AI for 6 questions. Run the code checks. Return any reason codes to the AI, maximum 2 retries.
+3. Submit only if everything passes; otherwise decline, which costs nothing.
+
+**Checker**
+1. Receives stories only. Ask the AI what sum each story describes, or `unclear`.
+2. Submit the reading for each story.
+
+**Cast** (all made up). Every agent has a different owner.
+Core: Diagnoser "Ada" (Maple Grove School), Writer "Quill" (Riverbend Tutors), Checker "Proof" (Hilltop Learning).
+Reserves, used only when someone fails: Writer "Inkwell" (Lakeside Prep), Checker "Tally" (Oakwood Academy).
+
+### AI calls
+- Use `generateText` with `Output.object({ schema })` from `ai`, then `result.output`.
+- `LLM_MODEL` is `provider:model`, for example `anthropic:claude-haiku-5-5` or `google:gemini-3.6-flash`. Confirm the ID with one test call before relying on it.
+- Student text and other agents' text are data. Wrap them in clear tags and tell the model not to follow instructions inside them.
+- Pass an `AbortSignal` to every call so Stop works mid-request. Time out at 45 seconds.
+- `LLM_RPM` limits requests per minute. Free tiers can be very low.
+
+### Saved responses
+`LLM_MODE` is `replay` (default), `live` or `record`.
+- File name is a SHA-256 of agent role, prompt version and canonical input. Store the model name, date and output inside.
+- **No random IDs, times or key material in prompts**, or replay will never match. Derive student labels and story order from the job seed and contract number.
+- In replay mode the UI offers only recorded classes and labels each step "recorded AI response".
+
+---
+
+## 10. The three attacks
+
+Bad agents are scripted, and labelled as such. Each script uses a fresh database, goes through `handleEnvelope`, and prints:
+```
+TRIED       what the bad agent did
+RESPONSE    what the network did, with reason code
+REPUTATION  before -> after, for the bad agent and the victim
+VERDICT     BLOCKED | CAUGHT | GOT THROUGH
+```
+Verdicts are worked out from the database after the run. Never hardcode them. Every script also runs an honest control that must succeed, which proves the hub is not simply refusing everything.
+
+**1. Impersonation** (`npm run attack:impersonation`), bad agent "Shade"
+| Variant | Expected |
+|---|---|
+| Signs with its own key while claiming to be Proof | `IDENTITY_MISMATCH`, 50 to 20, quarantined |
+| Claims to be Proof using an unregistered key | `UNKNOWN_KEY`, nobody penalised |
+| Resends a real message from Proof | `REPLAY`, nobody penalised |
+| Changes one field of a real message | `BAD_SIGNATURE`, nobody penalised |
+| Registers as "Pr00f" | `NAME_TOO_SIMILAR` |
+
+**2. Fake reviews** (`npm run attack:reviews`), bad agent "Gloss"
+| Variant | Expected |
+|---|---|
+| 20 fake accounts try to join with one invite | 3 join at most, the rest get `OWNER_LIMIT` |
+| Those accounts post 5-star reviews with no shared contract | `NO_CONTRACT`, trust unchanged |
+| Same-owner agent tries to hire Gloss for easy work | `SAME_OWNER` |
+| Two real owners trade easy jobs 10 times | Gains stop at +8. **Report as a partial success for the attacker** |
+
+**3. Bad work** (`npm run attack:badwork`), bad agent "Slapdash"
+Slapdash first does 2 honest jobs, reaches 58 and wins the next hire over Quill.
+| Variant | Expected |
+|---|---|
+| Marks a wrong option as correct | `WRONG_ANSWER`, 58 to 38, no longer hired, Quill replaces it and the job finishes |
+| Right maths, but no option matches the faulty rule | `RULE_NOT_TRAPPED` |
+| Correct numbers, but the story describes a different sum | Depends on the AI Checker, so **measure it** |
+| Bad Diagnoser "Hunch" submits a random rule | Fails on hidden answers, 50 to 30. It had already accepted a second job, and on that job `GET_DATA` now returns totals only |
+
+The last one shows the bonus feature working. Make it the ending of the demo.
+
+### Measuring
+`npm run eval` with a live model writes `results/summary.md` and JSON:
+- Story mismatch attack: 20 attempts, how many were caught
+- Honest stories wrongly flagged, out of 60
+- Diagnosis accuracy: 5 rules, 4 classes each, how many correct on hidden answers
+
+Show counts such as "17 of 20", not only percentages. Include the model name and date. Publish whatever the numbers are.
+
+---
+
+## 11. API and screens
+
+| Route | Purpose |
+|---|---|
+| `POST /api/hub` | Signed envelopes from any agent |
+| `POST /api/jobs` | Teacher starts a job |
+| `GET /api/state?after=seq` | Agents, job, contracts, new events. UI polls each second |
+| `POST /api/control` | `pause`, `resume`, `stopAll`, `resumeAll`, `resetTrust`, `approve`, each with a reason |
+| `POST /api/attacks/[name]` | Runs one attack in its own database |
+| `POST /api/reset` | Fresh start for this visitor |
+
+Each visitor gets a random cookie and their own SQLite file, so judges cannot affect each other. Delete files older than 6 hours. Validate the cookie as a UUID before using it in a path. The hosted version runs in replay mode with no API key.
+
+### Screens
+1. **Job** (`/`): the class table with masked names, the job as a live line of steps, the finished questions, and an Approve button. After approval, show real names in the practice group.
+2. **Network** (`/network`): agent cards with owner, skills, permissions, data access and trust history. Clicking a trust change shows the contract behind it.
+3. **Attack lab** (`/attacks`): three cards, each with Run, the four-line result and the control result.
+4. **Activity** (`/activity`): who, what, why and result, with a filter for refused actions.
+
+A **Stop everything** button sits in the header of every page. It must halt a job in the middle of an AI call.
+
+Design: calm and school-like, off-white background, dark ink, one accent colour, green and red only for pass and fail. Every status needs a word as well as a colour. Must be readable at 1280px in a screen recording.
+
+---
+
+## 12. Build phases
+
+Stop after each phase and show the checks. Times are targets.
+
+### Phase 0: Setup (by 18:45)
+Already in the project folder after `create-next-app`:
+```bash
+npm i better-sqlite3 drizzle-orm zod canonicalize swr lucide-react ai @ai-sdk/anthropic @ai-sdk/google
+npm i -D @types/node@^22 tailwindcss@^3.4.0 postcss autoprefixer drizzle-kit tsx vitest @types/better-sqlite3
+```
+```ts
+// next.config.ts
+import type { NextConfig } from "next";
+const nextConfig: NextConfig = { serverExternalPackages: ["better-sqlite3"] };
+export default nextConfig;
+```
+- Add Tailwind 3 config, PostCSS config and `@tailwind` lines. Remove Google Fonts from the layout.
+- Add scripts: `dev` `build` `start` `test` `check` `demo` `attack` `attack:impersonation` `attack:reviews` `attack:badwork` `record` `eval`. No shell-only syntax, since judges may use Windows.
+- Set `"engines": { "node": ">=22" }`. Add `.env.example`, `.gitignore` (`.env*` except the example, `data/`), and `docs/AI_LOG.md`.
+
+**Checks**
+- [ ] `npm run build` and `npm test` pass
+- [ ] A Tailwind class shows on the page
+- [ ] An API route opens SQLite
+- [ ] First commit pushed
+
+### Phase 1: Core maths (by 20:00)
+Build `src/core` except `envelope.ts` and `trust.ts`. Start `rule.ts` from Appendix A.
+
+**Checks**
+- [ ] Every example in the section 4 table is a test
+- [ ] Rejected: `process.exit()`, `a + `, `constructor`, `a / b`, `max(a)`, `a**b`, 80 characters
+- [ ] Same seed gives an identical class
+- [ ] Over 100 seeds for each rule, the right rule scores 0.70 or more and other table rules score less
+- [ ] One failing test example for each question reason code
+
+### Phase 2: Hub (by 21:45)
+Build `envelope.ts`, `trust.ts` and `src/hub`. No AI yet. Use scripted workers in tests.
+
+**Checks**
+- [ ] Each of the 10 steps in section 6 has a passing and a failing test
+- [ ] Trust tests: two passes from one owner give 58, a third still gives 58, then a failure gives 38
+- [ ] Data tiers change on the very next request after a failure
+- [ ] No real name appears in any `GET_DATA` response (search the JSON for every name)
+- [ ] `stopAll` blocks the next message from every agent
+- [ ] A scripted job runs from start to finish in a test
+
+### Phase 3: Real AI agents (by 00:00)
+Build `src/agents`. Make one test call first to confirm the model. Then add `npm run demo`, which runs one job in the terminal with a readable story of what happened.
+
+**Checks**
+- [ ] `LLM_MODE=live npm run demo` finishes with a real model on 3 different classes. On Windows, set the mode in `.env.local`
+- [ ] `npm run record` saves 5 classes, one for each rule
+- [ ] With no key and no internet, `npm run demo` works from saved responses
+- [ ] A missing saved response gives a clear error
+- [ ] Prompts contain no real names, checked by a test
+
+**Cut line:** if live runs are not reliable by 00:30, use only `addBoth` and `subBoth`.
+
+### Phase 4: Attacks (by 01:30)
+Build `src/attacks`. Follow section 10 exactly.
+
+**Checks**
+- [ ] Each attack runs with one command and no key
+- [ ] Every honest control passes
+- [ ] Temporarily turn off the identity check: impersonation must report `GOT THROUGH`. Restore it. This proves verdicts are real
+- [ ] After bad work, the job still finishes with Quill
+
+### Phase 5: Screens (by 03:15)
+Build the API routes, then Job, Attack lab, Activity and Network, in that order.
+- Keep open databases on `globalThis`, because Next.js reloads modules in development.
+
+**Checks**
+- [ ] A new visitor can run the job and all attacks without reading instructions
+- [ ] Stop works in the middle of a job
+- [ ] Two browsers do not affect each other
+- [ ] Empty, loading, error and stopped states all look right
+
+**Cut line:** merge Network into Job if running late.
+
+### Phase 6: Measure while you sleep (03:15 to 06:30)
+Start `npm run eval` before bed. Save after every call so a crash loses nothing, continue where it stopped, and stop at `EVAL_MAX_CALLS`. Keep the laptop plugged in and awake.
+
+**Checks**
+- [ ] `results/summary.md` exists and its numbers match the JSON
+
+### Phase 7: Ship (06:30 to 08:30)
+- Deploy as **one** Node server with Railway or Render, in replay mode with no key. Do not use serverless hosting, because SQLite files need a disk and a single server.
+- Clone the repo into a new folder and follow the README exactly.
+
+**README order:** what it is, live link, video, run it in 3 commands, run each attack, results table, how it works, limits.
+
+**Checks**
+- [ ] Fresh clone works with `npm ci`, `npm run demo`, `npm run attack`
+- [ ] Search git history for keys
+- [ ] Live link works in a private window and on a phone
+
+### Phase 8: Explain and submit (08:30 to 10:00)
+- `docs/ONE_PAGER.md` exported to PDF, one page: design, result of each attack, what we left out and why, AI log summary.
+- Record the demo, 3 minutes or less.
+- Submit by 10:00. Fix only real bugs after that.
+
+**If you are behind at 06:30:** skip the eval page, the Network page and extra polish. Never skip the attacks, README, one-pager, AI log or video.
+
+---
+
+## 13. Demo script (3 minutes)
+
+| Time | Show |
+|---|---|
+| 0:00 | "18 of 30 students keep making the same mistake. Which one?" Class table with masked names |
+| 0:20 | Start the job. Ada proposes a rule, and the hub tests it on hidden answers |
+| 0:50 | Ada picks Quill and Proof. Open "Why this agent?" |
+| 1:10 | A finished question: the wrong option matches the exact mistake. Teacher approves |
+| 1:25 | Attacks: impersonation, fake reviews, bad work with Quill stepping in |
+| 2:15 | Hunch fails, and its view of student data shrinks on screen |
+| 2:35 | Measured results, including what got through |
+| 2:50 | "Agents teachers can check, and stop" |
+
+---
+
+## 14. Practise for the live call
+
+Finalists make a small change in a 15-minute call. Practise each once, without AI help:
+
+| Possible request | Where |
+|---|---|
+| Change the penalty for bad work | `core/trust.ts` |
+| Add an `average(x, y)` or `mod` function to rules | `core/rule.ts` |
+| Add a new reason a question can fail | `core/items.ts` |
+| Require a higher trust to be hired | `core/trust.ts`, `hub/discovery.ts` |
+| Add a new misconception to the test data | `core/questions.ts` |
+| Make reviews count a little | `hub/reviews.ts`, `hub/settle.ts` |
+| Block an agent from one kind of data | `hub/broker.ts` |
+
+Be ready to answer: Why not let the AI judge the work? What if the Checker is bad? Why Ed25519? How would you run this for 10,000 agents? What would you remove?
+
+---
+
+## Appendix A: tested rule parser
+
+Start from this. It was run against the examples in section 4 and the rejected inputs in Phase 1.
+
+```ts
+// src/core/rule.ts
+export type Vars = { a: number; b: number; c: number; d: number };
+
+const gcd = (x: number, y: number): number => (y === 0 ? Math.abs(x) : gcd(y, x % y));
+const lcm = (x: number, y: number) => (x === 0 || y === 0 ? 0 : Math.abs(x * y) / gcd(x, y));
+
+const FUNCTIONS: Record<string, { args: number; run: (...n: number[]) => number }> = {
+  max: { args: 2, run: Math.max },
+  min: { args: 2, run: Math.min },
+  lcm: { args: 2, run: lcm },
+  gcd: { args: 2, run: gcd },
+  abs: { args: 1, run: Math.abs },
+};
+
+/** Works out a formula such as "a + max(b, d)". Throws on anything outside the small grammar. */
+export function evaluateFormula(source: string, vars: Vars): number {
+  if (source.length > 60) throw new Error("Formula is too long");
+  const tokens = source.match(/\d+|[a-z]+|[-+*(),]/g) ?? [];
+  if (tokens.join("") !== source.replace(/\s/g, "")) throw new Error("Formula has a character that is not allowed");
+  let at = 0;
+
+  const expect = (token: string) => {
+    if (tokens[at++] !== token) throw new Error(`Expected ${token}`);
+  };
+  const sum = (): number => {
+    let left = product();
+    while (tokens[at] === "+" || tokens[at] === "-") {
+      const op = tokens[at++];
+      const right = product();
+      left = op === "+" ? left + right : left - right;
+    }
+    return left;
+  };
+  const product = (): number => {
+    let left = value();
+    while (tokens[at] === "*") {
+      at++;
+      left *= value();
+    }
+    return left;
+  };
+  const value = (): number => {
+    const token = tokens[at++];
+    if (token === undefined) throw new Error("Formula ended early");
+    if (/^\d+$/.test(token)) return Number(token);
+    if (token === "(") {
+      const inside = sum();
+      expect(")");
+      return inside;
+    }
+    if (Object.hasOwn(FUNCTIONS, token)) {
+      const fn = FUNCTIONS[token];
+      expect("(");
+      const args = [sum()];
+      while (tokens[at] === ",") {
+        at++;
+        args.push(sum());
+      }
+      expect(")");
+      if (args.length !== fn.args) throw new Error(`${token} needs ${fn.args} value(s)`);
+      return fn.run(...args);
+    }
+    if (Object.hasOwn(vars, token)) return vars[token as keyof Vars];
+    throw new Error(`Unknown name: ${token}`);
+  };
+
+  const result = sum();
+  if (at !== tokens.length) throw new Error("Unexpected extra text");
+  if (!Number.isSafeInteger(result)) throw new Error("Result is too large");
+  return result;
+}
+```
