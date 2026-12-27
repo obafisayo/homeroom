@@ -1,0 +1,202 @@
+{
+  "role": "writer",
+  "promptVersion": 3,
+  "model": "google:gemini-3.5-flash-lite",
+  "date": "2026-12-27",
+  "output": {
+    "questions": [
+      {
+        "a": 1,
+        "b": 3,
+        "op": "*",
+        "c": 4,
+        "d": 5,
+        "working": "The right answer is 4/15. The faulty rule gives 5/12.",
+        "story": "Nadia has a bag of flour and uses 1/3 of it to bake bread. If she uses 4/5 of that amount for a special loaf, what fraction of the whole bag does she use?",
+        "options": [
+          {
+            "n": 4,
+            "d": 15,
+            "why": "This is the correct product of the numerators and denominators."
+          },
+          {
+            "n": 5,
+            "d": 12,
+            "why": "You multiplied crosswise instead of straight across."
+          },
+          {
+            "n": 7,
+            "d": 15,
+            "why": "You added the fractions instead of multiplying."
+          },
+          {
+            "n": 1,
+            "d": 15,
+            "why": "You only multiplied the numerators."
+          }
+        ],
+        "answerIndex": 0
+      },
+      {
+        "a": 2,
+        "b": 3,
+        "op": "*",
+        "c": 3,
+        "d": 4,
+        "working": "The right answer is 6/12 or 1/2. The faulty rule gives 8/9.",
+        "story": "Leo painted 2/3 of a fence. Then he painted 3/4 of that painted section with a second coat. What fraction of the whole fence did he give a second coat to?",
+        "options": [
+          {
+            "n": 8,
+            "d": 9,
+            "why": "You applied the cross-multiplication mistake instead of multiplying straight across."
+          },
+          {
+            "n": 5,
+            "d": 7,
+            "why": "You added the numerators and denominators."
+          },
+          {
+            "n": 1,
+            "d": 2,
+            "why": "This is the correct product in lowest terms."
+          },
+          {
+            "n": 6,
+            "d": 7,
+            "why": "You added the numerators incorrectly."
+          }
+        ],
+        "answerIndex": 2
+      },
+      {
+        "a": 1,
+        "b": 2,
+        "op": "*",
+        "c": 3,
+        "d": 5,
+        "working": "The right answer is 3/10. The faulty rule gives 5/6.",
+        "story": "Marcus filled 1/2 of a tank with water, and then used 3/5 of that water to clean his room. What fraction of the full tank did he use?",
+        "options": [
+          {
+            "n": 3,
+            "d": 10,
+            "why": "Correct! You multiplied the numerators and denominators."
+          },
+          {
+            "n": 8,
+            "d": 10,
+            "why": "You added the numerators and denominators."
+          },
+          {
+            "n": 5,
+            "d": 6,
+            "why": "You used the cross-multiplication rule by mistake."
+          },
+          {
+            "n": 3,
+            "d": 7,
+            "why": "You added the denominators together."
+          }
+        ],
+        "answerIndex": 0
+      },
+      {
+        "a": 3,
+        "b": 4,
+        "op": "*",
+        "c": 2,
+        "d": 5,
+        "working": "The right answer is 6/20 or 3/10. The faulty rule gives 15/8.",
+        "story": "Nina read 3/4 of a book, and Omar read 2/5 of Nina's amount. What fraction of the whole book did Omar read?",
+        "options": [
+          {
+            "n": 5,
+            "d": 9,
+            "why": "You added the parts instead of multiplying."
+          },
+          {
+            "n": 3,
+            "d": 10,
+            "why": "Correct! You multiplied straight across and simplified."
+          },
+          {
+            "n": 15,
+            "d": 8,
+            "why": "You multiplied the first top by the second bottom and vice versa."
+          },
+          {
+            "n": 6,
+            "d": 9,
+            "why": "You multiplied tops and added bottoms."
+          }
+        ],
+        "answerIndex": 1
+      },
+      {
+        "a": 2,
+        "b": 5,
+        "op": "*",
+        "c": 4,
+        "d": 7,
+        "working": "The right answer is 8/35. The faulty rule gives 14/20.",
+        "story": "Ella has a spool of ribbon and uses 2/5 of it for a craft. If she uses 4/7 of that piece for a bow, what fraction of the whole spool is the bow?",
+        "options": [
+          {
+            "n": 6,
+            "d": 12,
+            "why": "You added the numerators and denominators."
+          },
+          {
+            "n": 8,
+            "d": 35,
+            "why": "Correct! You multiplied the numerators and denominators directly."
+          },
+          {
+            "n": 14,
+            "d": 20,
+            "why": "You cross-multiplied instead of multiplying straight across."
+          },
+          {
+            "n": 2,
+            "d": 35,
+            "why": "You forgot to multiply the denominators."
+          }
+        ],
+        "answerIndex": 1
+      },
+      {
+        "a": 3,
+        "b": 7,
+        "op": "*",
+        "c": 1,
+        "d": 3,
+        "working": "The right answer is 3/21 or 1/7. The faulty rule gives 9/7.",
+        "story": "A garden takes up 3/7 of a yard, and roses cover 1/3 of that garden space. What fraction of the total yard do the roses cover?",
+        "options": [
+          {
+            "n": 4,
+            "d": 10,
+            "why": "You added the numerators and denominators."
+          },
+          {
+            "n": 9,
+            "d": 7,
+            "why": "You multiplied crosswise like in division."
+          },
+          {
+            "n": 3,
+            "d": 10,
+            "why": "You added the denominators."
+          },
+          {
+            "n": 1,
+            "d": 7,
+            "why": "Correct! You multiplied straight across and simplified."
+          }
+        ],
+        "answerIndex": 3
+      }
+    ]
+  }
+}

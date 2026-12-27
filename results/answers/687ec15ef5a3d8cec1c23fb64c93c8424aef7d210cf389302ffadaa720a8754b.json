@@ -1,0 +1,26 @@
+{
+  "role": "diagnoser",
+  "promptVersion": 2,
+  "model": "google:gemini-3.5-flash-lite",
+  "date": "2026-12-27",
+  "output": {
+    "working": "Analyzing the most common wrong answers: For 2/7 + 5/12, students answered 7/84. The top is 7 (a + c), and the bottom is 84 (b * d). For 11/12 + 4/7, students answered 15/84 (11 + 4 for top, 12 * 7 for bottom). This pattern holds across all questions: students are adding the numerators while multiplying the denominators.",
+    "candidates": [
+      {
+        "top": "a + c",
+        "bottom": "b * d",
+        "explanation": "Students add the two numerators together while multiplying the denominators together."
+      },
+      {
+        "top": "c - a",
+        "bottom": "b * d",
+        "explanation": "Students subtract the first numerator from the second while multiplying the denominators."
+      },
+      {
+        "top": "abs(a - c)",
+        "bottom": "b * d",
+        "explanation": "Students take the absolute difference of the numerators and multiply the denominators."
+      }
+    ]
+  }
+}

@@ -1,0 +1,202 @@
+{
+  "role": "writer",
+  "promptVersion": 3,
+  "model": "google:gemini-3.5-flash-lite",
+  "date": "2026-12-27",
+  "output": {
+    "questions": [
+      {
+        "a": 1,
+        "b": 3,
+        "op": "+",
+        "c": 2,
+        "d": 5,
+        "working": "Right answer is 11/15, faulty rule gives 3/8",
+        "story": "Leo walked 1/3 of a mile to the park and then walked 2/5 of a mile to the library. What is the total distance in miles that Leo walked?",
+        "options": [
+          {
+            "n": 3,
+            "d": 8,
+            "why": "You added the tops and bottoms straight across instead of finding a common denominator."
+          },
+          {
+            "n": 11,
+            "d": 15,
+            "why": "Correct! You found a common denominator of 15 and added properly."
+          },
+          {
+            "n": 5,
+            "d": 8,
+            "why": "This is not the correct sum for these fractions."
+          },
+          {
+            "n": 7,
+            "d": 15,
+            "why": "This is not the correct sum for these fractions."
+          }
+        ],
+        "answerIndex": 1
+      },
+      {
+        "a": 1,
+        "b": 2,
+        "op": "+",
+        "c": 3,
+        "d": 7,
+        "working": "Right answer is 13/14, faulty rule gives 4/9",
+        "story": "Nadia drank 1/2 of a cup of juice in the morning and 3/7 of a cup of juice in the afternoon. What total amount of juice in cups did Nadia drink?",
+        "options": [
+          {
+            "n": 13,
+            "d": 14,
+            "why": "Correct! You correctly used a common denominator to add the fractions."
+          },
+          {
+            "n": 4,
+            "d": 9,
+            "why": "You added the numerators and denominators together instead of using a common denominator."
+          },
+          {
+            "n": 5,
+            "d": 9,
+            "why": "This is not the correct sum for these fractions."
+          },
+          {
+            "n": 10,
+            "d": 14,
+            "why": "This is not the correct sum for these fractions."
+          }
+        ],
+        "answerIndex": 0
+      },
+      {
+        "a": 2,
+        "b": 3,
+        "op": "+",
+        "c": 1,
+        "d": 4,
+        "working": "Right answer is 11/12, faulty rule gives 3/7",
+        "story": "Marcus ran 2/3 of a yard on Monday and 1/4 of a yard on Tuesday. What is the total length in yards that Marcus ran?",
+        "options": [
+          {
+            "n": 3,
+            "d": 7,
+            "why": "You added the numerators and denominators together instead of finding a common denominator."
+          },
+          {
+            "n": 5,
+            "d": 7,
+            "why": "This is not the correct sum for these fractions."
+          },
+          {
+            "n": 11,
+            "d": 12,
+            "why": "Correct! You found a common denominator of 12 and added the fractions correctly."
+          },
+          {
+            "n": 7,
+            "d": 12,
+            "why": "This is not the correct sum for these fractions."
+          }
+        ],
+        "answerIndex": 2
+      },
+      {
+        "a": 3,
+        "b": 4,
+        "op": "+",
+        "c": 2,
+        "d": 5,
+        "working": "Right answer is 23/20, faulty rule gives 5/9",
+        "story": "Nina poured 3/4 of a cup of milk into a bowl and then added 2/5 of a cup more milk. What total amount of milk in cups is in the bowl?",
+        "options": [
+          {
+            "n": 7,
+            "d": 9,
+            "why": "This is not the correct sum for these fractions."
+          },
+          {
+            "n": 23,
+            "d": 20,
+            "why": "Correct! You found a common denominator of 20 and combined the fractions properly."
+          },
+          {
+            "n": 5,
+            "d": 9,
+            "why": "You added the numerators and denominators directly instead of finding a common denominator."
+          },
+          {
+            "n": 15,
+            "d": 20,
+            "why": "This is not the correct sum for these fractions."
+          }
+        ],
+        "answerIndex": 1
+      },
+      {
+        "a": 1,
+        "b": 5,
+        "op": "+",
+        "c": 3,
+        "d": 8,
+        "working": "Right answer is 23/40, faulty rule gives 4/13",
+        "story": "Omar spent 1/5 of an hour cleaning his room and 3/8 of an hour organizing his desk. What total fraction of an hour did Omar spend on these tasks?",
+        "options": [
+          {
+            "n": 23,
+            "d": 40,
+            "why": "Correct! You used the common denominator 40 to add the fractions accurately."
+          },
+          {
+            "n": 8,
+            "d": 40,
+            "why": "This is not the correct sum for these fractions."
+          },
+          {
+            "n": 4,
+            "d": 13,
+            "why": "You added the tops and bottoms together as if they were separate whole numbers."
+          },
+          {
+            "n": 7,
+            "d": 13,
+            "why": "This is not the correct sum for these fractions."
+          }
+        ],
+        "answerIndex": 0
+      },
+      {
+        "a": 3,
+        "b": 5,
+        "op": "+",
+        "c": 1,
+        "d": 6,
+        "working": "Right answer is 23/30, faulty rule gives 4/11",
+        "story": "Ella rode her bike for 3/5 of a mile before lunch and 1/6 of a mile after lunch. What is the total distance in miles that Ella rode?",
+        "options": [
+          {
+            "n": 4,
+            "d": 11,
+            "why": "You added numerators and denominators together instead of finding a common denominator."
+          },
+          {
+            "n": 22,
+            "d": 30,
+            "why": "This is not the correct sum for these fractions."
+          },
+          {
+            "n": 23,
+            "d": 30,
+            "why": "Correct! You correctly found a common denominator of 30 and added the parts."
+          },
+          {
+            "n": 4,
+            "d": 30,
+            "why": "This is not the correct sum for these fractions."
+          }
+        ],
+        "answerIndex": 2
+      }
+    ]
+  }
+}

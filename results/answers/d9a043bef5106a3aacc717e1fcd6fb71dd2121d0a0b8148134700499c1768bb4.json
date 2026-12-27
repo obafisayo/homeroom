@@ -1,0 +1,26 @@
+{
+  "role": "diagnoser",
+  "promptVersion": 2,
+  "model": "google:gemini-3.5-flash-lite",
+  "date": "2026-12-27",
+  "output": {
+    "working": "Examining the most common wrong answers: 1/10 + 6/7 -> 7/10 (top is a + c, bottom is b), 2/7 + 2/3 -> 4/7 (top is a + c, bottom is b), 5/9 + 4/5 -> 9/9 (top is a + c, bottom is b), 5/9 + 5/8 -> 10/9 (top is a + c, bottom is b), 7/8 + 5/12 -> 12/12 (top is a + c, bottom is b), 1/8 + 5/11 -> 6/11 (top is a + c, bottom is d), 1/12 + 3/7 -> 4/12 (top is a + c, bottom is b), 5/9 + 3/5 -> 8/9 (top is a + c, bottom is b). The student adds the numerators together and keeps the first denominator for most problems.",
+    "candidates": [
+      {
+        "top": "a + c",
+        "bottom": "b",
+        "explanation": "Students add the numerators together and incorrectly keep the first fraction's denominator."
+      },
+      {
+        "top": "a + c",
+        "bottom": "d",
+        "explanation": "Students add the numerators together and incorrectly keep the second fraction's denominator."
+      },
+      {
+        "top": "a + c",
+        "bottom": "lcm(b, d)",
+        "explanation": "Students correctly find a common denominator but only add the numerators without scaling them."
+      }
+    ]
+  }
+}

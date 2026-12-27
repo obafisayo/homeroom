@@ -1,0 +1,26 @@
+{
+  "role": "diagnoser",
+  "promptVersion": 2,
+  "model": "google:gemini-3.5-flash-lite",
+  "date": "2026-12-27",
+  "output": {
+    "working": "Analyzing the most common wrong answers, 6/7 + 5/12 gave 11/19, 1/4 + 2/5 gave 3/9, 5/8 + 1/11 gave 6/19, etc. This shows the students are simply adding the tops together (a + c) and adding the bottoms together (b + d).",
+    "candidates": [
+      {
+        "top": "a + c",
+        "bottom": "b + d",
+        "explanation": "Students are incorrectly adding the numerators together and the denominators together, treating fractions like a pair of whole numbers."
+      },
+      {
+        "top": "a + c + 1",
+        "bottom": "b + d",
+        "explanation": "Alternative variation adding a constant offset to the numerator."
+      },
+      {
+        "top": "a + c",
+        "bottom": "b + d + 1",
+        "explanation": "Alternative variation adding a constant offset to the denominator."
+      }
+    ]
+  }
+}

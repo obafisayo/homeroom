@@ -1,0 +1,26 @@
+{
+  "role": "diagnoser",
+  "promptVersion": 2,
+  "model": "google:gemini-3.5-flash-lite",
+  "date": "2026-12-27",
+  "output": {
+    "working": "Looking at the wrong answers, for 2/7 + 5/9 the common wrong answer is 7/63, for 7/8 + 2/3 it is 9/24, etc. The denominator is b*d (or lcm(b,d)), and the numerator is a+c instead of cross-multiplying and adding. Testing top=a+c and bottom=b*d gives the exact wrong answers for all questions.",
+    "candidates": [
+      {
+        "top": "a + c",
+        "bottom": "b * d",
+        "explanation": "Students correctly found a common denominator by multiplying the two denominators, but then simply added the two numerators together without cross-multiplying."
+      },
+      {
+        "top": "a + c",
+        "bottom": "lcm(b, d)",
+        "explanation": "Students added the numerators directly while using the lowest common multiple of the denominators."
+      },
+      {
+        "top": "c + a",
+        "bottom": "b * d",
+        "explanation": "Students added the numerators and multiplied the denominators."
+      }
+    ]
+  }
+}

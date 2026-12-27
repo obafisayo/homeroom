@@ -1,0 +1,80 @@
+{
+  "role": "checker",
+  "promptVersion": 1,
+  "model": "google:gemini-3.5-flash-lite",
+  "date": "2026-12-27",
+  "output": {
+    "readings": [
+      {
+        "storyId": "story-1",
+        "sum": {
+          "a": 10,
+          "b": 11,
+          "op": "*",
+          "c": 4,
+          "d": 9
+        }
+      },
+      {
+        "storyId": "story-2",
+        "sum": {
+          "a": 2,
+          "b": 5,
+          "op": "*",
+          "c": 3,
+          "d": 4
+        }
+      },
+      {
+        "storyId": "story-3",
+        "sum": {
+          "a": 3,
+          "b": 4,
+          "op": "*",
+          "c": 2,
+          "d": 3
+        }
+      },
+      {
+        "storyId": "story-4",
+        "sum": {
+          "a": 4,
+          "b": 5,
+          "op": "*",
+          "c": 1,
+          "d": 3
+        }
+      },
+      {
+        "storyId": "story-5",
+        "sum": {
+          "a": 3,
+          "b": 5,
+          "op": "*",
+          "c": 1,
+          "d": 2
+        }
+      },
+      {
+        "storyId": "story-6",
+        "sum": {
+          "a": 4,
+          "b": 7,
+          "op": "*",
+          "c": 2,
+          "d": 5
+        }
+      },
+      {
+        "storyId": "story-7",
+        "sum": {
+          "a": 1,
+          "b": 3,
+          "op": "*",
+          "c": 3,
+          "d": 7
+        }
+      }
+    ]
+  }
+}

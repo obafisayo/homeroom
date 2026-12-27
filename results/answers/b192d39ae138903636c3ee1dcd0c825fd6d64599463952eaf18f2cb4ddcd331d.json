@@ -1,0 +1,26 @@
+{
+  "role": "diagnoser",
+  "promptVersion": 2,
+  "model": "google:gemini-3.5-flash-lite",
+  "date": "2026-12-27",
+  "output": {
+    "working": "Analyzing the most common wrong answers: for 3/11 + 3/10 -> 6/11, 5/9 + 10/11 -> 15/11, 3/4 + 7/11 -> 10/11, 8/9 + 4/11 -> 12/11, 3/5 + 7/12 -> 10/12, 6/7 + 1/5 -> 7/7, 1/7 + 1/11 -> 2/11, 7/12 + 9/10 -> 16/12. The student adds the numerators (a + c) and simply copies the second denominator (d) in most cases, or copies the first denominator (b) when the second denominator doesn't match the pattern (such as 3/5 + 7/12 giving 10/12 where d=12, but wait, 6/7 + 1/5 gives 7/7 where d=5? No, 7/7 means b=7 was copied). Let's test top a + c, bottom d.",
+    "candidates": [
+      {
+        "top": "a + c",
+        "bottom": "d",
+        "explanation": "Students add the numerators together and copy the second denominator without finding a common denominator."
+      },
+      {
+        "top": "a + c",
+        "bottom": "b",
+        "explanation": "Students add the numerators together and copy the first denominator."
+      },
+      {
+        "top": "a + c",
+        "bottom": "b + d",
+        "explanation": "Students add both the numerators and the denominators directly across."
+      }
+    ]
+  }
+}

@@ -1,0 +1,202 @@
+{
+  "role": "writer",
+  "promptVersion": 3,
+  "model": "google:gemini-3.5-flash-lite",
+  "date": "2026-12-27",
+  "output": {
+    "questions": [
+      {
+        "a": 1,
+        "b": 3,
+        "op": "+",
+        "c": 1,
+        "d": 4,
+        "working": "Right answer is 7/12. Faulty rule gives 2/4 which simplifies to 1/2.",
+        "story": "Nadia walked 1/3 of a mile to the park and then walked 1/4 of a mile to the library. How many miles did Nadia walk in total?",
+        "options": [
+          {
+            "n": 1,
+            "d": 2,
+            "why": "You added the tops and took the larger bottom, which is not how addition of fractions works."
+          },
+          {
+            "n": 7,
+            "d": 12,
+            "why": "Correct! You found a common denominator of 12 to add the fractions properly."
+          },
+          {
+            "n": 2,
+            "d": 7,
+            "why": "You cannot add both the tops and the bottoms together."
+          },
+          {
+            "n": 2,
+            "d": 12,
+            "why": "You forgot to find a common denominator for the tops before adding."
+          }
+        ],
+        "answerIndex": 1
+      },
+      {
+        "a": 1,
+        "b": 2,
+        "op": "+",
+        "c": 2,
+        "d": 5,
+        "working": "Right answer is 9/10. Faulty rule gives 3/5.",
+        "story": "Leo poured 1/2 of a cup of milk into a bowl, and then added 2/5 of a cup more. How many cups of milk are in the bowl now?",
+        "options": [
+          {
+            "n": 9,
+            "d": 10,
+            "why": "Correct! You used a common denominator of 10 to add the amounts."
+          },
+          {
+            "n": 3,
+            "d": 5,
+            "why": "You added the numerators and kept the larger denominator instead of finding a common denominator."
+          },
+          {
+            "n": 3,
+            "d": 7,
+            "why": "You added both the tops and the bottoms directly."
+          },
+          {
+            "n": 5,
+            "d": 10,
+            "why": "You did not scale the numerators correctly when finding a common denominator."
+          }
+        ],
+        "answerIndex": 0
+      },
+      {
+        "a": 2,
+        "b": 3,
+        "op": "+",
+        "c": 1,
+        "d": 5,
+        "working": "Right answer is 13/15. Faulty rule gives 3/5.",
+        "story": "Marcus spent 2/3 of an hour reading a book and 1/5 of an hour writing notes. How many hours did Marcus spend on these tasks?",
+        "options": [
+          {
+            "n": 3,
+            "d": 8,
+            "why": "You added the numerators and the denominators together."
+          },
+          {
+            "n": 3,
+            "d": 5,
+            "why": "You added the tops and just took the larger bottom, missing the step of finding a common denominator."
+          },
+          {
+            "n": 13,
+            "d": 15,
+            "why": "Correct! You found 15 as the common denominator and added the converted fractions."
+          },
+          {
+            "n": 1,
+            "d": 15,
+            "why": "You subtracted instead of adding the fractions."
+          }
+        ],
+        "answerIndex": 2
+      },
+      {
+        "a": 1,
+        "b": 4,
+        "op": "+",
+        "c": 3,
+        "d": 5,
+        "working": "Right answer is 17/20. Faulty rule gives 4/5.",
+        "story": "Nina ran 1/4 of a yard during her first drill and 3/5 of a yard during her second drill. How many yards did Nina run altogether?",
+        "options": [
+          {
+            "n": 4,
+            "d": 9,
+            "why": "You added straight across the tops and bottoms."
+          },
+          {
+            "n": 4,
+            "d": 20,
+            "why": "You forgot to multiply the numerators by the appropriate factors before adding."
+          },
+          {
+            "n": 4,
+            "d": 5,
+            "why": "You added the numerators and kept the larger denominator, which is a common mistake."
+          },
+          {
+            "n": 17,
+            "d": 20,
+            "why": "Correct! You successfully converted both fractions to use 20 as the denominator."
+          }
+        ],
+        "answerIndex": 3
+      },
+      {
+        "a": 1,
+        "b": 5,
+        "op": "+",
+        "c": 1,
+        "d": 6,
+        "working": "Right answer is 11/30. Faulty rule gives 2/6 which simplifies to 1/3.",
+        "story": "Omar painted 1/5 of a fence in the morning and 1/6 of the fence in the afternoon. What fraction of the fence did Omar paint in total?",
+        "options": [
+          {
+            "n": 11,
+            "d": 30,
+            "why": "Correct! You used 30 as the common denominator to combine the parts."
+          },
+          {
+            "n": 1,
+            "d": 3,
+            "why": "You added the numerators and used the larger denominator without finding a true common denominator."
+          },
+          {
+            "n": 2,
+            "d": 11,
+            "why": "You combined the numbers incorrectly."
+          },
+          {
+            "n": 2,
+            "d": 30,
+            "why": "You forgot to scale the numerators after finding a common denominator."
+          }
+        ],
+        "answerIndex": 0
+      },
+      {
+        "a": 3,
+        "b": 4,
+        "op": "+",
+        "c": 1,
+        "d": 6,
+        "working": "Right answer is 11/12. Faulty rule gives 4/6 which simplifies to 2/3.",
+        "story": "Ella used 3/4 of a cup of flour for a cake and 1/6 of a cup of flour for cookies. How many cups of flour did Ella use altogether?",
+        "options": [
+          {
+            "n": 4,
+            "d": 10,
+            "why": "You added the tops together and the bottoms together."
+          },
+          {
+            "n": 2,
+            "d": 3,
+            "why": "You added the numerators and just kept the larger denominator instead of finding a common multiple."
+          },
+          {
+            "n": 11,
+            "d": 12,
+            "why": "Correct! You correctly used 12 as the common denominator to add."
+          },
+          {
+            "n": 5,
+            "d": 12,
+            "why": "You made an arithmetic error when scaling the numerators."
+          }
+        ],
+        "answerIndex": 2
+      }
+    ]
+  }
+}

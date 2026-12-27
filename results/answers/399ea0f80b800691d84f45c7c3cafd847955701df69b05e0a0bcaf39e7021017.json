@@ -1,0 +1,26 @@
+{
+  "role": "diagnoser",
+  "promptVersion": 2,
+  "model": "google:gemini-3.5-flash-lite",
+  "date": "2026-12-27",
+  "output": {
+    "working": "Looking at the most common wrong answers: 1/9+2/5 gives 3/45, 2/3+3/4 gives 5/12, 6/11+5/7 gives 11/77, etc. The top is always a + c and the bottom is always b * d.",
+    "candidates": [
+      {
+        "top": "a + c",
+        "bottom": "b * d",
+        "explanation": "The students correctly multiplied the denominators to find a common bottom, but they incorrectly added the numerators without scaling them."
+      },
+      {
+        "top": "c + a",
+        "bottom": "b * d",
+        "explanation": "Students add the two numerators together directly while multiplying the denominators."
+      },
+      {
+        "top": "a + c",
+        "bottom": "d * b",
+        "explanation": "Students add the numerators and multiply the denominators in reverse order."
+      }
+    ]
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "role": "diagnoser",
+  "promptVersion": 2,
+  "model": "google:gemini-3.5-flash-lite",
+  "date": "2026-12-27",
+  "output": {
+    "working": "Looking at the most common wrong answers, 5/9 * 6/11 gives 55/54, 10/11 * 1/9 gives 90/11, 7/9 * 3/11 gives 77/27. This corresponds to cross-multiplying (a*d over b*c).",
+    "candidates": [
+      {
+        "top": "a * d",
+        "bottom": "b * c",
+        "explanation": "Students are multiplying the numerator of the first fraction by the denominator of the second for the top, and the denominator of the first by the numerator of the second for the bottom, resembling cross-multiplication or division."
+      },
+      {
+        "top": "d * a",
+        "bottom": "c * b",
+        "explanation": "Students are doing a reversed cross-multiplication where they multiply the second denominator by the first numerator."
+      },
+      {
+        "top": "a * c",
+        "bottom": "b * d",
+        "explanation": "Students are incorrectly multiplying straight across as if adding or finding a common denominator."
+      }
+    ]
+  }
+}

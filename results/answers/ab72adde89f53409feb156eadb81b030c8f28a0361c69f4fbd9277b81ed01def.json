@@ -1,0 +1,202 @@
+{
+  "role": "writer",
+  "promptVersion": 3,
+  "model": "google:gemini-3.5-flash-lite",
+  "date": "2026-12-27",
+  "output": {
+    "questions": [
+      {
+        "a": 1,
+        "b": 3,
+        "op": "+",
+        "c": 2,
+        "d": 5,
+        "working": "1/3 + 2/5 = 5/15 + 6/15 = 11/15. Faulty rule: (1+2)/(3+5) = 3/8.",
+        "story": "Nadia walked 1/3 of a mile to the park and then walked 2/5 of a mile to the library. How many miles did she walk in total?",
+        "options": [
+          {
+            "n": 3,
+            "d": 8,
+            "why": "You added the numerators and the denominators straight across instead of finding a common denominator."
+          },
+          {
+            "n": 11,
+            "d": 15,
+            "why": "Correct! You found a common denominator of 15 and added properly."
+          },
+          {
+            "n": 3,
+            "d": 15,
+            "why": "You added the numerators but kept the denominator the same."
+          },
+          {
+            "n": 7,
+            "d": 15,
+            "why": "Check your addition of the converted numerators."
+          }
+        ],
+        "answerIndex": 1
+      },
+      {
+        "a": 1,
+        "b": 4,
+        "op": "+",
+        "c": 3,
+        "d": 5,
+        "working": "1/4 + 3/5 = 5/20 + 12/20 = 17/20. Faulty rule: (1+3)/(4+5) = 4/9.",
+        "story": "Leo poured 1/4 of a cup of milk into a bowl and then added 3/5 of a cup of milk. How many cups of milk are in the bowl now?",
+        "options": [
+          {
+            "n": 17,
+            "d": 20,
+            "why": "Correct! You correctly found a common denominator of 20."
+          },
+          {
+            "n": 4,
+            "d": 9,
+            "why": "You added the numerators and the denominators together instead of using a common denominator."
+          },
+          {
+            "n": 4,
+            "d": 20,
+            "why": "You forgot to convert the numerators after finding a common denominator."
+          },
+          {
+            "n": 7,
+            "d": 20,
+            "why": "Double check how you converted the fractions to the common denominator."
+          }
+        ],
+        "answerIndex": 0
+      },
+      {
+        "a": 2,
+        "b": 3,
+        "op": "+",
+        "c": 1,
+        "d": 4,
+        "working": "2/3 + 1/4 = 8/12 + 3/12 = 11/12. Faulty rule: (2+1)/(3+4) = 3/7.",
+        "story": "Marcus practiced the piano for 2/3 of an hour in the morning and 1/4 of an hour in the evening. How many hours did he practice in total?",
+        "options": [
+          {
+            "n": 3,
+            "d": 7,
+            "why": "You added the numerators and denominators directly across."
+          },
+          {
+            "n": 3,
+            "d": 12,
+            "why": "You added the numerators together without converting them to a common denominator."
+          },
+          {
+            "n": 11,
+            "d": 12,
+            "why": "Correct! You used a common denominator of 12 to add the fractions."
+          },
+          {
+            "n": 5,
+            "d": 12,
+            "why": "Check your conversion of the fractions before adding."
+          }
+        ],
+        "answerIndex": 2
+      },
+      {
+        "a": 1,
+        "b": 2,
+        "op": "+",
+        "c": 2,
+        "d": 7,
+        "working": "1/2 + 2/7 = 7/14 + 4/14 = 11/14. Faulty rule: (1+2)/(2+7) = 3/9.",
+        "story": "Nina used 1/2 of a yard of blue ribbon and 2/7 of a yard of red ribbon for a craft project. How many yards of ribbon did she use altogether?",
+        "options": [
+          {
+            "n": 3,
+            "d": 9,
+            "why": "You incorrectly added the tops and bottoms straight across."
+          },
+          {
+            "n": 3,
+            "d": 14,
+            "why": "You added the numerators but did not scale them to the common denominator."
+          },
+          {
+            "n": 9,
+            "d": 14,
+            "why": "Check your multiplication when converting the fractions."
+          },
+          {
+            "n": 11,
+            "d": 14,
+            "why": "Correct! Finding a common denominator of 14 gave the right sum."
+          }
+        ],
+        "answerIndex": 3
+      },
+      {
+        "a": 3,
+        "b": 5,
+        "op": "+",
+        "c": 1,
+        "d": 6,
+        "working": "3/5 + 1/6 = 18/30 + 5/30 = 23/30. Faulty rule: (3+1)/(5+6) = 4/11.",
+        "story": "Omar ran 3/5 of a mile before breakfast and 1/6 of a mile after school. How many miles did he run in total?",
+        "options": [
+          {
+            "n": 23,
+            "d": 30,
+            "why": "Correct! You correctly found 30 as the common denominator."
+          },
+          {
+            "n": 4,
+            "d": 11,
+            "why": "You added the numerators and denominators together instead of finding a common denominator."
+          },
+          {
+            "n": 4,
+            "d": 30,
+            "why": "You added the numerators together but forgot to adjust them for the common denominator."
+          },
+          {
+            "n": 13,
+            "d": 30,
+            "why": "Check how you converted the first fraction to the common denominator."
+          }
+        ],
+        "answerIndex": 0
+      },
+      {
+        "a": 3,
+        "b": 10,
+        "op": "+",
+        "c": 1,
+        "d": 4,
+        "working": "3/10 + 1/4 = 6/20 + 5/20 = 11/20. Faulty rule: (3+1)/(10+4) = 4/14.",
+        "story": "Ella read for 3/10 of an hour on Tuesday and 1/4 of an hour on Wednesday. How many hours did she read altogether?",
+        "options": [
+          {
+            "n": 4,
+            "d": 14,
+            "why": "You added the numerators and denominators straight across."
+          },
+          {
+            "n": 4,
+            "d": 20,
+            "why": "You added the numerators without converting to a common denominator."
+          },
+          {
+            "n": 11,
+            "d": 20,
+            "why": "Correct! You used a common denominator of 20 to find the right sum."
+          },
+          {
+            "n": 7,
+            "d": 20,
+            "why": "Check your conversion of the fractions before adding them."
+          }
+        ],
+        "answerIndex": 2
+      }
+    ]
+  }
+}

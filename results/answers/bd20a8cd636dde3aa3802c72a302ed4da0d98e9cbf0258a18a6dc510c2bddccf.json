@@ -1,0 +1,26 @@
+{
+  "role": "diagnoser",
+  "promptVersion": 2,
+  "model": "google:gemini-3.5-flash-lite",
+  "date": "2026-12-27",
+  "output": {
+    "working": "The most common wrong answers have bottoms equal to b * d (or lcm(b, d), which is equivalent here since denominators are relatively prime). The tops are 7 for 2/7 + 5/12, 15 for 11/12 + 4/7, 13 for 8/9 + 5/6, 11 for 4/9 + 7/8, 2 for 1/5 + 1/4, 10 for 1/7 + 9/10, 2 for 1/8 + 1/10, and 14 for 11/12 + 3/5. These values match c - a, where students subtract the numerators instead of adding them while using the common denominator.",
+    "candidates": [
+      {
+        "top": "c - a",
+        "bottom": "b * d",
+        "explanation": "Students correctly find a common denominator by multiplying the denominators, but mistakenly subtract the numerators instead of adding them."
+      },
+      {
+        "top": "c - a",
+        "bottom": "lcm(b, d)",
+        "explanation": "Students use the lowest common multiple for the denominator and subtract the numerators."
+      },
+      {
+        "top": "abs(a - c)",
+        "bottom": "b * d",
+        "explanation": "Students multiply the denominators and take the absolute difference of the numerators."
+      }
+    ]
+  }
+}

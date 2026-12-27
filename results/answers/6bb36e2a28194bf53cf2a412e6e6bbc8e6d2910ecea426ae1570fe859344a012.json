@@ -1,0 +1,202 @@
+{
+  "role": "writer",
+  "promptVersion": 3,
+  "model": "google:gemini-3.5-flash-lite",
+  "date": "2026-12-27",
+  "output": {
+    "questions": [
+      {
+        "a": 1,
+        "b": 2,
+        "op": "+",
+        "c": 2,
+        "d": 3,
+        "working": "The right answer is 1/2 + 2/3 = 7/6. The faulty rule gives 3/6.",
+        "story": "Nadia walked 1/2 of a mile to the park and then walked another 2/3 of a mile to the library. How many miles did she walk in total?",
+        "options": [
+          {
+            "n": 3,
+            "d": 6,
+            "why": "You added the numerators directly without finding a common denominator first."
+          },
+          {
+            "n": 7,
+            "d": 6,
+            "why": "Correct! You found a common denominator and scaled the numerators properly."
+          },
+          {
+            "n": 3,
+            "d": 5,
+            "why": "You added both the numerators and the denominators together."
+          },
+          {
+            "n": 1,
+            "d": 5,
+            "why": "You added only the denominators and kept the numerator the same."
+          }
+        ],
+        "answerIndex": 1
+      },
+      {
+        "a": 1,
+        "b": 4,
+        "op": "+",
+        "c": 3,
+        "d": 5,
+        "working": "The right answer is 1/4 + 3/5 = 17/20. The faulty rule gives 4/20.",
+        "story": "Leo used 1/4 of a cup of milk for his pancakes and 3/5 of a cup of milk for his waffles. How many cups of milk did he use altogether?",
+        "options": [
+          {
+            "n": 17,
+            "d": 20,
+            "why": "Correct! You converted both fractions to use a common denominator of 20."
+          },
+          {
+            "n": 4,
+            "d": 20,
+            "why": "You multiplied the denominators correctly, but you added the numerators without scaling them."
+          },
+          {
+            "n": 4,
+            "d": 9,
+            "why": "You added both the numerators and the denominators directly."
+          },
+          {
+            "n": 7,
+            "d": 20,
+            "why": "You forgot to cross-multiply the numerators by the opposite denominators."
+          }
+        ],
+        "answerIndex": 0
+      },
+      {
+        "a": 2,
+        "b": 5,
+        "op": "+",
+        "c": 1,
+        "d": 6,
+        "working": "The right answer is 2/5 + 1/6 = 17/30. The faulty rule gives 3/30.",
+        "story": "Marcus ran 2/5 of a yard during his first turn and 1/6 of a yard during his second turn. What was the total distance he ran in yards?",
+        "options": [
+          {
+            "n": 3,
+            "d": 11,
+            "why": "You added the numerators and denominators straight across."
+          },
+          {
+            "n": 3,
+            "d": 30,
+            "why": "You multiplied the denominators for a common bottom, but you did not scale the numerators."
+          },
+          {
+            "n": 17,
+            "d": 30,
+            "why": "Correct! You scaled each numerator before adding them over the common denominator."
+          },
+          {
+            "n": 7,
+            "d": 30,
+            "why": "You made an arithmetic error when adding the scaled numerators."
+          }
+        ],
+        "answerIndex": 2
+      },
+      {
+        "a": 1,
+        "b": 3,
+        "op": "+",
+        "c": 3,
+        "d": 7,
+        "working": "The right answer is 1/3 + 3/7 = 16/21. The faulty rule gives 4/21.",
+        "story": "Nina poured 1/3 of a cup of juice into a pitcher and then added 3/7 of a cup of juice. How many cups of juice are in the pitcher now?",
+        "options": [
+          {
+            "n": 4,
+            "d": 10,
+            "why": "You added the top numbers and the bottom numbers together."
+          },
+          {
+            "n": 4,
+            "d": 21,
+            "why": "You multiplied the denominators, but you added the numerators without scaling."
+          },
+          {
+            "n": 10,
+            "d": 21,
+            "why": "You scaled one numerator but forgot to scale the other."
+          },
+          {
+            "n": 16,
+            "d": 21,
+            "why": "Correct! You found a common denominator of 21 and added the properly scaled numerators."
+          }
+        ],
+        "answerIndex": 3
+      },
+      {
+        "a": 3,
+        "b": 8,
+        "op": "+",
+        "c": 1,
+        "d": 5,
+        "working": "The right answer is 3/8 + 1/5 = 23/40. The faulty rule gives 4/40.",
+        "story": "Omar studied for 3/8 of an hour before dinner and 1/5 of an hour after dinner. How many hours did he spend studying in total?",
+        "options": [
+          {
+            "n": 23,
+            "d": 40,
+            "why": "Correct! You correctly scaled both numerators to the common denominator of 40."
+          },
+          {
+            "n": 4,
+            "d": 40,
+            "why": "You multiplied the denominators correctly, but you failed to scale the numerators."
+          },
+          {
+            "n": 4,
+            "d": 13,
+            "why": "You combined the numerators and denominators without finding a common multiple."
+          },
+          {
+            "n": 7,
+            "d": 40,
+            "why": "You made a mistake when cross-multiplying the numerators."
+          }
+        ],
+        "answerIndex": 0
+      },
+      {
+        "a": 1,
+        "b": 6,
+        "op": "+",
+        "c": 4,
+        "d": 7,
+        "working": "The right answer is 1/6 + 4/7 = 31/42. The faulty rule gives 5/42.",
+        "story": "Ella painted 1/6 of a fence in the morning and 4/7 of the fence in the afternoon. What fraction of the fence did she paint altogether?",
+        "options": [
+          {
+            "n": 5,
+            "d": 13,
+            "why": "You added the top and bottom numbers directly."
+          },
+          {
+            "n": 31,
+            "d": 42,
+            "why": "Correct! You found the common denominator and added the correctly scaled numerators."
+          },
+          {
+            "n": 5,
+            "d": 42,
+            "why": "You multiplied the denominators for the bottom, but you just added the unscaled numerators for the top."
+          },
+          {
+            "n": 10,
+            "d": 42,
+            "why": "You scaled only one of the numerators."
+          }
+        ],
+        "answerIndex": 1
+      }
+    ]
+  }
+}

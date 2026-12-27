@@ -1,0 +1,202 @@
+{
+  "role": "writer",
+  "promptVersion": 3,
+  "model": "google:gemini-3.5-flash-lite",
+  "date": "2026-12-27",
+  "output": {
+    "questions": [
+      {
+        "a": 1,
+        "b": 3,
+        "op": "+",
+        "c": 2,
+        "d": 5,
+        "working": "Right answer is 11/15. Faulty rule gives 3/15 which reduces to 1/5.",
+        "story": "Omar walked 1/3 of a mile to the library and then walked 2/5 of a mile to the park. How many total miles did he walk?",
+        "options": [
+          {
+            "n": 3,
+            "d": 8,
+            "why": "You added both the numerators and the denominators."
+          },
+          {
+            "n": 1,
+            "d": 5,
+            "why": "You added the numerators but used the lowest common multiple of the denominators incorrectly."
+          },
+          {
+            "n": 11,
+            "d": 15,
+            "why": "Correct! You found a common denominator of 15 and added properly."
+          },
+          {
+            "n": 11,
+            "d": 8,
+            "why": "You added the numerators and kept the sum of the denominators."
+          }
+        ],
+        "answerIndex": 2
+      },
+      {
+        "a": 3,
+        "b": 4,
+        "op": "+",
+        "c": 1,
+        "d": 5,
+        "working": "Right answer is 19/20. Faulty rule gives 4/20 which reduces to 1/5.",
+        "story": "Nadia poured 3/4 of a cup of milk into a bowl and then added 1/5 of a cup of cream. How many total cups of liquid are in the bowl?",
+        "options": [
+          {
+            "n": 19,
+            "d": 20,
+            "why": "Correct! You found a common denominator of 20 to solve the addition."
+          },
+          {
+            "n": 1,
+            "d": 5,
+            "why": "You added the numerators directly and used the lowest common multiple for the bottom."
+          },
+          {
+            "n": 4,
+            "d": 9,
+            "why": "You added the numerators and denominators together."
+          },
+          {
+            "n": 7,
+            "d": 20,
+            "why": "You did not convert the fractions correctly before adding."
+          }
+        ],
+        "answerIndex": 0
+      },
+      {
+        "a": 1,
+        "b": 2,
+        "op": "+",
+        "c": 3,
+        "d": 7,
+        "working": "Right answer is 13/14. Faulty rule gives 4/14 which reduces to 2/7.",
+        "story": "Leo used 1/2 of a yard of blue ribbon and 3/7 of a yard of red ribbon for his art project. How many total yards of ribbon did he use?",
+        "options": [
+          {
+            "n": 4,
+            "d": 9,
+            "why": "You added the numerators and the denominators."
+          },
+          {
+            "n": 2,
+            "d": 7,
+            "why": "You added the numerators together while using the lowest common multiple for the denominator."
+          },
+          {
+            "n": 13,
+            "d": 14,
+            "why": "Correct! You correctly found the common denominator 14."
+          },
+          {
+            "n": 4,
+            "d": 14,
+            "why": "You added the numerators but forgot to find equivalent fractions."
+          }
+        ],
+        "answerIndex": 2
+      },
+      {
+        "a": 2,
+        "b": 3,
+        "op": "+",
+        "c": 1,
+        "d": 4,
+        "working": "Right answer is 11/12. Faulty rule gives 3/12 which reduces to 1/4.",
+        "story": "Nina ran 2/3 of a mile in the morning and 1/4 of a mile in the afternoon. What is the total distance she ran in miles?",
+        "options": [
+          {
+            "n": 11,
+            "d": 12,
+            "why": "Correct! You converted both fractions to twelfths and added them."
+          },
+          {
+            "n": 1,
+            "d": 4,
+            "why": "You added the numerators and used the lowest common multiple of the denominators."
+          },
+          {
+            "n": 3,
+            "d": 7,
+            "why": "You added both the top and bottom numbers directly."
+          },
+          {
+            "n": 3,
+            "d": 12,
+            "why": "You added the numerators but kept the denominator as the common multiple without adjusting the tops."
+          }
+        ],
+        "answerIndex": 0
+      },
+      {
+        "a": 1,
+        "b": 4,
+        "op": "+",
+        "c": 3,
+        "d": 5,
+        "working": "Right answer is 17/20. Faulty rule gives 4/20 which reduces to 1/5.",
+        "story": "Marcus practiced the piano for 1/4 of an hour before school and 3/5 of an hour after school. How many total hours did he practice?",
+        "options": [
+          {
+            "n": 4,
+            "d": 9,
+            "why": "You added the tops and bottoms together."
+          },
+          {
+            "n": 17,
+            "d": 20,
+            "why": "Correct! You used 20 as the common denominator and added the adjusted numerators."
+          },
+          {
+            "n": 1,
+            "d": 5,
+            "why": "You added the numerators and used the lowest common multiple for the bottom."
+          },
+          {
+            "n": 4,
+            "d": 20,
+            "why": "You added the numerators without scaling them for the common denominator."
+          }
+        ],
+        "answerIndex": 1
+      },
+      {
+        "a": 1,
+        "b": 5,
+        "op": "+",
+        "c": 4,
+        "d": 7,
+        "working": "Right answer is 27/35. Faulty rule gives 5/35 which reduces to 1/7.",
+        "story": "Ella poured 1/5 of a gallon of paint from a small can and 4/7 of a gallon of paint from a large can into a bucket. How many total gallons of paint are in the bucket?",
+        "options": [
+          {
+            "n": 5,
+            "d": 12,
+            "why": "You added the numerators and the denominators."
+          },
+          {
+            "n": 5,
+            "d": 35,
+            "why": "You added the numerators directly over the lowest common multiple."
+          },
+          {
+            "n": 1,
+            "d": 7,
+            "why": "You added the numerators and used the lowest common multiple as the denominator."
+          },
+          {
+            "n": 27,
+            "d": 35,
+            "why": "Correct! You found a common denominator of 35 and added the adjusted numerators."
+          }
+        ],
+        "answerIndex": 3
+      }
+    ]
+  }
+}

@@ -1,0 +1,202 @@
+{
+  "role": "writer",
+  "promptVersion": 3,
+  "model": "google:gemini-3.5-flash-lite",
+  "date": "2026-12-27",
+  "output": {
+    "questions": [
+      {
+        "a": 3,
+        "b": 4,
+        "op": "-",
+        "c": 1,
+        "d": 5,
+        "working": "Right answer is 11/20. Rule gives 2/1.",
+        "story": "Nadia had 3/4 of a gallon of paint and used 1/5 of a gallon to paint a chair. How many gallons of paint does she have left?",
+        "options": [
+          {
+            "n": 2,
+            "d": 1,
+            "why": "You subtracted the numerators straight across and subtracted the denominators straight across."
+          },
+          {
+            "n": 11,
+            "d": 20,
+            "why": "Correct! You found a common denominator of 20, converted the fractions, and subtracted properly."
+          },
+          {
+            "n": 7,
+            "d": 20,
+            "why": "You subtracted incorrectly after finding the common denominator."
+          },
+          {
+            "n": 2,
+            "d": 9,
+            "why": "You subtracted the numerators and denominators without finding a common denominator first."
+          }
+        ],
+        "answerIndex": 1
+      },
+      {
+        "a": 5,
+        "b": 6,
+        "op": "-",
+        "c": 3,
+        "d": 7,
+        "working": "Right answer is 17/42. Rule gives 2/1.",
+        "story": "Leo walked 5/6 of a mile to the park and then walked 3/7 of a mile back toward home. How many more miles was the first part of his walk?",
+        "options": [
+          {
+            "n": 17,
+            "d": 42,
+            "why": "Correct! You used the common denominator 42 to subtract the fractions accurately."
+          },
+          {
+            "n": 2,
+            "d": 1,
+            "why": "You subtracted the numerators straight across and subtracted the denominators straight across."
+          },
+          {
+            "n": 8,
+            "d": 13,
+            "why": "You added the numerators and denominators instead of subtracting them."
+          },
+          {
+            "n": 2,
+            "d": 42,
+            "why": "You subtracted the numerators but kept the denominator the same after finding a common denominator."
+          }
+        ],
+        "answerIndex": 0
+      },
+      {
+        "a": 4,
+        "b": 5,
+        "op": "-",
+        "c": 1,
+        "d": 3,
+        "working": "Right answer is 7/15. Rule gives 3/2.",
+        "story": "Marcus poured 4/5 of a cup of juice from a pitcher and drank 1/3 of a cup. How much juice is left in his glass?",
+        "options": [
+          {
+            "n": 7,
+            "d": 15,
+            "why": "Correct! You correctly found the common denominator 15 and subtracted."
+          },
+          {
+            "n": 3,
+            "d": 8,
+            "why": "You subtracted the numerators and denominators without a common denominator."
+          },
+          {
+            "n": 3,
+            "d": 2,
+            "why": "You subtracted the numerators straight across and subtracted the denominators straight across."
+          },
+          {
+            "n": 11,
+            "d": 15,
+            "why": "You added instead of subtracting the fractions."
+          }
+        ],
+        "answerIndex": 0
+      },
+      {
+        "a": 2,
+        "b": 3,
+        "op": "-",
+        "c": 3,
+        "d": 8,
+        "working": "Right answer is 7/24. Rule gives 1/5.",
+        "story": "Nina had 2/3 of a yard of ribbon and used 3/8 of a yard for a craft project. How much ribbon does she have left?",
+        "options": [
+          {
+            "n": 1,
+            "d": 5,
+            "why": "You subtracted the numerators straight across and subtracted the denominators straight across."
+          },
+          {
+            "n": 5,
+            "d": 24,
+            "why": "You made an arithmetic error when subtracting the numerators."
+          },
+          {
+            "n": 7,
+            "d": 24,
+            "why": "Correct! You converted the fractions using the common denominator 24 and subtracted properly."
+          },
+          {
+            "n": 25,
+            "d": 24,
+            "why": "You added the fractions instead of subtracting them."
+          }
+        ],
+        "answerIndex": 2
+      },
+      {
+        "a": 7,
+        "b": 8,
+        "op": "-",
+        "c": 2,
+        "d": 5,
+        "working": "Right answer is 19/40. Rule gives 5/3.",
+        "story": "Omar practiced the piano for 7/8 of an hour yesterday and 2/5 of an hour today. How much longer did he practice yesterday than today?",
+        "options": [
+          {
+            "n": 19,
+            "d": 40,
+            "why": "Correct! You found the common denominator 40 and subtracted the numerators correctly."
+          },
+          {
+            "n": 5,
+            "d": 3,
+            "why": "You subtracted the numerators straight across and subtracted the denominators straight across."
+          },
+          {
+            "n": 9,
+            "d": 40,
+            "why": "You subtracted incorrectly after finding the common denominator."
+          },
+          {
+            "n": 5,
+            "d": 13,
+            "why": "You subtracted numerators and added denominators."
+          }
+        ],
+        "answerIndex": 0
+      },
+      {
+        "a": 5,
+        "b": 8,
+        "op": "-",
+        "c": 1,
+        "d": 4,
+        "working": "Right answer is 3/8. Rule gives 4/4.",
+        "story": "Ella filled a bucket with 5/8 of a gallon of water and spilled 1/4 of a gallon. How many gallons of water remained in the bucket?",
+        "options": [
+          {
+            "n": 3,
+            "d": 8,
+            "why": "Correct! You used a common denominator to subtract the fractions."
+          },
+          {
+            "n": 4,
+            "d": 4,
+            "why": "You subtracted the numerators straight across and subtracted the denominators straight across."
+          },
+          {
+            "n": 1,
+            "d": 8,
+            "why": "You made a subtraction error when finding the difference."
+          },
+          {
+            "n": 7,
+            "d": 8,
+            "why": "You accidentally added the fractions together."
+          }
+        ],
+        "answerIndex": 0
+      }
+    ]
+  }
+}

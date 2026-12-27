@@ -1,0 +1,26 @@
+{
+  "role": "diagnoser",
+  "promptVersion": 2,
+  "model": "google:gemini-3.5-flash-lite",
+  "date": "2026-12-27",
+  "output": {
+    "working": "Looking at the most common wrong answers: for 7/12 * 5/11 the answer is 77/60, which is b*c / a*d. For 2/5 * 3/7 the answer is 14/15, which is b*c / a*d. For 6/11 * 4/5 the answer is 30/44, which is c*b / d*a or b*c / a*d. For 10/11 * 1/4 the answer is 40/11, which is b*c / a*d. The students are multiplying across diagonally, putting the product of the first denominator and second numerator on top, and the product of the first numerator and second denominator on the bottom.",
+    "candidates": [
+      {
+        "top": "b * c",
+        "bottom": "a * d",
+        "explanation": "Students are confusing the numerator and denominator when cross-multiplying or applying a division-like cross-multiplication rule to fraction multiplication."
+      },
+      {
+        "top": "c * b",
+        "bottom": "d * a",
+        "explanation": "Students multiply the second numerator by the first denominator for the top, and the second denominator by the first numerator for the bottom."
+      },
+      {
+        "top": "b * c",
+        "bottom": "d * a",
+        "explanation": "Students cross multiply the fractions by multiplying bottom-left with top-right, and bottom-right with top-left."
+      }
+    ]
+  }
+}

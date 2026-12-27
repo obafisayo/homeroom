@@ -1,0 +1,26 @@
+{
+  "role": "diagnoser",
+  "promptVersion": 2,
+  "model": "google:gemini-3.5-flash-lite",
+  "date": "2026-12-27",
+  "output": {
+    "working": "Looking at the most common wrong answers: 9/10 for 8/9+1/10, 5/8 for 1/8+4/7, 7/11 for 6/11+1/4, 8/12 for 7/11+1/12, 4/10 for 3/10+1/8, 13/10 for 9/10+4/9, 3/8 for 1/8+2/7, 2/7 for 1/7+1/2. The top is a + c and the bottom is the larger of the two denominators b and d.",
+    "candidates": [
+      {
+        "top": "a + c",
+        "bottom": "max(b, d)",
+        "explanation": "Students are adding the numerators together while keeping the larger of the two denominators."
+      },
+      {
+        "top": "a + c",
+        "bottom": "max(b, d) + 1",
+        "explanation": "Students add the numerators and take the maximum denominator plus one."
+      },
+      {
+        "top": "a + c + 1",
+        "bottom": "max(b, d)",
+        "explanation": "Students add the numerators and one more, keeping the maximum denominator."
+      }
+    ]
+  }
+}

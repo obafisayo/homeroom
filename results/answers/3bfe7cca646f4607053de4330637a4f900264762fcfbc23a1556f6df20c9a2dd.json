@@ -1,0 +1,26 @@
+{
+  "role": "diagnoser",
+  "promptVersion": 2,
+  "model": "google:gemini-3.5-flash-lite",
+  "date": "2026-12-27",
+  "output": {
+    "working": "The most common wrong answer for 8/11 + 1/5 is 9/16, which is (8+1)/(11+5). Testing this rule a+c / b+d across all questions: 8/11+1/5 -> 9/16, 1/6+2/9 -> 3/15, 4/11+8/9 -> 12/20, 2/9+3/4 -> 5/13, 5/6+3/4 -> 8/10, 2/5+9/11 -> 11/16, 1/10+10/11 -> 11/21, 4/5+7/11 -> 11/16. All match the most common student errors.",
+    "candidates": [
+      {
+        "top": "a + c",
+        "bottom": "b + d",
+        "explanation": "Students are adding the numerators together to get the new numerator, and adding the denominators together to get the new denominator."
+      },
+      {
+        "top": "c + a",
+        "bottom": "d + b",
+        "explanation": "Students are adding the fractions straight across by adding tops together and bottoms together."
+      },
+      {
+        "top": "a + c + 0",
+        "bottom": "b + d + 0",
+        "explanation": "Students mistakenly treat fractions as having independent numerators and denominators, adding top-to-top and bottom-to-bottom."
+      }
+    ]
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "role": "diagnoser",
+  "promptVersion": 2,
+  "model": "google:gemini-3.5-flash-lite",
+  "date": "2026-12-27",
+  "output": {
+    "working": "Analyzing the most common wrong answers: For 7/12 * 5/11 the answer is 77/60 (which is b*c / a*d? Wait, let's check: 12*5=60, 7*11=77. The top is 12*5 which is b*c and the bottom is 7*11 which is a*d. The previous tests had them inverted). Let's verify for 2/5 * 3/7 -> 14/15. Top is 5*3 = b*c, bottom is 2*7 = a*d. For 6/11 * 4/5 -> 30/44. Top is 11*4 = b*c, bottom is 6*5 = a*d. The correct rule is top: b * c, bottom: a * d.",
+    "candidates": [
+      {
+        "top": "b * c",
+        "bottom": "a * d",
+        "explanation": "Students are dividing the fractions by cross-multiplying, or misapplying the fraction division algorithm to multiplication."
+      },
+      {
+        "top": "c * b",
+        "bottom": "a * d",
+        "explanation": "Students cross-multiply the fractions as if performing division."
+      },
+      {
+        "top": "b * c",
+        "bottom": "d * a",
+        "explanation": "Students multiply the second denominator by the first numerator and vice versa."
+      }
+    ]
+  }
+}

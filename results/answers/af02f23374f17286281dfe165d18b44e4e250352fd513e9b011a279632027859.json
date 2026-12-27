@@ -1,0 +1,26 @@
+{
+  "role": "diagnoser",
+  "promptVersion": 2,
+  "model": "google:gemini-3.5-flash-lite",
+  "date": "2026-12-27",
+  "output": {
+    "working": "Analyzing the top and bottom of the most common wrong answers: For 6/11 - 2/9 -> 4/2 (top is 6-2=4, bottom is 11-9=2). For 7/9 - 6/11 -> 1/2 (7-6=1, 9-11 gives negative so abs(9-11)=2). For 5/7 - 1/9 -> 4/2 (5-1=4, 7-9 abs is 2). For 11/12 - 7/11 -> 4/1 (11-7=4, 12-11=1). For 9/10 - 7/9 -> 2/1 (9-7=2, 10-9=1). For 1/3 - 3/10 -> 2/7 (abs(1-3)=2, abs(3-10)=7). For 3/11 - 1/7 -> 2/4 (3-1=2, 11-7=4). For 1/3 - 2/9 -> 1/6 (abs(1-2)=1, abs(3-9)=6). The students are subtracting the numerators straight across and subtracting the denominators straight across, while taking the absolute value for denominators.",
+    "candidates": [
+      {
+        "top": "abs(a - c)",
+        "bottom": "abs(b - d)",
+        "explanation": "Students subtract the numerators straight across and subtract the denominators straight across, ignoring common denominators and taking the absolute value if the result is negative."
+      },
+      {
+        "top": "a - c",
+        "bottom": "abs(b - d)",
+        "explanation": "Students subtract numerators and denominators directly across, using absolute value for the denominator to keep it positive."
+      },
+      {
+        "top": "abs(a - c)",
+        "bottom": "b - d",
+        "explanation": "Students subtract top numbers and bottom numbers straight across, assuming the second denominator is smaller or taking the raw difference."
+      }
+    ]
+  }
+}

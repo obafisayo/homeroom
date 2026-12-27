@@ -1,0 +1,26 @@
+{
+  "role": "diagnoser",
+  "promptVersion": 2,
+  "model": "google:gemini-3.5-flash-lite",
+  "date": "2026-12-27",
+  "output": {
+    "working": "Examining the most common wrong answers: 7/12 * 5/11 gives 77/60 (which is b*c / a*d), 2/5 * 3/7 gives 14/15 (b*c / a*d), 6/11 * 4/5 gives 30/44 (b*c / a*d), 10/11 * 1/4 gives 40/11 (b*c / a*d), 2/7 * 1/9 gives 18/7 (b*c / a*d), 3/5 * 9/11 gives 33/45 (b*c / a*d), 3/4 * 1/9 gives 27/4 (b*c / a*d), and 3/10 * 6/7 gives 21/60 (b*c / a*d). The students are cross-multiplying as if dividing fractions, multiplying the first denominator by the second numerator for the top, and the first numerator by the second denominator for the bottom.",
+    "candidates": [
+      {
+        "top": "b * c",
+        "bottom": "a * d",
+        "explanation": "Students are confusing fraction multiplication with division, multiplying the first denominator by the second numerator for the top, and the first numerator by the second denominator for the bottom."
+      },
+      {
+        "top": "b * c",
+        "bottom": "d * a",
+        "explanation": "Students invert the second fraction and multiply straight across."
+      },
+      {
+        "top": "c * b",
+        "bottom": "d * a",
+        "explanation": "Students apply the division algorithm where numerator and denominator are cross-multiplied in reverse order."
+      }
+    ]
+  }
+}

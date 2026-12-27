@@ -1,0 +1,26 @@
+{
+  "role": "diagnoser",
+  "promptVersion": 2,
+  "model": "google:gemini-3.5-flash-lite",
+  "date": "2026-12-27",
+  "output": {
+    "working": "Analyzing the most common wrong answers: For 9/11 * 3/10 -> 90/33 (which is a*d / b*c). For 2/5 * 1/10 -> 20/5 (a*d / b*c). For 7/11 * 5/7 -> 49/55 (a*d / b*c). For 1/5 * 2/3 -> 3/10 (a*d / b*c). For 8/9 * 11/12 -> 96/99 (a*d / b*c). For 5/6 * 9/10 -> 50/54 (a*d / b*c). For 7/8 * 4/5 -> 35/32 (a*d / b*c). For 1/12 * 9/11 -> 11/108 (a*d / b*c). The students are incorrectly multiplying cross-wise like division or simply inverting the second fraction before multiplying.",
+    "candidates": [
+      {
+        "top": "a * d",
+        "bottom": "b * c",
+        "explanation": "Students are multiplying the numerator of the first fraction by the denominator of the second for the top, and the denominator of the first by the numerator of the second for the bottom, which is equivalent to dividing the fractions."
+      },
+      {
+        "top": "a * c",
+        "bottom": "b + d",
+        "explanation": "Students multiply the numerators and add the denominators."
+      },
+      {
+        "top": "a + c",
+        "bottom": "b * d",
+        "explanation": "Students add the numerators and multiply the denominators."
+      }
+    ]
+  }
+}

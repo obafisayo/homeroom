@@ -1,0 +1,26 @@
+{
+  "role": "diagnoser",
+  "promptVersion": 2,
+  "model": "google:gemini-3.5-flash-lite",
+  "date": "2026-12-27",
+  "output": {
+    "working": "Examining the most common wrong answers: for 8/9 + 1/10 they wrote 9/10 (a+c / b), for 1/8 + 4/7 they wrote 5/8 (a+c / b), for 7/11 + 1/12 they wrote 8/12 (a+c / d), for 1/7 + 1/2 they wrote 2/7 (a+c / b). The student adds the two numerators together (a+c) and keeps the first denominator (b). For question 7/11 + 1/12, the denominator used was d. Thus the best rule is adding numerators and keeping the first denominator.",
+    "candidates": [
+      {
+        "top": "a + c",
+        "bottom": "b",
+        "explanation": "Students add the numerators together and incorrectly keep the first fraction's denominator."
+      },
+      {
+        "top": "a + c",
+        "bottom": "d",
+        "explanation": "Students add the numerators together and incorrectly keep the second fraction's denominator."
+      },
+      {
+        "top": "a + c",
+        "bottom": "lcm(b, d)",
+        "explanation": "Students add the numerators and find a common denominator but forget to cross-multiply."
+      }
+    ]
+  }
+}

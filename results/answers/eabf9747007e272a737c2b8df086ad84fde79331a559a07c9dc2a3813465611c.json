@@ -1,0 +1,26 @@
+{
+  "role": "diagnoser",
+  "promptVersion": 2,
+  "model": "google:gemini-3.5-flash-lite",
+  "date": "2026-12-27",
+  "output": {
+    "working": "Students are subtracting the numerators and subtracting the denominators separately.",
+    "candidates": [
+      {
+        "top": "a - c",
+        "bottom": "b - d",
+        "explanation": "Students subtract the numerators to get the new numerator and subtract the denominators to get the new denominator."
+      },
+      {
+        "top": "abs(a - c)",
+        "bottom": "abs(b - d)",
+        "explanation": "Students take the absolute difference of the numerators and denominators separately."
+      },
+      {
+        "top": "a - c",
+        "bottom": "max(b - d, 1)",
+        "explanation": "Students subtract numerators and denominators separately, ensuring the denominator is at least 1."
+      }
+    ]
+  }
+}

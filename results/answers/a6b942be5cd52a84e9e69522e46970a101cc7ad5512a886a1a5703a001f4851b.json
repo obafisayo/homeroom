@@ -1,0 +1,202 @@
+{
+  "role": "writer",
+  "promptVersion": 3,
+  "model": "google:gemini-3.5-flash-lite",
+  "date": "2026-12-27",
+  "output": {
+    "questions": [
+      {
+        "a": 1,
+        "b": 3,
+        "op": "+",
+        "c": 2,
+        "d": 5,
+        "working": "Right answer is 11/15. Faulty rule gives 3/5.",
+        "story": "Ella walked 1/3 of a mile to the park and then walked 2/5 of a mile to the library. How many total miles did she walk?",
+        "options": [
+          {
+            "n": 3,
+            "d": 5,
+            "why": "You added the numerators and kept the larger denominator instead of finding a common denominator."
+          },
+          {
+            "n": 11,
+            "d": 15,
+            "why": "Correct! You found a common denominator of 15 and added the equivalent numerators."
+          },
+          {
+            "n": 3,
+            "d": 8,
+            "why": "You added both the numerators and the denominators directly."
+          },
+          {
+            "n": 7,
+            "d": 15,
+            "why": "You made a calculation error when finding the equivalent fractions."
+          }
+        ],
+        "answerIndex": 1
+      },
+      {
+        "a": 1,
+        "b": 4,
+        "op": "+",
+        "c": 3,
+        "d": 5,
+        "working": "Right answer is 17/20. Faulty rule gives 4/5.",
+        "story": "Omar poured 1/4 of a cup of milk into a bowl and then added 3/5 of a cup of more milk. How many total cups of milk are in the bowl?",
+        "options": [
+          {
+            "n": 17,
+            "d": 20,
+            "why": "Correct! You correctly used a common denominator of 20 to add the fractions."
+          },
+          {
+            "n": 4,
+            "d": 5,
+            "why": "You added the numerators and kept the larger denominator from the fractions."
+          },
+          {
+            "n": 4,
+            "d": 9,
+            "why": "You added both the numerators and the denominators."
+          },
+          {
+            "n": 15,
+            "d": 20,
+            "why": "You multiplied the denominators instead of finding the least common multiple."
+          }
+        ],
+        "answerIndex": 0
+      },
+      {
+        "a": 2,
+        "b": 3,
+        "op": "+",
+        "c": 1,
+        "d": 7,
+        "working": "Right answer is 17/21. Faulty rule gives 3/7.",
+        "story": "Leo practiced the piano for 2/3 of an hour in the morning and 1/7 of an hour in the afternoon. What is the total fraction of an hour he spent practicing?",
+        "options": [
+          {
+            "n": 3,
+            "d": 10,
+            "why": "You added the numerators and the denominators together."
+          },
+          {
+            "n": 3,
+            "d": 7,
+            "why": "You added the numerators and kept the larger denominator."
+          },
+          {
+            "n": 17,
+            "d": 21,
+            "why": "Correct! You found a common denominator of 21 and added the converted numerators."
+          },
+          {
+            "n": 14,
+            "d": 21,
+            "why": "You forgot to add both parts after finding the common denominator."
+          }
+        ],
+        "answerIndex": 2
+      },
+      {
+        "a": 1,
+        "b": 2,
+        "op": "+",
+        "c": 2,
+        "d": 9,
+        "working": "Right answer is 13/18. Faulty rule gives 3/9.",
+        "story": "Nina ran 1/2 of a mile on Monday and 2/9 of a mile on Tuesday. How many total miles did she run?",
+        "options": [
+          {
+            "n": 3,
+            "d": 11,
+            "why": "You added across both the tops and the bottoms."
+          },
+          {
+            "n": 3,
+            "d": 9,
+            "why": "You added the numerators and kept the larger denominator."
+          },
+          {
+            "n": 9,
+            "d": 18,
+            "why": "You made a mistake when adding the converted numerators."
+          },
+          {
+            "n": 13,
+            "d": 18,
+            "why": "Correct! You used the common denominator 18 to correctly add the fractions."
+          }
+        ],
+        "answerIndex": 3
+      },
+      {
+        "a": 3,
+        "b": 5,
+        "op": "+",
+        "c": 1,
+        "d": 6,
+        "working": "Right answer is 23/30. Faulty rule gives 4/6.",
+        "story": "Marcus bought 3/5 of a yard of blue fabric and 1/6 of a yard of red fabric. What is the total length of fabric he bought in yards?",
+        "options": [
+          {
+            "n": 4,
+            "d": 6,
+            "why": "You added the numerators and kept the larger denominator."
+          },
+          {
+            "n": 23,
+            "d": 30,
+            "why": "Correct! You found a common denominator of 30 and added the numerators correctly."
+          },
+          {
+            "n": 4,
+            "d": 11,
+            "why": "You added the numerators together and the denominators together."
+          },
+          {
+            "n": 21,
+            "d": 30,
+            "why": "You multiplied incorrectly when finding the new numerators."
+          }
+        ],
+        "answerIndex": 1
+      },
+      {
+        "a": 3,
+        "b": 4,
+        "op": "+",
+        "c": 2,
+        "d": 5,
+        "working": "Right answer is 23/20. Faulty rule gives 5/5.",
+        "story": "Nadia poured 3/4 of a cup of juice into a pitcher and then added 2/5 of a cup more. How many total cups of juice are in the pitcher?",
+        "options": [
+          {
+            "n": 5,
+            "d": 5,
+            "why": "You added the numerators and kept the larger denominator."
+          },
+          {
+            "n": 5,
+            "d": 9,
+            "why": "You added the numerators together and the denominators together."
+          },
+          {
+            "n": 22,
+            "d": 20,
+            "why": "You made a small addition error with the numerators."
+          },
+          {
+            "n": 23,
+            "d": 20,
+            "why": "Correct! You used 20 as the common denominator to add the fractions."
+          }
+        ],
+        "answerIndex": 3
+      }
+    ]
+  }
+}
