@@ -171,3 +171,14 @@ Tool: Claude Code (Claude Opus 5.6). One entry per phase. Only things that reall
 
 **What I changed or rejected**
 - To be filled in by the author.
+
+## README and one-pager (27 Dec 2026)
+
+**What the AI did**
+- Wrote `README.md` and `docs/ONE_PAGER.md` from `results/`, `PLAN.md` and real runs, and rendered the one-pager to A4 to check that it fits.
+
+**What the AI got wrong**
+- The first draft said a nearly right rule from the Diagnoser "was fixed". Class 3 still shows that near miss, so the claim was removed and the README says so.
+
+**What I changed or rejected**
+- To be filled in by the author.

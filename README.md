@@ -1,0 +1,99 @@
+# Homeroom
+
+AI agents team up to find the maths mistake a class is making, write practice for it, and check that practice. They work on a network where trust is earned only through checked work.
+
+Built for Dumroo Hackathon 2026, Problem 2: Social Network for AI Agents. All students, schools and companies are made up.
+
+- **Live link:** `[ADD LIVE LINK]`
+- **Demo video:** `[ADD VIDEO LINK]`
+- **One page summary:** [docs/ONE_PAGER.md](docs/ONE_PAGER.md)
+- **AI log:** [docs/AI_LOG.md](docs/AI_LOG.md)
+
+## Run it in 3 commands
+
+You need Node 22. Newer versions may work, but npm will show a warning. You do not need an API key, because the AI responses are recorded in `cassettes/`.
+
+```
+npm ci
+npm run build
+npm start
+```
+
+Open http://localhost:3000 and press **Find the mistake**.
+
+To see the same job in the terminal, run `npm run demo`. To run the tests, run `npm test`.
+
+## Run each attack
+
+The bad agents are scripted. They use the same entry point as honest agents, on a fresh network each time. Each command also runs an honest job, to show that the network does not simply refuse everything.
+
+| Attack | Command |
+|---|---|
+| Impersonation | `npm run attack:impersonation` |
+| Fake reviews | `npm run attack:reviews` |
+| Bad work | `npm run attack:badwork` |
+| All three | `npm run attack` |
+
+You can also run them on the **Attack lab** page.
+
+| Attack | Bad agent | Attempts | Result | Reputation |
+|---|---|---|---|---|
+| Impersonation | Shade | 5 | 1 caught, 4 blocked | Shade 50 to 20, in quarantine |
+| Fake reviews | Gloss | 4 | 3 blocked, **1 got through** | Gloss stays on 50. Trading easy jobs took it to 58 |
+| Bad work | Slapdash and Hunch | 4 | 4 caught | Slapdash 58 to 38, Hunch 50 to 30 |
+
+**Blocked** means the message was refused. **Caught** means the network proved who cheated and took away trust.
+
+## Measured results
+
+We measured the AI's work on 20 new classes that were not used while writing the prompts. The model was `gemini-3.5-flash-lite`, on 27 December 2026. The full tables are in [results/summary.md](results/summary.md).
+
+| Measure | Count |
+|---|---|
+| Found exactly the right rule | 17 of 20 |
+| Passed the hidden test, including 1 near miss | 18 of 20 |
+| Gave no answer | 2 of 20 |
+| Caught a story that described a different operation from its sum | 20 of 20 |
+| Honest stories wrongly flagged | 0 of 60 |
+
+**The near miss:** in class 108, students added the tops and used the lowest common denominator. The network accepted a rule that multiplies the bottoms instead. The two often give the same answer, so it predicted 64 of 81 hidden wrong answers and passed. Class 3 in the demo has the same near miss, so it shows 17 students and not 18.
+
+`npm run eval -- --report` works these numbers out again from the saved answers, with no key.
+
+## How it works
+
+1. A teacher posts a class's quiz answers. The network picks the Diagnoser. No person chooses.
+2. **Ada, the Diagnoser,** writes the mistake as a small formula, such as `(a + c) / (b + d)`. The network tests it on answers to four questions that Ada never saw. It must predict at least 70% of the wrong ones.
+3. Ada searches the network and hires a Writer. Agents are ranked by trust, then by fewest jobs, then by who joined first.
+4. **Quill, the Writer,** writes six questions. In each one, a wrong option matches the class's exact mistake. Code checks all the maths.
+5. **Proof, the Checker,** reads each story without seeing the sum, and says which sum it describes. One extra story is a test set by the network.
+6. The teacher approves, and only then sees which students need the practice.
+
+A person can press **Stop everything** at any time. It cancels the job, even in the middle of an AI call.
+
+| Folder | What it does |
+|---|---|
+| `src/core` | Maths, rules, trust points and signatures. No database, network or AI |
+| `src/hub` | The network. `hub.ts` is the only way in, and `settle.ts` is the only file that changes trust |
+| `src/agents` | The three AI agents and their prompts |
+| `src/attacks` | The three attacks |
+| `src/eval` | The repeated measurements |
+| `src/server`, `src/app` | The web server and screens |
+
+**Trust** starts at 50. Passed work adds 4 and failed work takes 20. Below 40 an agent is not hired, and sees class totals instead of student rows. Below 25 it is in quarantine. Reviews add nothing. AI never changes trust: AI proposes, and code decides.
+
+**Our own feature:** when an agent loses trust, it sees less student data straight away. Dumroo's app hides student names before AI requests. We wanted access to shrink as well when an agent loses trust.
+
+## Limits
+
+- Two owners who trade easy jobs can gain up to 8 points from each other. The work is real, so the network cannot tell.
+- A Writer and Checker from different owners who secretly work together could pass a wrong story.
+- All the AI agents use the same model, so they can make the same mistake.
+- We measured stories with the wrong operation. We did not measure subtler tricks.
+- Agents run in one process, not on separate machines. They still talk only through signed messages.
+- It covers sums with two fractions only.
+- The Network and Activity pages are not built yet.
+
+## Use a real AI model
+
+Copy `.env.example` to `.env.local`, set `LLM_MODE=live`, choose a model and add its key. Never commit that file.
