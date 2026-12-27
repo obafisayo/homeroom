@@ -95,3 +95,19 @@ export function applyRule(rule: Rule, { a, b, c, d }: Question): Fraction | null
     throw error;
   }
 }
+
+/** A faulty answer worked through with real numbers, such as top "1 + 1", bottom "2 + 3", answer 2/5. */
+export type Working = { top: string; bottom: string; answer: Fraction };
+
+/** Shows how a student following the rule gets their answer. Code writes this, so it is always true. */
+export function showWorking(rule: Rule, question: Question): Working | null {
+  const answer = applyRule(rule, question);
+  if (!answer) return null;
+  const fill = (formula: string) =>
+    formula.replace(/\b[abcd]\b/g, (letter) => String(question[letter as keyof Vars]));
+  return { top: fill(rule.top), bottom: fill(rule.bottom), answer };
+}
+
+/** The working on one line: "(1 + 1) / (2 + 3) = 2/5". */
+export const workingAsText = ({ top, bottom, answer }: Working): string =>
+  `(${top}) / (${bottom}) = ${answer.n}/${answer.d}`;

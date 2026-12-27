@@ -140,7 +140,7 @@ export { goodPractice, storyFor };
 export function readStory(story: string): Sum {
   const [x, y] = [...story.matchAll(/(\d+)\/(\d+)/g)].map((m) => ({ n: Number(m[1]), d: Number(m[2]) }));
   const part = /of the garden|of what was left|of the trail/.test(story);
-  const op: Op = part ? "*" : /is left\?|still full|farther/.test(story) ? "-" : "+";
+  const op: Op = part ? "*" : /is left\?|are left in|farther/.test(story) ? "-" : "+";
   return { a: x.n, b: x.d, op, c: y.n, d: y.d };
 }
 

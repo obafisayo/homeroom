@@ -79,3 +79,23 @@ Tool: Claude Code (Claude Opus 5.6). One entry per phase. Only things that reall
 
 **What I changed or rejected**
 - To be filled in by the author.
+
+## After Phase 4: fixes before measuring (27 Dec 2026)
+
+**What the AI did**
+- Read all 9 control stories and judged the wording only. Two had more than one fair reading and were rewritten.
+- "A tank was X full of water. Watering the plants used Y of a tank." The second fraction could be part of a full tank or part of what was in it. It now uses gallons.
+- "Omar had X of a pizza left. He ate Y of what was left. What fraction of the whole pizza did he eat?" He may also have eaten the part already gone. He now gives that share to Ella.
+- Recorded the 5 Checker answers this changed and removed 6 old ones.
+- Stopped showing the Writer's feedback on answer options, because no code checks it. For the option that matches the class's mistake, code now writes the working.
+
+**Result before and after**
+- Before: in class 5, Proof answered "unclear" to the tank story (6/7 and 9/11). It lost 20 points, 50 to 30, and Tally was hired instead.
+- After: Proof reads the control correctly in all 5 classes and ends on 54. Attack verdicts did not change.
+- The old penalty was the story's fault, not Proof's. The new result is kinder to the Checker, so both are written down here.
+
+**What the AI got wrong**
+- It wrote the two unclear stories in Phase 2 and tested the checks, but not the wording.
+
+**What I changed or rejected**
+- The author asked for the tank story to use gallons, for all control stories to be read again, and for unchecked AI feedback to be hidden.

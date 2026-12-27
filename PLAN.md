@@ -185,7 +185,7 @@ A student joins the practice group if at least 8 of their 12 answers match the r
 ```ts
 { id, a, b, op, c, d,
   story: string,               // word problem containing both fractions and no other fractions
-  options: [ {n, d, why} x4 ], // why = feedback for a student who picks it
+  options: [ {n, d, why} x4 ], // why = the Writer's feedback. Never shown, because code cannot check it
   answerIndex: 0 | 1 | 2 | 3 }
 ```
 Code checks, each with its own reason code:

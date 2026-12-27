@@ -1,7 +1,7 @@
 import { describe, expect, test } from "vitest";
 import { lowestTerms, sameValue } from "@/core/fraction";
 import { type Op, type Question, type RuleName, rightAnswer, TABLE_RULES } from "@/core/questions";
-import { applyRule, evaluateFormula, isFormula } from "@/core/rule";
+import { applyRule, evaluateFormula, isFormula, showWorking, workingAsText } from "@/core/rule";
 import { ruleSchema } from "@/core/schemas";
 
 const q = (a: number, b: number, op: Op, c: number, d: number): Question => ({
@@ -84,4 +84,15 @@ test("fractions compare by exact value", () => {
   expect(sameValue({ n: 33, d: 100 }, { n: 1, d: 3 })).toBe(false);
   expect(sameValue({ n: 0, d: 0 }, { n: 1, d: 3 })).toBe(false);
   expect(lowestTerms({ n: 6, d: 8 })).toEqual({ n: 3, d: 4 });
+});
+
+test("the working behind a mistake is written by code from the rule", () => {
+  const half = q(1, 2, "+", 1, 3);
+  const text = (name: RuleName, question: Question) => {
+    const working = showWorking(TABLE_RULES[name], question);
+    return working && workingAsText(working);
+  };
+  expect(text("addBoth", half)).toBe("(1 + 1) / (2 + 3) = 2/5");
+  expect(text("biggerBottom", q(1, 4, "+", 1, 6))).toBe("(1 + 1) / (max(4, 6)) = 2/6");
+  expect(showWorking({ top: "a", bottom: "b - 2" }, half)).toBeNull();
 });

@@ -1,8 +1,10 @@
 import { existsSync } from "node:fs";
 import { ATTACKS } from "../attacks/list";
 import { printResult } from "../attacks/report";
+import { sameValue } from "../core/fraction";
 import type { PracticeQuestion } from "../core/items";
 import type { Reading } from "../core/readings";
+import { type Rule, showWorking, workingAsText } from "../core/rule";
 import type { Diagnosis } from "../core/schemas";
 import { disagreements } from "../hub/checking";
 import { hiddenTest, jobSummary } from "../hub/progress";
@@ -15,10 +17,16 @@ import { type ClassChoice, joinTeam, RECORDED_CLASSES, runJob } from "./team";
 //        npm run demo -- 3       class 3 of 5
 //        npm run record          all 5 classes and all attacks, saving every AI response
 
-function printQuestion({ story, options, answerIndex }: PracticeQuestion, index: number): void {
+/** The Writer's own feedback is not shown, because no code can check it. */
+function printQuestion(question: PracticeQuestion, rule: Rule, index: number): void {
+  const { story, options, answerIndex } = question;
+  const working = showWorking(rule, question);
   console.log(`\n${index + 1}. ${story}`);
-  options.forEach(({ n, d, why }, i) => {
-    console.log(`   ${"ABCD"[i]}. ${n}/${d}${i === answerIndex ? "  (right)" : ""}  ${why}`);
+  options.forEach((option, i) => {
+    const mistake = working && sameValue(option, working.answer);
+    const note =
+      i === answerIndex ? "  (right)" : mistake ? `  class's mistake: ${workingAsText(working)}` : "";
+    console.log(`   ${"ABCD"[i]}. ${option.n}/${option.d}${note}`);
   });
 }
 
@@ -53,7 +61,13 @@ async function runClass(llm: Llm, choice: ClassChoice): Promise<boolean> {
   for (const { checker, story, sum, reading } of disagreements(hub, jobId))
     console.log(`\n${checker} read ${showSum(reading)}, but it was written as ${showSum(sum)}:\n  ${story}`);
   const written = work.find((c) => c.skill === "write_practice" && c.status === "PASSED");
-  if (written) (written.output as { questions: PracticeQuestion[] }).questions.forEach(printQuestion);
+  if (written) {
+    const { rule } = lead.output as Diagnosis;
+    const { questions } = written.output as { questions: PracticeQuestion[] };
+    questions.forEach((question, index) => {
+      printQuestion(question, rule, index);
+    });
+  }
   console.log(`\nJob: ${status}. Real AI calls: ${llm.calls - before}`);
   return status === "ready";
 }

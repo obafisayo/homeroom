@@ -13,7 +13,8 @@ export type StoryKey = Record<string, { questionId: string | null; sum: Sum }>;
 /** Saved on the contract. Only `work` is ever sent. `key` stays in the hub. */
 export type ContractInput = { work: unknown; key: StoryKey | null };
 
-// Names here must not match any student's name.
+// Names here must not match any student's name. Each story must have only one fair reading, because
+// misreading one costs a Checker 20 points.
 const CONTROL_STORIES: Record<Op, string[]> = {
   "+": [
     "Nadia poured X of a liter of juice into a jug, then added another Y of a liter. How much juice is in the jug now?",
@@ -22,12 +23,12 @@ const CONTROL_STORIES: Record<Op, string[]> = {
   ],
   "-": [
     "Marcus had X of a yard of ribbon. He used Y of a yard to wrap a gift. How much ribbon is left?",
-    "A tank was X full of water. Watering the plants used Y of a tank. What fraction of the tank is still full?",
+    "A tank held X of a gallon of water. Watering the plants used Y of a gallon. How many gallons are left in the tank?",
     "Nina lives X of a mile from school. She has already walked Y of a mile. How much farther does she have to go?",
   ],
   "*": [
     "A garden covers X of a yard. Roses fill Y of the garden. What fraction of the yard is covered by roses?",
-    "Omar had X of a pizza left. He ate Y of what was left. What fraction of the whole pizza did he eat?",
+    "Omar had X of a pizza left. He gave Y of what was left to Ella. What fraction of the whole pizza did Ella get?",
     "A trail is X of a mile long. Ella ran Y of the trail. How far did she run, in miles?",
   ],
 };
