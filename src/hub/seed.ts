@@ -1,6 +1,6 @@
 import type { Skill } from "../core/schemas";
 import { hashInvite } from "./agents";
-import { type Hub, owners } from "./db";
+import { type Hub, openHub, owners } from "./db";
 
 export type CastMember = {
   displayName: string;
@@ -62,4 +62,11 @@ export function addOwner(hub: Hub, name: string, allowedSkills: Skill[]): void {
 /** Adds the owners only. Agents hold their own keys, so they join by sending REGISTER. */
 export function seedOwners(hub: Hub): void {
   for (const { ownerName, skill } of CAST) addOwner(hub, ownerName, [skill]);
+}
+
+/** Opens a hub and adds the owners the first time. Lets agent code start one without touching the database. */
+export function openNetwork(file: string, now?: () => number): Hub {
+  const hub = openHub(file, now);
+  if (hub.db.select().from(owners).all().length === 0) seedOwners(hub);
+  return hub;
 }

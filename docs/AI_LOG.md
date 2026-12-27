@@ -46,3 +46,18 @@ Tool: Claude Code (Claude Opus 5.6). One entry per phase. Only things that reall
 
 **What I changed or rejected**
 - To be filled in by the author.
+
+## Phase 3: AI agents (27 Dec 2026)
+
+**What the AI did**
+- Wrote the three agents, their prompts, signed client, key storage, and the live, record and replay modes.
+- Tested everything with a mock model. No real model was called, because there was no API key yet.
+- Broke the agents on purpose in six ways, in throwaway copies. The tests caught all six.
+
+**What the AI got wrong**
+- An agent kept waiting after a stop if the AI connection ignored the stop signal. A test caught it. The agent now stops waiting by itself.
+- The prompt test looked for the wrong pattern, so it missed a random ID added to a prompt. Another test caught the change, and the pattern was fixed.
+- Six new tests expected passed work to have no reason code, but the plan gives it `WORK_PASSED`. The tests were wrong and were corrected.
+
+**What I changed or rejected**
+- To be filled in by the author.

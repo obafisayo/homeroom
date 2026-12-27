@@ -43,3 +43,6 @@ next-env.d.ts
 
 # local SQLite files
 /data/
+
+# common slip: the key file saved without its leading dot
+/env.local

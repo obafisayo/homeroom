@@ -114,12 +114,15 @@ src/
     control.ts       pause, resume, stop all, human reset
     log.ts           event log
     seed.ts          owners, agents, class
+    progress.ts      what a job needs next, and its summary
   agents/
     client.ts        holds the private key, signs, sends
     keys.ts          creates and loads private keys in data/keys
     llm.ts           live, record and replay modes
+    work.ts          accept, try up to 3 times, submit or decline
     diagnoser.ts  writer.ts  checker.ts
-    run-job.ts       runs one job from start to finish
+    team.ts          joins the agents and runs one job
+    run-job.ts       the demo and record commands
     prompts/         one file per agent, with a version number
   attacks/
     impersonation.ts  fake-reviews.ts  bad-work.ts
@@ -392,7 +395,7 @@ Reserves, used only when someone fails: Writer "Inkwell" (Lakeside Prep), Checke
 
 ### Saved responses
 `LLM_MODE` is `replay` (default), `live` or `record`.
-- File name is a SHA-256 of agent role, prompt version and canonical input. Store the model name, date and output inside.
+- File name is a SHA-256 of agent role, prompt version and canonical input. The input includes the agent's name and answer number, so a reserve asked the same thing has its own file. Store the model name, date and output inside.
 - **No random IDs, times or key material in prompts**, or replay will never match. Derive student labels and story order from the job seed and contract number.
 - In replay mode the UI offers only recorded classes and labels each step "recorded AI response".
 
@@ -533,6 +536,8 @@ Build `src/agents`. Make one test call first to confirm the model. Then add `npm
 - [ ] With no key and no internet, `npm run demo` works from saved responses
 - [ ] A missing saved response gives a clear error
 - [ ] Prompts contain no real names, checked by a test
+
+**Status (27 Dec):** the code is built and tested with a mock model only. There was no API key, so no real model has been called. Still to do, in this order: one test call, live runs on 3 classes, `npm run record`, then the demo with no key. Until `npm run record` has run, `npm run demo` stops with the missing-response error.
 
 **Cut line:** if live runs are not reliable by 00:30, use only `addBoth` and `subBoth`.
 
