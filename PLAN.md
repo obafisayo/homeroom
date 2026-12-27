@@ -132,6 +132,11 @@ src/
     list.ts          the three attacks by name
     index.ts         command line entry
   eval/              repeated runs, writes results/
+    ask.ts           call limit, waiting and clean stops
+    stories.ts       story wordings for the scripted writer
+    trials.ts        one diagnosis, one honest set, one attack
+    summary.ts       turns the rows into summary.md
+    index.ts         command line entry
   app/               pages and API routes
 cassettes/           saved AI responses
 results/             attack and accuracy numbers
@@ -450,7 +455,9 @@ Class seeds 1 to 20 are for improving prompts. Seeds 101 and above are only for 
 `npm run eval` with a live model writes `results/summary.md` and JSON:
 - Story mismatch attack: 20 attempts, how many were caught
 - Honest stories wrongly flagged, out of 60
-- Diagnosis accuracy: 5 rules, 4 classes each, how many correct on hidden answers
+- Diagnosis accuracy: 5 rules, 4 classes each. Two counts: passed the hidden questions, and truly the same as the real rule on every question the generator can make for that operation
+
+Every answer is saved in `results/answers` as it arrives, and the numbers are always worked out by replaying them. `npm run eval` carries on where it stopped. `npm run eval -- --report` works the numbers out again with no key.
 
 Show counts such as "17 of 20", not only percentages. Include the model name and date. Publish whatever the numbers are.
 

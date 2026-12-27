@@ -99,3 +99,17 @@ Tool: Claude Code (Claude Opus 5.6). One entry per phase. Only things that reall
 
 **What I changed or rejected**
 - The author asked for the tank story to use gallons, for all control stories to be read again, and for unchecked AI feedback to be hidden.
+
+## Phase 6 started early: the eval (27 Dec 2026)
+
+**What the AI did**
+- Wrote `npm run eval`. It saves every answer, carries on where it stopped, and stops cleanly at 200 calls or at a daily limit.
+- Counts a diagnosis twice: passed the hidden questions, and truly the same as the real rule on every possible question.
+- Tested it with a mock model, including a Checker that lets every planted story through, to prove the eval can report bad news.
+
+**What the AI got wrong**
+- Nothing found yet.
+
+**What I changed or rejected**
+- The author asked for the second, stricter diagnosis count, and for measuring before building the screens.
+- Prompts, control stories, checks and pass marks are frozen from this commit.

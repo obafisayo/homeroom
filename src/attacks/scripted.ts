@@ -18,8 +18,9 @@ export function goodPractice(
   op: Op,
   rule: { top: string; bottom: string },
   avoid: Question[],
+  seed = 99,
 ): PracticeQuestion[] {
-  return generateQuestions(op, 40, seededRandom(99))
+  return generateQuestions(op, 40, seededRandom(seed))
     .filter((q) => rightAnswer(q).d <= 100 && !avoid.some((other) => sameSum(q, other)))
     .slice(0, 6)
     .map((q, index) => {

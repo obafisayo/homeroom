@@ -71,7 +71,8 @@ for (let d = 2; d <= 12; d++) {
 // The list never changes for an operation, so it is worked out once.
 const usableByOp = new Map<Op, Question[]>();
 
-function usableQuestions(op: Op): Question[] {
+/** Every question the generator can make for an operation. */
+export function usableQuestions(op: Op): Question[] {
   const known = usableByOp.get(op);
   if (known) return known;
   const all = PROPER_FRACTIONS.flatMap((x) =>

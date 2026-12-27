@@ -1,6 +1,6 @@
 import type { Answers } from "./classroom";
 import { type Fraction, sameValue } from "./fraction";
-import { type Question, rightAnswer } from "./questions";
+import { type Op, type Question, rightAnswer, usableQuestions } from "./questions";
 import { applyRule, type Rule } from "./rule";
 
 export const PASS_MARK = 0.7;
@@ -50,3 +50,10 @@ export function needsPractice(rule: Rule, questions: Question[], answers: Answer
   const count = questions.filter((q) => matches(rule, q, answers[q.id])).length;
   return count >= GROUP_MIN_MATCHES;
 }
+
+/** True if two rules give the same answer to every question the generator can make. Used by the eval only. */
+export const sameEverywhere = (rule: Rule, other: Rule, op: Op): boolean =>
+  usableQuestions(op).every((question) => {
+    const given = applyRule(other, question);
+    return given !== null && matches(rule, question, given);
+  });

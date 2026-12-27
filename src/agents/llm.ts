@@ -19,10 +19,14 @@ export class AiError extends Error {
   constructor(
     message: string,
     readonly retry = false,
+    options?: ErrorOptions,
   ) {
-    super(message);
+    super(message, options);
   }
 }
+
+/** Replay mode was asked something that was never recorded. */
+export class MissingAnswer extends AiError {}
 
 /** output is null when the model's reply could not be read, so replay repeats that try too. */
 type Saved = { role: string; promptVersion: number; model: string; date: string; output: unknown };
@@ -41,7 +45,7 @@ const whenAborted = (signal: AbortSignal) =>
     signal.addEventListener("abort", () => reject(signal.reason), { once: true });
   });
 
-type Settings = {
+export type Settings = {
   mode: Mode;
   model?: LanguageModel;
   modelName?: string;
@@ -75,7 +79,7 @@ export class Llm {
 
   private replay<T>({ role, version, schema }: Prompt<T>, file: string): Answer<T> {
     if (!existsSync(file)) {
-      throw new AiError(
+      throw new MissingAnswer(
         `No saved AI response for the ${role} (prompt version ${version}).\nLooked for: ${file}\n` +
           'To make one, add an API key to .env.local and run "npm run record".',
       );
@@ -124,7 +128,9 @@ export class Llm {
       if (timeout.aborted) throw new AiError("The AI took longer than 45 seconds", true);
       if (APICallError.isInstance(error)) {
         const status = error.statusCode ? ` (HTTP ${error.statusCode})` : "";
-        throw new AiError(`The AI provider said no${status}: ${error.message}`, error.isRetryable);
+        throw new AiError(`The AI provider said no${status}: ${error.message}`, error.isRetryable, {
+          cause: error,
+        });
       }
       throw error;
     }
@@ -156,9 +162,12 @@ const PROVIDERS: Record<string, { open: (name: string) => LanguageModel; key: st
 };
 
 /** Reads the settings in .env.example. Messages name the missing setting and never show a key. */
-export function llmFromEnv(env: Record<string, string | undefined>, record = false): Llm {
+export const llmFromEnv = (env: Record<string, string | undefined>, record = false): Llm =>
+  new Llm(settingsFromEnv(env, record));
+
+export function settingsFromEnv(env: Record<string, string | undefined>, record = false): Settings {
   const mode = record ? "record" : env.LLM_MODE || "replay";
-  if (mode === "replay") return new Llm({ mode });
+  if (mode === "replay") return { mode };
   if (mode !== "live" && mode !== "record") throw new AiError("LLM_MODE must be replay, live or record");
 
   const modelName = env.LLM_MODEL ?? "";
@@ -168,5 +177,5 @@ export function llmFromEnv(env: Record<string, string | undefined>, record = fal
   if (!env[provider.key]) throw new AiError(`${mode} mode needs ${provider.key} in .env.local`);
   const requestsPerMinute = Number(env.LLM_RPM || 5);
   if (!(requestsPerMinute > 0)) throw new AiError("LLM_RPM must be a number above 0");
-  return new Llm({ mode, modelName, model: provider.open(modelName.slice(split + 1)), requestsPerMinute });
+  return { mode, modelName, model: provider.open(modelName.slice(split + 1)), requestsPerMinute };
 }
