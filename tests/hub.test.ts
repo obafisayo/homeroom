@@ -1,5 +1,6 @@
-import { randomUUID } from "node:crypto";
+import { generateKeyPairSync, randomUUID } from "node:crypto";
 import { beforeEach, describe, expect, test } from "vitest";
+import { isFresh, writePublicKey } from "@/core/envelope";
 import { resumeAll, stopAll } from "@/hub/control";
 import { handleEnvelope } from "@/hub/hub";
 import { Bot, diagnosis, MINUTE, Network } from "./helpers";
@@ -79,6 +80,21 @@ describe("the ten steps", () => {
     expect(code(Ada.sign("ACCEPT", { contractId }, at(-2 * MINUTE - 1)))).toBe("STALE");
     expect(code(Ada.sign("ACCEPT", { contractId }, at(2 * MINUTE + 1)))).toBe("STALE");
     expect(code(Ada.sign("ACCEPT", { contractId }, at(-2 * MINUTE)))).toBe("OK");
+  });
+
+  test.each([
+    "",
+    "soon",
+    "2026-13-01T00:00:00Z",
+    "2026-02-30T12:00:00Z",
+    "2026-12-27",
+    "NaN",
+  ])("6 a date like %j is refused and never counts as fresh", (at) => {
+    expect(code(net.bots.Ada.sign("ACCEPT", { contractId }, { at }))).toBe("BAD_SHAPE");
+    expect(net.contract(contractId)?.status).toBe("OFFERED");
+    // The age check is safe by itself too, in case the shape check is ever loosened.
+    expect(isFresh(at, net.time)).toBe(false);
+    expect(isFresh(at, Number.NaN)).toBe(false);
   });
 
   test("7 replay", () => {
@@ -189,6 +205,22 @@ describe("joining", () => {
       "OK",
       "OWNER_LIMIT",
     ]);
+  });
+
+  const p256 = generateKeyPairSync("ec", { namedCurve: "P-256" }).publicKey;
+  const x25519 = generateKeyPairSync("x25519").publicKey;
+  test.each([
+    ["empty", ""],
+    ["junk", "not a key at all"],
+    ["a P-256 key", writePublicKey(p256)],
+    ["an X25519 key", writePublicKey(x25519)],
+  ])("a public key that is %s is refused and logged, not a crash", (_, publicKey) => {
+    const bot = new Bot(net);
+    const before = net.counts();
+    const body = { publicKey, invite: riverbend, displayName: "Nova", skills: ["write_practice"], about: "" };
+    expect(bot.send("REGISTER", body)).toMatchObject({ reasonCode: "UNKNOWN_KEY" });
+    expect(net.lastEvent()).toMatchObject({ actorId: "unverified", action: "REGISTER", result: "refused" });
+    expect(net.counts()).toEqual({ ...before, events: before.events + 1 });
   });
 
   test("cannot use someone else's public key or a random ID", () => {

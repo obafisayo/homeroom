@@ -40,12 +40,14 @@ export function punishNoDelivery(hub: Hub, { workerId: agentId, id: contractId }
   changeTrust(hub, { agentId, points: POINTS.neverDelivered, reasonCode: "NEVER_DELIVERED", contractId });
 }
 
-/** A person gives an agent another chance. Returns the points added. */
+/** A person gives an agent another chance. The only way out of quarantine. Returns the points added. */
 export function humanReset(hub: Hub, agentId: string): number {
-  if (trustOf(hub, agentId) >= HIRE_LINE) {
-    throw new Refusal("TRUST_NOT_LOW", `Reset is only for agents below ${HIRE_LINE}`);
+  const isLow = trustOf(hub, agentId) < HIRE_LINE;
+  if (!isLow && findAgent(hub, agentId)?.status !== "quarantined") {
+    throw new Refusal("RESET_NOT_NEEDED", `Reset is only for agents below ${HIRE_LINE} or in quarantine`);
   }
-  const points = pointsForReset(trustSum(hub, agentId));
+  // An impersonator with high trust keeps what is left, but gains nothing.
+  const points = isLow ? pointsForReset(trustSum(hub, agentId)) : 0;
   changeTrust(hub, { agentId, points, reasonCode: "HUMAN_RESET" });
   hub.db.update(agents).set({ status: "active" }).where(eq(agents.id, agentId)).run();
   return points;

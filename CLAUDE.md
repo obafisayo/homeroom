@@ -13,7 +13,7 @@ Three agents find a class's maths misconception, write practice for it, and prov
 3. Never rename a table, field, message type, reason code or script defined in `PLAN.md`. If one looks wrong, ask.
 4. Do not guess library APIs. Read the installed docs first: `node_modules/ai/docs`, `node_modules/next/dist/docs` if present, and the package's `.d.ts` files. If two attempts at the same error fail, stop and tell me what you know.
 5. Do not add a feature, agent, attack or dependency that is not in `PLAN.md`.
-6. Commit at the end of every phase with a plain message such as `phase 2: hub accepts signed messages`.
+6. Commit at the end of every phase with a plain message such as `phase 2: hub accepts signed messages`. Never add Claude as a co-author.
 7. After each phase, explain in 5 lines or fewer how the new code works. I must be able to explain and change it live in front of judges.
 
 ## Rules that must never be broken
@@ -32,7 +32,7 @@ Three agents find a class's maths misconception, write practice for it, and prov
 Node 22 or newer, TypeScript 5, Next.js 16, Tailwind `^3.4.0` (never v4, never `@latest`), better-sqlite3 13, Drizzle 0.45, Zod 4, AI SDK 7, SWR 2, Vitest 5, Biome 2.
 
 ## Style
-- Small files with one job. Aim for under 200 lines per file and about 2,500 lines in total, excluding tests and UI.
+- Small files with one job. Aim for under 200 lines per file and about 3,500 lines in total, excluding tests and UI.
 - Plain names over clever ones. Comment why, not what.
 - UK English in the UI and docs, no em dashes. Use US school terms in the demo data, such as "Grade 5".
 - No Google Fonts. Judges may build offline, so use the system font stack.

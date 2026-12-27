@@ -124,3 +124,8 @@ export function agentIdFor(publicKey: string): string | null {
     return null;
   }
 }
+
+export const MAX_AGE_MS = 2 * 60 * 1000;
+
+/** Written so that a date which cannot be read is never fresh: NaN <= x is false. */
+export const isFresh = (at: string, now: number): boolean => Math.abs(now - Date.parse(at)) <= MAX_AGE_MS;

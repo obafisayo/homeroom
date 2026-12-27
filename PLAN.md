@@ -256,7 +256,7 @@ Types: `REGISTER` `DISCOVER` `OFFER` `ACCEPT` `GET_DATA` `SUBMIT` `DECLINE` `REV
 - Results: `WORK_PASSED`, `LOW_COVERAGE` (rule failed on hidden answers), `SECOND_OPINION`, `ONE_MISREAD`
 - No work: `NEVER_DELIVERED`, `NOT_ANSWERED`, `STOPPED_BY_HUMAN`
 - Reviews: `ALREADY_REVIEWED`
-- Human control: `NO_REASON`, `TRUST_NOT_LOW`
+- Human control: `NO_REASON`, `RESET_NOT_NEEDED`
 
 ---
 
@@ -317,12 +317,12 @@ Everyone starts at 50. Trust = 50 + sum of `trust_events`, kept between 0 and 95
 | Checker misread the control story (`MISREAD_CONTROL`) | -20 |
 | Checker misread two or more stories (`CHECKER_UNRELIABLE`) | -20 |
 | Second Checker's work | 0 |
-| Human reset (`HUMAN_RESET`) | Whatever brings trust to exactly 40 |
+| Human reset (`HUMAN_RESET`) | Whatever brings trust to exactly 40, or 0 if it is already 40 or more |
 | Any review | 0 |
 
 Below 40: not hired. Below 25: quarantined.
 
-`HUMAN_RESET` is written by `settle.ts` and called by `control.ts`. It needs a reason, sets status to `active`, applies only to agents below 40, and does not count towards the +8 cap. An agent quarantined for impersonation while its trust is still 40 or more is released with `resume` instead.
+`HUMAN_RESET` is written by `settle.ts` and called by `control.ts`. It needs a reason, sets status to `active`, applies to agents below 40 or in quarantine (at 40 or above it adds 0 points and only lifts the quarantine), and does not count towards the +8 cap.
 
 **Why it is hard to cheat**
 - Points come only from work the hub has checked.
@@ -350,6 +350,8 @@ Checked on every `GET_DATA`, using trust at that moment. Only the worker on an `
 | Under 25 | Nothing |
 
 Labels are shuffled for each contract, so two jobs cannot be joined up. Real names appear only in the teacher's view, matched by the hub.
+
+`HUMAN_RESET` is the only way out of quarantine. `resume` works only on a paused agent. `resumeAll` turns the network back on and leaves paused and quarantined agents as they are.
 
 ---
 
@@ -436,6 +438,8 @@ Slapdash is first offered 2 jobs directly, does them honestly, reaches 58 and wi
 The last one shows the bonus feature working. Make it the ending of the demo.
 
 ### Measuring
+Class seeds 1 to 20 are for improving prompts. Seeds 101 and above are only for `npm run eval`, so the results are not measured on classes the prompts were tuned on.
+
 `npm run eval` with a live model writes `results/summary.md` and JSON:
 - Story mismatch attack: 20 attempts, how many were caught
 - Honest stories wrongly flagged, out of 60

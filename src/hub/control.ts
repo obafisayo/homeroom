@@ -1,6 +1,5 @@
 import { eq } from "drizzle-orm";
-import { HIRE_LINE } from "../core/trust";
-import { findAgent, trustOf } from "./agents";
+import { findAgent } from "./agents";
 import { contractsOfJob, moveContract, OPEN, openContracts, TEACHER } from "./contracts";
 import { type Agent, type AgentStatus, agents, type Hub, jobs } from "./db";
 import { cancelContract, STOPPED } from "./endings";
@@ -52,6 +51,7 @@ export const stopAll = (hub: Hub, reason: string): Reply =>
     for (const job of openJobs(hub)) stopJob(hub, job.id);
   });
 
+/** Turns the network back on. Agents that were paused or quarantined stay that way. */
 export const resumeAll = (hub: Hub, reason: string): Reply =>
   act(hub, "RESUME_ALL", reason, {}, () => undefined);
 
@@ -72,13 +72,11 @@ export const pause = (hub: Hub, agentId: string, reason: string): Reply =>
     }
   });
 
-/** Also releases a quarantined agent whose trust is still high enough, such as a former impersonator. */
+/** Only undoes a pause. A quarantine needs resetTrust, which is a separate decision. */
 export const resume = (hub: Hub, agentId: string, reason: string): Reply =>
   act(hub, "RESUME", reason, { agentId }, () => {
-    const { status } = mustFind(hub, agentId);
-    if (status === "active") throw new Refusal("BAD_STATE", "This agent is already active");
-    if (status === "quarantined" && trustOf(hub, agentId) < HIRE_LINE)
-      throw new Refusal("LOW_TRUST", "Reset this agent's trust instead");
+    if (mustFind(hub, agentId).status !== "paused")
+      throw new Refusal("BAD_STATE", "Only a paused agent can be resumed");
     setStatus(hub, agentId, "active");
   });
 

@@ -1,12 +1,10 @@
-import { agentIdFor, type MessageType, parseEnvelope, verifyEnvelope } from "../core/envelope";
+import { agentIdFor, isFresh, type MessageType, parseEnvelope, verifyEnvelope } from "../core/envelope";
 import { runAction } from "./actions";
 import { findAgent } from "./agents";
 import { type Hub, messages, type Permission } from "./db";
 import { expireOverdue } from "./endings";
 import { isStopped, logDone, Refusal, type Reply, refuse } from "./log";
 import { punishImpersonation } from "./settle";
-
-const MAX_AGE_MS = 2 * 60 * 1000;
 
 /** null means no permission is needed, but the action still has its own rules. */
 const NEEDS: Record<MessageType, Permission | null> = {
@@ -80,7 +78,7 @@ export function handleEnvelope(hub: Hub, raw: unknown): Reply {
       }
 
       // 6. Age, and 7. replay.
-      if (Math.abs(hub.now() - Date.parse(message.at)) > MAX_AGE_MS)
+      if (!isFresh(message.at, hub.now()))
         return no(keyId, "STALE", "The message is too old or from the future");
       if (!claimMessageId(hub, message)) return no(keyId, "REPLAY", "This message was already used");
 
