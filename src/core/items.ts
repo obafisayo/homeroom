@@ -1,5 +1,5 @@
 import { type Fraction, sameValue } from "./fraction";
-import { type Question, rightAnswer, sameSum } from "./questions";
+import { type Op, type Question, rightAnswer, sameSum } from "./questions";
 import { applyRule, type Rule } from "./rule";
 
 /** n/d is the option shown. why = feedback for a student who picks it. */
@@ -12,6 +12,7 @@ export type PracticeQuestion = Question & {
 
 export type ItemReason =
   | "WRONG_COUNT"
+  | "WRONG_OPERATION"
   | "BAD_FRACTION"
   | "WRONG_ANSWER"
   | "ANSWER_MATCHES_RULE"
@@ -50,7 +51,9 @@ function storyHasExactlyTheseFractions({
   return found.includes(first) && found.includes(second) && enough && noExtras;
 }
 
-function checkOne(item: PracticeQuestion, rule: Rule): ItemReason[] {
+function checkOne(item: PracticeQuestion, rule: Rule, op: Op): ItemReason[] {
+  // The rule only describes a mistake in the class's own operation, so stop here.
+  if (item.op !== op) return ["WRONG_OPERATION"];
   const bottoms = [item.b, item.d, ...item.options.map((option) => option.d)];
   // The other checks mean nothing with a broken fraction, so stop here.
   if (bottoms.some((bottom) => bottom < 1 || bottom > MAX_BOTTOM))
@@ -84,13 +87,14 @@ function checkOne(item: PracticeQuestion, rule: Rule): ItemReason[] {
 export function checkPractice(
   items: PracticeQuestion[],
   rule: Rule,
+  op: Op,
   quiz: Question[],
 ): Problem[] {
   const problems: Problem[] = [];
   if (items.length !== PRACTICE_COUNT)
     problems.push({ code: "WRONG_COUNT", questionId: null });
   items.forEach((item, index) => {
-    for (const code of checkOne(item, rule))
+    for (const code of checkOne(item, rule, op))
       problems.push({ code, questionId: item.id });
     const earlier = [...quiz, ...items.slice(0, index)];
     if (earlier.some((other) => sameSum(other, item))) {

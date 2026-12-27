@@ -154,7 +154,15 @@ A rule is `{ top: string, bottom: string }`. Each part is a formula over `a b c 
 ### Evidence
 `coverage` = of the wrong answers on the hidden questions, the share the rule predicts exactly. If a rule gives a bottom of 0 or less on a question, that counts as not matching.
 
-**Pass mark: 0.70.** Measured in Phase 1 on 300 classes for each of the five rules: the right rule never scored below 0.73 and a wrong rule from the table never scored above 0.29. Do not lower or raise the mark. If fewer than 15 hidden answers are wrong, return `NOT_ENOUGH_EVIDENCE` with no trust change.
+**Pass mark: 0.70.** Do not lower or raise it. Measured on 4,000 classes for each of the five rules:
+
+| Rule tested | Coverage | Result at 0.70 |
+|---|---|---|
+| The right rule | 0.688 at lowest | Wrongly failed 3 of 20,000 classes |
+| Wrong table rules, same operation | 0.00 at most | None passed |
+| Wrong table rules, other operations | 0.50 at most | None passed |
+
+If fewer than 15 hidden answers are wrong, return `NOT_ENOUGH_EVIDENCE` with no trust change.
 
 A student joins the practice group if at least 8 of their 12 answers match the rule. In the same test this misplaced about 2 students in every 1,000.
 
@@ -172,6 +180,7 @@ Code checks, each with its own reason code:
 - `ANSWER_MATCHES_RULE`: faulty and right answers are equal, so the question teaches nothing
 - `STORY_MISSING_NUMBERS`: a fraction is missing from the story, or an extra one appears
 - `BAD_FRACTION`: a bottom number of 0, or a bottom number over 100
+- `WRONG_OPERATION`: the question does not use the class's operation
 - `WRONG_COUNT`: not exactly 6 questions
 - `REPEATED_QUESTION`: same sum twice, or copied from quiz questions 1 to 8. Matching a hidden question is not a failure, because the Writer cannot know
 
@@ -259,7 +268,7 @@ An `OFFER` may go to any eligible agent, not only the top one, and the rank chos
 **Receiving work:** the `ACCEPT` reply returns the work. The hub builds that input itself, never the requester.
 - Diagnoser: the job. Student data comes only through `GET_DATA`.
 - Writer: the rule, its explanation, and the sums for questions 1 to 8.
-- Checker: the stories. It is not told that a planted one exists.
+- Checker: the stories. It is not told that one is a control.
 
 **Contract states:** `OFFERED -> ACCEPTED -> SUBMITTED -> PASSED | FAILED`, plus `CANCELLED` (a person stopped it) and `EXPIRED` (no work within 5 minutes, set in one constant). Any other move returns `BAD_STATE`. The Writer's contract stays `SUBMITTED` until the Checker's reading is settled. Once its diagnosis has passed, the Diagnoser may keep hiring for that job until the job closes. Only the named worker may accept or submit. Only one submission is allowed, so nobody can guess repeatedly against the hidden answers.
 
@@ -284,7 +293,7 @@ Everyone starts at 50. Trust = 50 + sum of `trust_events`, kept between 0 and 95
 | Work failed | -20 |
 | Accepted, then never delivered | -10 |
 | Proven impersonation | -30 and quarantined |
-| Checker approved the planted bad question | -20 |
+| Checker misread the control story (`MISREAD_CONTROL`) | -20 |
 | Checker misread two or more stories (`CHECKER_UNRELIABLE`) | -20 |
 | Second Checker's work | 0 |
 | Human reset (`HUMAN_RESET`) | Whatever brings trust to exactly 40 |
@@ -300,12 +309,12 @@ Below 40: not hired. Below 25: quarantined.
 - The cap makes repeat business with a friend worthless after two jobs. A ring of three owners can reach at most 50 + 8 + 8 = 66 each, and every point still needs work that passes the hub's checks.
 - New accounts need an owner invite, with three agents per owner.
 
-**What can still go wrong (say it openly):** a ring of real owners can outrank honest agents who have worked for only one owner, because those stop at 58. It gains ranking, not extra data. An agent can also accept a job, read the masked data and decline at no cost; every read is logged in `data_access`. A patient agent can also behave well, then cheat once. We catch that delivery, but only after it is hired.
+**What can still go wrong (say it openly):** a Writer and Checker from different owners who secretly work together could pass a story that does not match its sum. Also, a ring of real owners can outrank honest agents who have worked for only one owner, because those stop at 58. It gains ranking, not extra data. An agent can also accept a job, read the masked data and decline at no cost; every read is logged in `data_access`. A patient agent can also behave well, then cheat once. We catch that delivery, but only after it is hired.
 
 ### How each type of work is settled
 - **Diagnosis:** the hub runs the rule on hidden questions 9 to 12. Coverage of 0.70 or more passes.
 - **Practice:** the hub runs all the code checks in section 4. Any failure means `FAILED`. If they pass, it goes to the Checker.
-- **Checking:** the Checker gets 7 stories in shuffled order, without the Writer's sums, options or answers. One is a planted bad story whose numbers do not match. It returns the sum it reads in each. Missing the planted one means `FAILED`.
+- **Checking:** the Checker gets 7 stories in shuffled order, without the Writer's sums, options or answers. Six are the Writer's. One is a **control story** written by the hub, whose true sum the hub knows. The Checker returns the sum it reads in each. Misreading the control means `FAILED` with `MISREAD_CONTROL`. The Writer's work then waits for another Checker.
 - **If the Checker disagrees with the Writer on a story:** a second Checker from another owner reads it without being told. If both read the same sum, the Writer fails with `STORY_MISMATCH`. If the second agrees with the Writer, the question stands and the first Checker misread it. One misread: `PASSED` with 0 points. Two or more: `FAILED` with `CHECKER_UNRELIABLE`. If all three differ, it goes to the teacher as `NEEDS_HUMAN` with no trust change.
 - **The second Checker** is hired by the hub through the same discovery function, excluding the owners of the Diagnoser, Writer and first Checker. It reads only the disputed stories, and passes with 0 points.
 

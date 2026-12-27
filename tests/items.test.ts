@@ -40,11 +40,11 @@ const set = () => [
 function codesAfter(change: (first: PracticeQuestion) => void): string[] {
   const items = set();
   change(items[0]);
-  return checkPractice(items, rule, []).map((p) => p.code);
+  return checkPractice(items, rule, "+", []).map((p) => p.code);
 }
 
 test("a good set has no problems and fits the schema", () => {
-  expect(checkPractice(set(), rule, [])).toEqual([]);
+  expect(checkPractice(set(), rule, "+", [])).toEqual([]);
   for (const item of set())
     expect(practiceQuestionSchema.safeParse(item).success).toBe(true);
 });
@@ -76,7 +76,7 @@ test("DUPLICATE_OPTIONS: 4/10 is the same value as 2/5", () => {
 test("ANSWER_MATCHES_RULE: the mistake gives the right answer", () => {
   const items = set();
   const rightRule = { top: "a * d + c * b", bottom: "b * d" };
-  expect(checkPractice(items, rightRule, []).map((p) => p.code)).toEqual(
+  expect(checkPractice(items, rightRule, "+", []).map((p) => p.code)).toEqual(
     Array(6).fill("ANSWER_MATCHES_RULE"),
   );
 });
@@ -115,19 +115,27 @@ test.each([0, 101])("BAD_FRACTION: a bottom of %i", (bottom) => {
 });
 
 test("WRONG_COUNT: not exactly 6 questions", () => {
-  expect(checkPractice(set().slice(1), rule, [])).toEqual([
+  expect(checkPractice(set().slice(1), rule, "+", [])).toEqual([
     { code: "WRONG_COUNT", questionId: null },
   ]);
+});
+
+test("WRONG_OPERATION: a subtraction question in an addition class", () => {
+  expect(
+    codesAfter((q) => {
+      q.op = "-";
+    }),
+  ).toEqual(["WRONG_OPERATION"]);
 });
 
 test("REPEATED_QUESTION: same sum twice, swapped, or copied from the quiz", () => {
   const twice = set();
   twice[5] = good("p6", 1, 3, 1, 2);
-  expect(checkPractice(twice, rule, [])).toEqual([
+  expect(checkPractice(twice, rule, "+", [])).toEqual([
     { code: "REPEATED_QUESTION", questionId: "p6" },
   ]);
   const quiz = [{ id: "q1", a: 1, b: 2, op: "+" as const, c: 1, d: 3 }];
-  expect(checkPractice(set(), rule, quiz)).toEqual([
+  expect(checkPractice(set(), rule, "+", quiz)).toEqual([
     { code: "REPEATED_QUESTION", questionId: "p1" },
   ]);
 });
