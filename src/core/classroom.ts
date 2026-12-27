@@ -1,0 +1,128 @@
+import type { Fraction } from "./fraction";
+import {
+  generateQuestions,
+  type Question,
+  type Random,
+  type RuleName,
+  rightAnswer,
+  shuffle,
+  TABLE_RULES,
+} from "./questions";
+import { applyRule } from "./rule";
+
+/** Answers by question id, so they cannot slip out of line when questions are split. */
+export type Answers = Record<string, Fraction>;
+export type Student = {
+  realName: string;
+  followsRule: boolean;
+  answers: Answers;
+};
+export type Classroom = {
+  seed: number;
+  ruleName: RuleName;
+  questions: Question[];
+  students: Student[];
+};
+
+export const QUESTION_COUNT = 12;
+export const VISIBLE_COUNT = 8;
+const FOLLOWERS = 18;
+const FOLLOW_RATE = 0.9;
+const OTHERS_RIGHT_RATE = 0.88;
+
+// Made-up names. 30 of them, one per student.
+const NAMES = [
+  "Amara Bell",
+  "Ben Carter",
+  "Chloe Diaz",
+  "Daniel Evans",
+  "Elena Ford",
+  "Felix Grant",
+  "Grace Hall",
+  "Hugo Irwin",
+  "Isla James",
+  "Jonah King",
+  "Kira Lopez",
+  "Liam Moore",
+  "Maya Nash",
+  "Noah Owens",
+  "Olive Park",
+  "Priya Quinn",
+  "Quincy Reed",
+  "Rosa Smith",
+  "Sam Turner",
+  "Tessa Underwood",
+  "Umar Vance",
+  "Violet West",
+  "Wyatt Xu",
+  "Ximena Young",
+  "Yusuf Zane",
+  "Zoe Adams",
+  "Andre Brooks",
+  "Bianca Cole",
+  "Caleb Dunn",
+  "Dina Ellis",
+];
+
+/** Small seeded generator (mulberry32). Not for security, only for repeatable test data. */
+export function seededRandom(seed: number): Random {
+  let state = seed >>> 0;
+  return () => {
+    state = (state + 0x6d2b79f5) >>> 0;
+    let t = state;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+/** A careless error: the right answer with 1 to 3 added to the top. */
+function slip(question: Question, random: Random): Fraction {
+  const right = rightAnswer(question);
+  return { n: right.n + 1 + Math.floor(random() * 3), d: right.d };
+}
+
+function answer(
+  question: Question,
+  ruleName: RuleName,
+  followsRule: boolean,
+  random: Random,
+): Fraction {
+  if (!followsRule)
+    return random() < OTHERS_RIGHT_RATE
+      ? rightAnswer(question)
+      : slip(question, random);
+  if (random() < FOLLOW_RATE) {
+    const faulty = applyRule(TABLE_RULES[ruleName], question);
+    if (!faulty)
+      throw new Error(`${ruleName} gives no answer for ${question.id}`);
+    return faulty;
+  }
+  return random() < 0.5 ? rightAnswer(question) : slip(question, random);
+}
+
+export function makeClassroom(seed: number, ruleName: RuleName): Classroom {
+  const random = seededRandom(seed);
+  const questions = generateQuestions(
+    TABLE_RULES[ruleName].op,
+    QUESTION_COUNT,
+    random,
+  );
+  const students = shuffle(NAMES, random).map((realName, index) => {
+    const followsRule = index < FOLLOWERS;
+    const answers = Object.fromEntries(
+      questions.map((q) => [q.id, answer(q, ruleName, followsRule, random)]),
+    );
+    return { realName, followsRule, answers };
+  });
+  // Shuffle again, or the first 18 rows would give the followers away.
+  return { seed, ruleName, questions, students: shuffle(students, random) };
+}
+
+/** Questions 1 to 8. The only ones an agent may ever receive. */
+export const visibleQuestions = (questions: Question[]) =>
+  questions.slice(0, VISIBLE_COUNT);
+
+/** Questions 9 to 12. These must never leave the hub. */
+export const hiddenQuestions = (questions: Question[]) =>
+  questions.slice(VISIBLE_COUNT);

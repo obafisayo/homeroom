@@ -154,9 +154,9 @@ A rule is `{ top: string, bottom: string }`. Each part is a formula over `a b c 
 ### Evidence
 `coverage` = of the wrong answers on the hidden questions, the share the rule predicts exactly. If a rule gives a bottom of 0 or less on a question, that counts as not matching.
 
-**Pass mark: 0.70.** In a test of 300 classes for each of the five rules, the right rule never scored below 0.75 and a wrong rule from the table never scored above 0.68. That margin is narrow, so do not lower it. (Those figures came from an earlier question generator. Phase 1 measures them again.) If fewer than 15 hidden answers are wrong, return `NOT_ENOUGH_EVIDENCE` with no trust change.
+**Pass mark: 0.70.** Measured in Phase 1 on 300 classes for each of the five rules: the right rule never scored below 0.73 and a wrong rule from the table never scored above 0.29. Do not lower or raise the mark. If fewer than 15 hidden answers are wrong, return `NOT_ENOUGH_EVIDENCE` with no trust change.
 
-A student joins the practice group if at least 8 of their 12 answers match the rule. In the same test this misplaced about 3 students in every 1,000.
+A student joins the practice group if at least 8 of their 12 answers match the rule. In the same test this misplaced about 2 students in every 1,000.
 
 ### Practice question
 ```ts
