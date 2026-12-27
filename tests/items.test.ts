@@ -5,13 +5,7 @@ import { practiceQuestionSchema } from "@/core/schemas";
 
 const rule = TABLE_RULES.addBoth;
 
-function good(
-  id: string,
-  a: number,
-  b: number,
-  c: number,
-  d: number,
-): PracticeQuestion {
+function good(id: string, a: number, b: number, c: number, d: number): PracticeQuestion {
   const base = { id, a, b, op: "+" as const, c, d };
   const right = rightAnswer(base);
   return {
@@ -45,8 +39,7 @@ function codesAfter(change: (first: PracticeQuestion) => void): string[] {
 
 test("a good set has no problems and fits the schema", () => {
   expect(checkPractice(set(), rule, "+", [])).toEqual([]);
-  for (const item of set())
-    expect(practiceQuestionSchema.safeParse(item).success).toBe(true);
+  for (const item of set()) expect(practiceQuestionSchema.safeParse(item).success).toBe(true);
 });
 
 test("WRONG_ANSWER: the marked option is not right", () => {
@@ -115,9 +108,7 @@ test.each([0, 101])("BAD_FRACTION: a bottom of %i", (bottom) => {
 });
 
 test("WRONG_COUNT: not exactly 6 questions", () => {
-  expect(checkPractice(set().slice(1), rule, "+", [])).toEqual([
-    { code: "WRONG_COUNT", questionId: null },
-  ]);
+  expect(checkPractice(set().slice(1), rule, "+", [])).toEqual([{ code: "WRONG_COUNT", questionId: null }]);
 });
 
 test("WRONG_OPERATION: a subtraction question in an addition class", () => {
@@ -131,11 +122,7 @@ test("WRONG_OPERATION: a subtraction question in an addition class", () => {
 test("REPEATED_QUESTION: same sum twice, swapped, or copied from the quiz", () => {
   const twice = set();
   twice[5] = good("p6", 1, 3, 1, 2);
-  expect(checkPractice(twice, rule, "+", [])).toEqual([
-    { code: "REPEATED_QUESTION", questionId: "p6" },
-  ]);
+  expect(checkPractice(twice, rule, "+", [])).toEqual([{ code: "REPEATED_QUESTION", questionId: "p6" }]);
   const quiz = [{ id: "q1", a: 1, b: 2, op: "+" as const, c: 1, d: 3 }];
-  expect(checkPractice(set(), rule, "+", quiz)).toEqual([
-    { code: "REPEATED_QUESTION", questionId: "p1" },
-  ]);
+  expect(checkPractice(set(), rule, "+", quiz)).toEqual([{ code: "REPEATED_QUESTION", questionId: "p1" }]);
 });

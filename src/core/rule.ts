@@ -6,10 +6,7 @@ export type Rule = { top: string; bottom: string };
 
 export type Vars = { a: number; b: number; c: number; d: number };
 
-const FUNCTIONS: Record<
-  string,
-  { args: number; run: (...n: number[]) => number }
-> = {
+const FUNCTIONS: Record<string, { args: number; run: (...n: number[]) => number }> = {
   max: { args: 2, run: Math.max },
   min: { args: 2, run: Math.min },
   lcm: { args: 2, run: lcm },
@@ -63,8 +60,7 @@ export function evaluateFormula(source: string, vars: Vars): number {
         args.push(sum());
       }
       expect(")");
-      if (args.length !== fn.args)
-        throw new Error(`${token} needs ${fn.args} value(s)`);
+      if (args.length !== fn.args) throw new Error(`${token} needs ${fn.args} value(s)`);
       return fn.run(...args);
     }
     if (Object.hasOwn(vars, token)) return vars[token as keyof Vars];
@@ -73,8 +69,7 @@ export function evaluateFormula(source: string, vars: Vars): number {
 
   const result = sum();
   if (at !== tokens.length) throw new Error("Unexpected extra text");
-  if (!Number.isSafeInteger(result))
-    throw new RangeError("Result is too large");
+  if (!Number.isSafeInteger(result)) throw new RangeError("Result is too large");
   return result;
 }
 
@@ -89,10 +84,7 @@ export function isFormula(source: string): boolean {
 }
 
 /** The answer a student following this rule would give, or null if it gives no usable fraction. */
-export function applyRule(
-  rule: Rule,
-  { a, b, c, d }: Question,
-): Fraction | null {
+export function applyRule(rule: Rule, { a, b, c, d }: Question): Fraction | null {
   try {
     const n = evaluateFormula(rule.top, { a, b, c, d });
     const bottom = evaluateFormula(rule.bottom, { a, b, c, d });

@@ -65,29 +65,26 @@ export function shuffle<T>(items: T[], random: Random): T[] {
 
 const PROPER_FRACTIONS: Fraction[] = [];
 for (let d = 2; d <= 12; d++) {
-  for (let n = 1; n < d; n++)
-    if (gcd(n, d) === 1) PROPER_FRACTIONS.push({ n, d });
+  for (let n = 1; n < d; n++) if (gcd(n, d) === 1) PROPER_FRACTIONS.push({ n, d });
 }
 
-/** Lists every usable question, shuffles, and takes the first few. It cannot loop forever. */
-export function generateQuestions(
-  op: Op,
-  count: number,
-  random: Random,
-): Question[] {
-  const usable = PROPER_FRACTIONS.flatMap((x) =>
-    PROPER_FRACTIONS.filter((y) => x.d !== y.d).map((y) => ({
-      id: "",
-      a: x.n,
-      b: x.d,
-      op,
-      c: y.n,
-      d: y.d,
-    })),
-  ).filter(tellsRulesApart);
+// The list never changes for an operation, so it is worked out once.
+const usableByOp = new Map<Op, Question[]>();
 
+function usableQuestions(op: Op): Question[] {
+  const known = usableByOp.get(op);
+  if (known) return known;
+  const all = PROPER_FRACTIONS.flatMap((x) =>
+    PROPER_FRACTIONS.filter((y) => x.d !== y.d).map((y) => ({ id: "", a: x.n, b: x.d, op, c: y.n, d: y.d })),
+  ).filter(tellsRulesApart);
+  usableByOp.set(op, all);
+  return all;
+}
+
+/** Shuffles every usable question and takes the first few. It cannot loop forever. */
+export function generateQuestions(op: Op, count: number, random: Random): Question[] {
   const picked: Question[] = [];
-  for (const question of shuffle(usable, random)) {
+  for (const question of shuffle(usableQuestions(op), random)) {
     if (picked.length === count) break;
     if (picked.some((other) => sameSum(other, question))) continue;
     picked.push({ ...question, id: `q${picked.length + 1}` });

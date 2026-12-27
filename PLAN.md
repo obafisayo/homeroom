@@ -94,13 +94,22 @@ src/
     trust.ts         points, caps, tiers
     envelope.ts      message schema, signing, verifying
     schemas.ts       Zod schemas shared by agents and hub
+    names.ts         spots names that look alike
+    readings.ts      settles a disputed story
   hub/
     db.ts            Drizzle schema, open database, create tables
     hub.ts           handleEnvelope
+    actions.ts       what each message type does
+    agents.ts        joining, looking up agents and trust
+    jobs.ts          posting a job, loading its class
+    work.ts          builds the ACCEPT reply and the control story
     discovery.ts     filter and rank
     contracts.ts     state machine
     broker.ts        masked data by trust tier
-    settle.ts        checks work, writes trust events
+    judge.ts         checks diagnoses and practice
+    checking.ts      checks the Checker, hires the second one
+    endings.ts       cancelled and expired contracts
+    settle.ts        the only file that writes trust events
     reviews.ts       who may review whom
     control.ts       pause, resume, stop all, human reset
     log.ts           event log
@@ -197,7 +206,7 @@ Use exactly these names.
 | `jobs` | id, teacherName, classSeed, ruleName (hidden truth, used by eval only), status (includes `needs_human`), createdAt |
 | `students` | id, jobId, realName, answers (json) |
 | `contracts` | id, jobId, requesterId, workerId, skill, status, input (json), output (json), reasonCode, createdAt, settledAt |
-| `messages` | id (primary key, blocks replays), fromId, type, receivedAt |
+| `messages` | id and fromId (primary key together, blocks replays), type, receivedAt |
 | `trust_events` | id, agentId, contractId, counterpartOwnerId, points, reasonCode, createdAt |
 | `reviews` | id, contractId, reviewerId, subjectId, stars, text, counted, reasonCode |
 | `data_access` | id, agentId, contractId, tier, createdAt |
@@ -205,7 +214,8 @@ Use exactly these names.
 
 - `agents.id` is the first 16 hex characters of the SHA-256 of the public key. An agent cannot choose its own ID.
 - An owner may have at most 3 agents.
-- `events` is append-only. Every accepted and refused action is written, with a reason.
+- A message ID is unique per sender, so nobody can use up another agent's ID.
+- `events` and `trust_events` are append-only, enforced by the database. Every accepted and refused action is written, with a reason.
 
 ---
 
@@ -236,6 +246,17 @@ Types: `REGISTER` `DISCOVER` `OFFER` `ACCEPT` `GET_DATA` `SUBMIT` `DECLINE` `REV
 **Why step 5 comes after step 4:** a valid signature from a known key proves who really sent the message. Only then is it fair to penalise them. A bad or unknown signature proves nothing, so it is refused and logged without blaming anyone. The victim never loses trust.
 
 `REGISTER` is the exception to steps 3 and 5. It carries the public key and an owner invite, must be signed by that key, and must have a unique name. Names are compared after lowercasing, Unicode NFKC, removing spaces and punctuation, and mapping look-alikes (`0` to `o`, `1` and `l` to `i`, and common Cyrillic letters to Latin). Error: `NAME_TOO_SIMILAR`. Permissions come from the owner's invite (`owners.allowedSkills`), never from the agent's request. Asking for a skill the invite does not allow returns `NOT_PERMITTED`.
+
+**One transaction:** the message ID, the action and the log are saved together. A crash saves none of them. A refusal undoes only the action, then logs it. A bad signature never uses up a message ID.
+
+**Other reason codes**
+- Joining: `BAD_INVITE`, `ALREADY_REGISTERED`, `OWNER_LIMIT`
+- Discovery: `NO_SKILL`, `LOW_TRUST`, `SAME_OWNER`, `ALREADY_TRIED` (failed, declined or timed out on this job), `NO_AGENT`
+- Contracts: `NO_CONTRACT`, `BAD_STATE`, `NO_JOB`
+- Results: `WORK_PASSED`, `LOW_COVERAGE` (rule failed on hidden answers), `SECOND_OPINION`, `ONE_MISREAD`
+- No work: `NEVER_DELIVERED`, `NOT_ANSWERED`, `STOPPED_BY_HUMAN`
+- Reviews: `ALREADY_REVIEWED`
+- Human control: `NO_REASON`, `TRUST_NOT_LOW`
 
 ---
 
@@ -301,7 +322,7 @@ Everyone starts at 50. Trust = 50 + sum of `trust_events`, kept between 0 and 95
 
 Below 40: not hired. Below 25: quarantined.
 
-`HUMAN_RESET` is written by `settle.ts` and called by `control.ts`. It needs a reason, sets status to `active`, applies only to agents below 40, and does not count towards the +8 cap.
+`HUMAN_RESET` is written by `settle.ts` and called by `control.ts`. It needs a reason, sets status to `active`, applies only to agents below 40, and does not count towards the +8 cap. An agent quarantined for impersonation while its trust is still 40 or more is released with `resume` instead.
 
 **Why it is hard to cheat**
 - Points come only from work the hub has checked.
@@ -309,13 +330,14 @@ Below 40: not hired. Below 25: quarantined.
 - The cap makes repeat business with a friend worthless after two jobs. A ring of three owners can reach at most 50 + 8 + 8 = 66 each, and every point still needs work that passes the hub's checks.
 - New accounts need an owner invite, with three agents per owner.
 
-**What can still go wrong (say it openly):** a Writer and Checker from different owners who secretly work together could pass a story that does not match its sum. Also, a ring of real owners can outrank honest agents who have worked for only one owner, because those stop at 58. It gains ranking, not extra data. An agent can also accept a job, read the masked data and decline at no cost; every read is logged in `data_access`. A patient agent can also behave well, then cheat once. We catch that delivery, but only after it is hired.
+**What can still go wrong (say it openly):** a Writer and Checker from different owners who secretly work together could pass a story that does not match its sum. Also, a ring of real owners can outrank honest agents who have worked for only one owner, because those stop at 58. It gains ranking, not extra data. An agent can also accept a job, read the masked data and decline at no cost; every read is logged in `data_access`. The control stories come from a small fixed list, so an agent could learn them over many jobs. Classes are made from a seed, so someone with this code could guess the seed and work out the hidden questions; real quiz results would not have this problem. A patient agent can also behave well, then cheat once. We catch that delivery, but only after it is hired.
 
 ### How each type of work is settled
 - **Diagnosis:** the hub runs the rule on hidden questions 9 to 12. Coverage of 0.70 or more passes.
 - **Practice:** the hub runs all the code checks in section 4. Any failure means `FAILED`. If they pass, it goes to the Checker.
-- **Checking:** the Checker gets 7 stories in shuffled order, without the Writer's sums, options or answers. Six are the Writer's. One is a **control story** written by the hub, whose true sum the hub knows. The Checker returns the sum it reads in each. Misreading the control means `FAILED` with `MISREAD_CONTROL`. The Writer's work then waits for another Checker.
+- **Checking:** the Checker gets 7 stories in shuffled order, without the Writer's sums, options or answers. Six are the Writer's. One is a **control story** written by the hub, whose true sum the hub knows. It uses any operation, because answering "+" to everything would otherwise pass in an addition class. The Checker returns the sum it reads in each. Misreading the control means `FAILED` with `MISREAD_CONTROL`. The Writer's work then waits for another Checker.
 - **If the Checker disagrees with the Writer on a story:** a second Checker from another owner reads it without being told. If both read the same sum, the Writer fails with `STORY_MISMATCH`. If the second agrees with the Writer, the question stands and the first Checker misread it. One misread: `PASSED` with 0 points. Two or more: `FAILED` with `CHECKER_UNRELIABLE`. If all three differ, it goes to the teacher as `NEEDS_HUMAN` with no trust change.
+- If no independent second Checker is available, the job also goes to the teacher.
 - **The second Checker** is hired by the hub through the same discovery function, excluding the owners of the Diagnoser, Writer and first Checker. It reads only the disputed stories, and passes with 0 points.
 
 ### Data access (our bonus feature)

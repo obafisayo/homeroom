@@ -82,20 +82,11 @@ function slip(question: Question, random: Random): Fraction {
   return { n: right.n + 1 + Math.floor(random() * 3), d: right.d };
 }
 
-function answer(
-  question: Question,
-  ruleName: RuleName,
-  followsRule: boolean,
-  random: Random,
-): Fraction {
-  if (!followsRule)
-    return random() < OTHERS_RIGHT_RATE
-      ? rightAnswer(question)
-      : slip(question, random);
+function answer(question: Question, ruleName: RuleName, followsRule: boolean, random: Random): Fraction {
+  if (!followsRule) return random() < OTHERS_RIGHT_RATE ? rightAnswer(question) : slip(question, random);
   if (random() < FOLLOW_RATE) {
     const faulty = applyRule(TABLE_RULES[ruleName], question);
-    if (!faulty)
-      throw new Error(`${ruleName} gives no answer for ${question.id}`);
+    if (!faulty) throw new Error(`${ruleName} gives no answer for ${question.id}`);
     return faulty;
   }
   return random() < 0.5 ? rightAnswer(question) : slip(question, random);
@@ -103,11 +94,7 @@ function answer(
 
 export function makeClassroom(seed: number, ruleName: RuleName): Classroom {
   const random = seededRandom(seed);
-  const questions = generateQuestions(
-    TABLE_RULES[ruleName].op,
-    QUESTION_COUNT,
-    random,
-  );
+  const questions = generateQuestions(TABLE_RULES[ruleName].op, QUESTION_COUNT, random);
   const students = shuffle(NAMES, random).map((realName, index) => {
     const followsRule = index < FOLLOWERS;
     const answers = Object.fromEntries(
@@ -120,9 +107,7 @@ export function makeClassroom(seed: number, ruleName: RuleName): Classroom {
 }
 
 /** Questions 1 to 8. The only ones an agent may ever receive. */
-export const visibleQuestions = (questions: Question[]) =>
-  questions.slice(0, VISIBLE_COUNT);
+export const visibleQuestions = (questions: Question[]) => questions.slice(0, VISIBLE_COUNT);
 
 /** Questions 9 to 12. These must never leave the hub. */
-export const hiddenQuestions = (questions: Question[]) =>
-  questions.slice(VISIBLE_COUNT);
+export const hiddenQuestions = (questions: Question[]) => questions.slice(VISIBLE_COUNT);

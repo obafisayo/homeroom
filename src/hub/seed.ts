@@ -1,0 +1,65 @@
+import type { Skill } from "../core/schemas";
+import { hashInvite } from "./agents";
+import { type Hub, owners } from "./db";
+
+export type CastMember = {
+  displayName: string;
+  ownerName: string;
+  skill: Skill;
+  about: string;
+};
+
+/** Made-up agents and owners, in joining order. The last two are reserves. */
+export const CAST: CastMember[] = [
+  {
+    displayName: "Ada",
+    ownerName: "Maple Grove School",
+    skill: "diagnose",
+    about: "Finds the faulty rule behind wrong answers",
+  },
+  {
+    displayName: "Quill",
+    ownerName: "Riverbend Tutors",
+    skill: "write_practice",
+    about: "Writes practice for one exact mistake",
+  },
+  {
+    displayName: "Proof",
+    ownerName: "Hilltop Learning",
+    skill: "check_practice",
+    about: "Reads each story without seeing the answer",
+  },
+  {
+    displayName: "Inkwell",
+    ownerName: "Lakeside Prep",
+    skill: "write_practice",
+    about: "Writes practice questions",
+  },
+  {
+    displayName: "Tally",
+    ownerName: "Oakwood Academy",
+    skill: "check_practice",
+    about: "Reads each story without seeing the answer",
+  },
+];
+
+/** Demo invites are easy to guess on purpose. A real operator would send a random one. */
+export const demoInvite = (ownerName: string) => `invite: ${ownerName}`;
+
+export function addOwner(hub: Hub, name: string, allowedSkills: Skill[]): void {
+  const id = name.toLowerCase().replaceAll(" ", "-");
+  hub.db
+    .insert(owners)
+    .values({
+      id,
+      name,
+      inviteHash: hashInvite(demoInvite(name)),
+      allowedSkills,
+    })
+    .run();
+}
+
+/** Adds the owners only. Agents hold their own keys, so they join by sending REGISTER. */
+export function seedOwners(hub: Hub): void {
+  for (const { ownerName, skill } of CAST) addOwner(hub, ownerName, [skill]);
+}

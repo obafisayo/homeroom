@@ -16,11 +16,7 @@ function matches(rule: Rule, question: Question, given: Fraction): boolean {
 }
 
 /** Of the wrong answers to these questions, the share the rule predicts exactly. */
-export function measureCoverage(
-  rule: Rule,
-  questions: Question[],
-  rows: Answers[],
-): Coverage {
+export function measureCoverage(rule: Rule, questions: Question[], rows: Answers[]): Coverage {
   let wrong = 0;
   let matched = 0;
   for (const question of questions) {
@@ -42,8 +38,7 @@ export function judgeDiagnosis(
   rows: Answers[],
 ): Coverage & { verdict: Verdict } {
   const result = measureCoverage(rule, hidden, rows);
-  if (result.wrong < MIN_WRONG_ANSWERS)
-    return { ...result, verdict: "NOT_ENOUGH_EVIDENCE" };
+  if (result.wrong < MIN_WRONG_ANSWERS) return { ...result, verdict: "NOT_ENOUGH_EVIDENCE" };
   return {
     ...result,
     verdict: result.coverage >= PASS_MARK ? "PASSED" : "FAILED",
@@ -51,11 +46,7 @@ export function judgeDiagnosis(
 }
 
 /** A student needs the practice if at least 8 of their 12 answers match the rule. */
-export function needsPractice(
-  rule: Rule,
-  questions: Question[],
-  answers: Answers,
-): boolean {
+export function needsPractice(rule: Rule, questions: Question[], answers: Answers): boolean {
   const count = questions.filter((q) => matches(rule, q, answers[q.id])).length;
   return count >= GROUP_MIN_MATCHES;
 }

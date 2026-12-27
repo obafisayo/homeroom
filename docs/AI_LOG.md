@@ -29,3 +29,20 @@ Tool: Claude Code (Claude Opus 5.6). One entry per phase. Only things that reall
 
 **What I changed or rejected**
 - To be filled in by the author.
+
+## Phase 2: Hub (27 Dec 2026)
+
+**What the AI did**
+- Measured the pass mark again on 20,000 classes, with wrong rules split by operation.
+- Wrote the hub: signed messages, joining, discovery, contracts, masked data, trust, reviews and human control.
+- Broke the hub on purpose in nine ways, in throwaway copies. The tests caught all nine.
+
+**What the AI got wrong**
+- The first plan asked the Checker to catch a planted bad story, but the Checker never sees the Writer's numbers, so there was nothing to catch.
+- A control story used the name "Priya", which is also a student's name. The privacy test caught it.
+- The first settle.ts was 403 lines and did four jobs. It was split up.
+- Malformed work on a contract that was not accepted got the wrong reason code.
+- One test took 4.7 seconds against a 5 second limit. The question list is now worked out once.
+
+**What I changed or rejected**
+- To be filled in by the author.

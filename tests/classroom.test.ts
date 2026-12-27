@@ -1,16 +1,7 @@
 import { expect, test } from "vitest";
-import {
-  hiddenQuestions,
-  makeClassroom,
-  visibleQuestions,
-} from "@/core/classroom";
+import { hiddenQuestions, makeClassroom, visibleQuestions } from "@/core/classroom";
 import { gcd, sameValue } from "@/core/fraction";
-import {
-  RULE_NAMES,
-  rightAnswer,
-  sameSum,
-  TABLE_RULES,
-} from "@/core/questions";
+import { RULE_NAMES, rightAnswer, sameSum, TABLE_RULES } from "@/core/questions";
 import { applyRule } from "@/core/rule";
 
 test("the same seed gives an identical class, and another seed does not", () => {
@@ -32,17 +23,10 @@ test("a class has 30 differently named students and 12 questions, split 8 and 4"
     "q7",
     "q8",
   ]);
-  expect(hiddenQuestions(questions).map((q) => q.id)).toEqual([
-    "q9",
-    "q10",
-    "q11",
-    "q12",
-  ]);
+  expect(hiddenQuestions(questions).map((q) => q.id)).toEqual(["q9", "q10", "q11", "q12"]);
 });
 
-test.each(
-  RULE_NAMES,
-)("%s: every question follows the generator rules on 100 seeds", (name) => {
+test.each(RULE_NAMES)("%s: every question follows the generator rules on 100 seeds", (name) => {
   const { op } = TABLE_RULES[name];
   const rivals = RULE_NAMES.filter((other) => TABLE_RULES[other].op === op);
   for (let seed = 1; seed <= 100; seed++) {
@@ -54,24 +38,16 @@ test.each(
         [q.a, q.b],
         [q.c, q.d],
       ]) {
-        expect(n > 0 && n < d && d >= 2 && d <= 12 && gcd(n, d) === 1).toBe(
-          true,
-        );
+        expect(n > 0 && n < d && d >= 2 && d <= 12 && gcd(n, d) === 1).toBe(true);
       }
       expect(q.b).not.toBe(q.d);
       expect(rightAnswer(q).n).toBeGreaterThan(0);
-      const answers = [
-        rightAnswer(q),
-        ...rivals.map((r) => applyRule(TABLE_RULES[r], q)),
-      ];
+      const answers = [rightAnswer(q), ...rivals.map((r) => applyRule(TABLE_RULES[r], q))];
       answers.forEach((x, j) => {
         expect(x && x.n > 0 && x.d > 0).toBe(true);
-        for (const y of answers.slice(j + 1))
-          expect(x && y && sameValue(x, y)).toBe(false);
+        for (const y of answers.slice(j + 1)) expect(x && y && sameValue(x, y)).toBe(false);
       });
-      expect(questions.slice(i + 1).some((other) => sameSum(q, other))).toBe(
-        false,
-      );
+      expect(questions.slice(i + 1).some((other) => sameSum(q, other))).toBe(false);
     });
   }
 });

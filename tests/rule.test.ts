@@ -1,12 +1,6 @@
 import { describe, expect, test } from "vitest";
 import { lowestTerms, sameValue } from "@/core/fraction";
-import {
-  type Op,
-  type Question,
-  type RuleName,
-  rightAnswer,
-  TABLE_RULES,
-} from "@/core/questions";
+import { type Op, type Question, type RuleName, rightAnswer, TABLE_RULES } from "@/core/questions";
 import { applyRule, evaluateFormula, isFormula } from "@/core/rule";
 import { ruleSchema } from "@/core/schemas";
 
@@ -28,9 +22,7 @@ const examples: [RuleName, Question, [number, number], [number, number]][] = [
   ["crossMultiply", q(2, 3, "*", 4, 5), [8, 15], [10, 12]],
 ];
 
-test.each(
-  examples,
-)("%s matches the example in the plan", (name, question, right, faulty) => {
+test.each(examples)("%s matches the example in the plan", (name, question, right, faulty) => {
   expect(rightAnswer(question)).toEqual({ n: right[0], d: right[1] });
   expect(applyRule(TABLE_RULES[name], question)).toEqual({
     n: faulty[0],
@@ -59,9 +51,7 @@ describe("formula parser", () => {
   ])("rejects %j", (source) => {
     expect(() => evaluateFormula(source, vars)).toThrow();
     expect(isFormula(source)).toBe(false);
-    expect(ruleSchema.safeParse({ top: source, bottom: "b" }).success).toBe(
-      false,
-    );
+    expect(ruleSchema.safeParse({ top: source, bottom: "b" }).success).toBe(false);
   });
 
   test.each([
@@ -85,9 +75,7 @@ describe("formula parser", () => {
     const question = q(1, 4, "-", 1, 4);
     expect(applyRule({ top: "a", bottom: "b - d" }, question)).toBeNull();
     expect(applyRule({ top: "a", bottom: "a - d" }, question)).toBeNull();
-    expect(
-      applyRule({ top: "9999999999999999 * b", bottom: "d" }, question),
-    ).toBeNull();
+    expect(applyRule({ top: "9999999999999999 * b", bottom: "d" }, question)).toBeNull();
   });
 });
 
