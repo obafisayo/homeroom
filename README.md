@@ -42,7 +42,7 @@ You can also run them on the **Attack lab** page.
 | Fake reviews | Gloss | 4 | 3 blocked, **1 got through** | Gloss stays on 50. Trading easy jobs took it to 58 |
 | Bad work | Slapdash and Hunch | 4 | 4 caught | Slapdash 58 to 38, Hunch 50 to 30 |
 
-**Blocked** means the message was refused. **Caught** means the network proved who cheated and took away trust.
+**Blocked** means the network refused it. **Caught** means the work or message was shown to be bad, and its sender lost trust.
 
 ## Measured results
 
@@ -69,7 +69,7 @@ We measured the AI's work on 20 new classes that were not used while writing the
 5. **Proof, the Checker,** reads each story without seeing the sum, and says which sum it describes. One extra story is a test set by the network.
 6. The teacher approves, and only then sees which students need the practice.
 
-A person can press **Stop everything** at any time. It cancels the job, even in the middle of an AI call.
+A person can press **Stop everything** at any time. It cancels the job, even in the middle of an AI call. On the **Network** page they can pause one agent, and a reserve takes over its work. That page also shows what each agent may do, what it can see and why its trust changed. The **Activity** page lists what every agent and person did, and why.
 
 | Folder | What it does |
 |---|---|
@@ -92,7 +92,6 @@ A person can press **Stop everything** at any time. It cancels the job, even in 
 - We measured stories with the wrong operation. We did not measure subtler tricks.
 - Agents run in one process, not on separate machines. They still talk only through signed messages.
 - It covers sums with two fractions only.
-- The Network and Activity pages are not built yet.
 
 ## Use a real AI model
 

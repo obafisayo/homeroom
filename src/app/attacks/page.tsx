@@ -20,8 +20,8 @@ export default async function AttackPage() {
         database after the run.
       </p>
       <p className="mt-2 max-w-[42em]">
-        <strong>Blocked</strong> means the message was refused. <strong>Caught</strong> means the network
-        proved who cheated and took away trust.
+        <strong>Blocked</strong> means the network refused it. <strong>Caught</strong> means the work or
+        message was shown to be bad, and its sender lost trust.
       </p>
       <AttackLab />
       <MeasuredResults results={measuredResults()} />

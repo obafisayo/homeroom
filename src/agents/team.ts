@@ -30,7 +30,11 @@ export type TeamSettings = {
   say?: (name: string, text: string) => void;
 };
 /** `script` replaces the AI for a scripted agent, such as the bad agents in the attacks. */
-export type Member = Tools & { script?: (contractId: string) => Promise<void> };
+export type Member = Tools & {
+  script?: (contractId: string) => Promise<void>;
+  /** Aborted when a person pauses this one agent. */
+  paused?: AbortSignal;
+};
 export type Team = { hub: Hub; members: Map<string, Member> };
 
 /** Gives each agent its own key and client, then joins them to the network. */
@@ -92,7 +96,13 @@ export async function continueJob(
     if (step.kind === "waiting") throw new Error("The job is waiting for work nobody is doing");
     if (step.kind === "work") {
       const worker = find(step.workerId);
-      await (worker.script ? worker.script(step.contractId) : WORK[step.skill](worker, step.contractId));
+      const { paused } = worker;
+      try {
+        await (worker.script ? worker.script(step.contractId) : WORK[step.skill](worker, step.contractId));
+      } catch (error) {
+        // A paused agent's work is already cancelled in the hub, so the job can go on without it.
+        if (!paused?.aborted) throw error;
+      }
     } else if (!(await hire(find(step.leadWorkerId), step.leadId, step.skill))) return "nobody left to hire";
   }
 }

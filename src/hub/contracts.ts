@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { and, count, eq, inArray, lte, sql } from "drizzle-orm";
+import { and, count, eq, inArray, isNull, lte, ne, or, sql } from "drizzle-orm";
 import type { Skill } from "../core/schemas";
 import { type Contract, type ContractStatus, contracts, type Hub } from "./db";
 import { Refusal } from "./log";
@@ -68,13 +68,20 @@ export const contractsOfJob = (hub: Hub, jobId: string): Contract[] =>
 export const openContracts = (hub: Hub): Contract[] =>
   hub.db.select().from(contracts).where(inArray(contracts.status, OPEN)).orderBy(sql`rowid`).all();
 
-/** 1 for a job's first contract, 2 for its second. The same on every run, unlike the ID. */
+/**
+ * 1 for a job's first contract, 2 for its second. The same on every run, unlike the ID.
+ * Work a person stopped is not counted, so whoever takes over is asked what the first agent was asked.
+ */
 export function contractNumber(hub: Hub, contract: Contract): number {
   const mine = hub.db
     .select({ row: sql<number>`rowid` })
     .from(contracts)
     .where(eq(contracts.id, contract.id));
-  const upToMine = and(eq(contracts.jobId, contract.jobId), lte(sql`rowid`, sql`(${mine})`));
+  const upToMine = and(
+    eq(contracts.jobId, contract.jobId),
+    lte(sql`rowid`, sql`(${mine})`),
+    or(isNull(contracts.reasonCode), ne(contracts.reasonCode, "STOPPED_BY_HUMAN")),
+  );
   return hub.db.select({ n: count() }).from(contracts).where(upToMine).get()?.n ?? 0;
 }
 

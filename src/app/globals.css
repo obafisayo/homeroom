@@ -35,6 +35,12 @@
   .button-stop:hover {
     @apply bg-[#26365C];
   }
+  .button-plain {
+    @apply bg-white text-action;
+  }
+  .button-plain:hover {
+    @apply bg-[#DBE5F8];
+  }
   .link {
     @apply font-bold text-action underline underline-offset-4;
   }

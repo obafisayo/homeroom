@@ -28,7 +28,7 @@ function hiringOf(contract: Contract, all: (typeof events.$inferSelect)[]): Disc
 }
 
 /** One line on why this agent was picked. It compares the real ranking, in the order discovery sorts. */
-function whyChosen({ ranked, excluded }: Discovery, workerId: string): string {
+export function whyChosen({ ranked, excluded }: Discovery, workerId: string): string {
   const mine = ranked.find((c) => c.agentId === workerId);
   if (!mine) return "";
   if (mine.rank !== 1) return `ranked ${mine.rank} of ${ranked.length}`;

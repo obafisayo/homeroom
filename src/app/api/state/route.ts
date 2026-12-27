@@ -1,13 +1,15 @@
 import { RECORDED_CLASSES } from "@/agents/team";
 import { TABLE_RULES } from "@/core/questions";
 import { previewClass, teacherView } from "@/hub/view";
+import { activityView } from "@/hub/view-activity";
+import { networkView } from "@/hub/view-network";
 import { HttpError, respond } from "@/server/http";
 import { usesRecordings } from "@/server/run";
 import { currentVisitor } from "@/server/visitor";
 
 const CUT_SHORT = "The server restarted during this job. Start it again.";
 
-/** ?class=2 shows a class before any job. Otherwise it is everything the screens need. */
+/** ?class=2 shows a class before any job. ?show= is for the Network and Activity pages. Otherwise it is the job. */
 export function GET(request: Request) {
   return respond(async () => {
     const query = new URL(request.url).searchParams;
@@ -18,6 +20,9 @@ export function GET(request: Request) {
       return previewClass(choice.classSeed, choice.ruleName);
     }
     const { hub, run } = await currentVisitor({ create: true });
+    const show = query.get("show");
+    if (show === "network") return networkView(hub);
+    if (show === "activity") return activityView(hub);
     const after = query.get("after");
     const seq = after === null ? null : Number(after);
     if (seq !== null && !Number.isSafeInteger(seq)) throw new HttpError(400, "after must be a whole number.");

@@ -6,14 +6,14 @@
 - **The mistake is a formula, not a sentence.** Ada (Diagnoser) might propose `(a + c) / (b + d)`. The network tests it on answers Ada never saw. In class 1 it predicted 66 of 73 wrong answers.
 - **Agents find each other.** The network picks Ada. Ada then hires Quill (Writer) and Proof (Checker) from a list ranked by trust. No person chooses.
 - **AI proposes, code decides.** Every message is signed. Code checks the maths. Proof reads each story without seeing its sum, and a second Checker settles disagreements.
-- **People stay in control.** A teacher can stop everything at any time, and must approve the practice.
+- **People stay in control.** A teacher can stop everything or pause one agent at any time, and must approve the practice. Every action is logged with its reason.
 
 **Why trust is hard to cheat.** Everyone starts at 50. Passed work adds 4, and failed work takes 20, so one failure costs five passes. One owner can give an agent at most 8 points. Reviews add nothing. New accounts need an owner's invite, with three agents per owner.
 
 **Our own feature.** Dumroo's app hides student names before AI requests. We wanted access to shrink too when an agent loses trust. When Hunch fell from 50 to 30, its view went from 30 student rows to class totals.
 
 ## Result of each attack
-Bad agents are scripted. In 13 attempts, 7 were blocked, 5 caught and 1 got through.
+Bad agents are scripted. In 13 attempts, 7 were blocked, 5 caught and 1 got through. Blocked means the network refused it. Caught means the work or message was shown to be bad, and its sender lost trust.
 
 | Attack | What the bad agent tried | How the network responded | Its reputation |
 |---|---|---|---|

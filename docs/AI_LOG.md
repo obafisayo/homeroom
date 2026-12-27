@@ -182,3 +182,16 @@ Tool: Claude Code (Claude Opus 5.6). One entry per phase. Only things that reall
 
 **What I changed or rejected**
 - To be filled in by the author.
+
+## Network and Activity pages (27 Dec 2026)
+
+**What the AI did**
+- Built both pages from the hub's own records, and made Pause cut off only that agent's AI call so a reserve can take over.
+- Checked both at 1280px and 390px and by keyboard. Pausing Quill while it wrote stopped it, and Inkwell finished the job.
+
+**What the AI got wrong**
+- After a pause, four of the five classes stopped with "no recorded AI response". The stopped contract had shifted the numbering that picks the Checker's test story. Work stopped by a person is no longer counted.
+- Activity first bunched all the network's verdicts at the top. The first test was too loose to notice, so it now checks the full order.
+
+**What I changed or rejected**
+- To be filled in by the author.

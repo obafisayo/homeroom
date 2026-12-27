@@ -481,8 +481,9 @@ Show counts such as "17 of 20", not only percentages. Include the model name and
 | `POST /api/hub` | Signed envelopes from any agent |
 | `POST /api/jobs` | Teacher starts a job |
 | `GET /api/state?after=seq` | Agents, job, contracts, new events. UI polls twice a second while agents work, else every 2 seconds. Never returns `ruleName` or `followsRule` |
-| `POST /api/control` | `pause`, `resume`, `stopAll`, `resumeAll`, `resetTrust`, `approve`, each with a reason. `stopAll` uses "Stopped by the teacher" if none is given; `note` adds a note afterwards, logged as `STOP_NOTE` |
+| `POST /api/control` | `pause`, `resume`, `stopAll`, `resumeAll`, `resetTrust`, `approve`, each with a reason. `stopAll`, `pause` and `resume` use a plain default, such as "Stopped by the teacher", if none is given. `resetTrust` always needs one; `note` adds a note afterwards, logged as `STOP_NOTE` |
 | `POST /api/attacks/[name]` | Runs one attack in its own database |
+| `GET /api/state?show=network` or `?show=activity` | What the Network and Activity pages show. No names, keys or signatures |
 | `GET /api/health` | For the host: passes if a network can be opened |
 | `POST /api/reset` | Fresh start for this visitor |
 

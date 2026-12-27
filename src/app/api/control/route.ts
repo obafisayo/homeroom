@@ -1,11 +1,11 @@
 import { z } from "zod";
-import { addNote, approve, pause, resetTrust, resume, resumeAll } from "@/hub/control";
+import { addNote, approve, resetTrust, resumeAll } from "@/hub/control";
 import { getJob } from "@/hub/jobs";
 import { isStopped } from "@/hub/log";
 import { approval, teacherView } from "@/hub/view";
 import { HttpError, readJson, respond, tooMany } from "@/server/http";
 import { LIMITS } from "@/server/limits";
-import { stopEverything } from "@/server/run";
+import { pauseAgent, resumeAgent, stopEverything } from "@/server/run";
 import { currentVisitor } from "@/server/visitor";
 
 const id = z.string().min(1).max(64);
@@ -19,7 +19,18 @@ const body = z.discriminatedUnion("action", [
     jobId: id,
     reason: reason.default("Approved by the teacher"),
   }),
-  z.strictObject({ action: z.enum(["pause", "resume", "resetTrust"]), agentId: id, reason }),
+  z.strictObject({
+    action: z.literal("pause"),
+    agentId: id,
+    reason: reason.default("Paused by the teacher"),
+  }),
+  z.strictObject({
+    action: z.literal("resume"),
+    agentId: id,
+    reason: reason.default("Resumed by the teacher"),
+  }),
+  // Lifting a quarantine is a bigger decision, so the person must say why.
+  z.strictObject({ action: z.literal("resetTrust"), agentId: id, reason }),
 ]);
 
 export function POST(request: Request) {
@@ -48,9 +59,9 @@ export function POST(request: Request) {
           return approve(hub, order.jobId, order.reason);
         }
         case "pause":
-          return pause(hub, order.agentId, order.reason);
+          return pauseAgent(visitor, order.agentId, order.reason);
         case "resume":
-          return resume(hub, order.agentId, order.reason);
+          return resumeAgent(visitor, order.agentId, order.reason);
         case "resetTrust":
           return resetTrust(hub, order.agentId, order.reason);
       }

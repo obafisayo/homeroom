@@ -1,8 +1,8 @@
 import { setTimeout as sleep } from "node:timers/promises";
 import { AiError, type Answer, Llm, llmFromEnv, MissingAnswer, type Prompt } from "../agents/llm";
-import { continueJob, RECORDED_CLASSES } from "../agents/team";
-import { stopAll } from "../hub/control";
-import { postJob } from "../hub/jobs";
+import { continueJob, type Member, RECORDED_CLASSES } from "../agents/team";
+import { pause, resume, stopAll } from "../hub/control";
+import { getJob, postJob } from "../hub/jobs";
 import { isStopped } from "../hub/log";
 import { HttpError } from "./http";
 import type { Visitor } from "./visitor";
@@ -37,12 +37,27 @@ export function startJob(visitor: Visitor, classNumber: number, llm?: Llm): { jo
   if (visitor.run?.active) throw new HttpError(409, "A job is already running.");
   const { jobId } = postJob(visitor.hub, { teacherName: "Ms Rivera", ...choice });
   const stop = new AbortController();
-  const run = { jobId, stop, active: true, problem: null as string | null };
+  const agents = new Map([...visitor.team.members.keys()].map((id) => [id, new AbortController()]));
+  const run = { jobId, stop, agents, active: true, problem: null as string | null };
   visitor.run = run;
 
   const brain = llm ?? (usesRecordings() ? new PausedLlm() : llmFromEnv(process.env));
   const members = new Map(
-    [...visitor.team.members].map(([id, member]) => [id, { ...member, llm: brain, signal: stop.signal }]),
+    [...visitor.team.members].map(([id, member]) => {
+      const own = () => (agents.get(id) as AbortController).signal;
+      const worker: Member = {
+        ...member,
+        llm: brain,
+        // Read each time work starts, because a resumed agent gets a new signal.
+        get paused() {
+          return own();
+        },
+        get signal() {
+          return AbortSignal.any([stop.signal, own()]);
+        },
+      };
+      return [id, worker];
+    }),
   );
   continueJob({ hub: visitor.hub, members }, jobId)
     .then((status) => {
@@ -55,6 +70,23 @@ export function startJob(visitor: Visitor, classNumber: number, llm?: Llm): { jo
       run.active = false;
     });
   return { jobId };
+}
+
+/** The hub refuses the agent first. Then the AI call it is waiting for is cut off. */
+export function pauseAgent({ hub, run }: Visitor, agentId: string, reason: string) {
+  const reply = pause(hub, agentId, reason);
+  if (reply.ok && run) {
+    run.agents.get(agentId)?.abort();
+    // Pausing the agent that leads the job stops the whole job.
+    if (getJob(hub, run.jobId).status === "stopped") run.stop.abort();
+  }
+  return reply;
+}
+
+export function resumeAgent({ hub, run }: Visitor, agentId: string, reason: string) {
+  const reply = resume(hub, agentId, reason);
+  if (reply.ok) run?.agents.set(agentId, new AbortController());
+  return reply;
 }
 
 /** The hub is stopped first, so nothing an agent sends after this can count. */

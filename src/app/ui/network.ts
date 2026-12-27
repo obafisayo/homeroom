@@ -4,6 +4,8 @@ import useSWR, { mutate } from "swr";
 import type { AttackResult } from "@/attacks/report";
 import type { Op } from "@/core/questions";
 import type { ClassTable, TeacherView } from "@/hub/view";
+import type { Activity } from "@/hub/view-activity";
+import type { NetworkAgent } from "@/hub/view-network";
 
 export type State = TeacherView & {
   recorded: boolean;
@@ -37,6 +39,10 @@ export const useClass = (classNumber: number | null) =>
     revalidateOnFocus: false,
   });
 
+const showing = { refreshInterval: 1000, dedupingInterval: 200, errorRetryInterval: 2000 };
+export const useAgents = () => useSWR<NetworkAgent[], Error>(`${STATE}?show=network`, read, showing);
+export const useActivity = () => useSWR<Activity, Error>(`${STATE}?show=activity`, read, showing);
+
 /** Runs one attack for real and waits for its result. */
 export async function runAttack(name: string): Promise<AttackResult> {
   return read<AttackResult>(`/api/attacks/${name}`, { method: "POST" });
@@ -47,7 +53,7 @@ export async function act(path: "/api/jobs" | "/api/control", body: object): Pro
   try {
     const headers = { "content-type": "application/json" };
     await read(path, { method: "POST", headers, body: JSON.stringify(body) });
-    await mutate(STATE);
+    await Promise.all([STATE, `${STATE}?show=network`, `${STATE}?show=activity`].map((key) => mutate(key)));
     return null;
   } catch (error) {
     return error instanceof Error ? error.message : UNREACHABLE;

@@ -17,7 +17,14 @@ const LIFE_MS = 6 * 60 * 60 * 1000;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
 
 /** `run` is the job being worked on in this process, if any. */
-export type Run = { jobId: string; stop: AbortController; active: boolean; problem: string | null };
+export type Run = {
+  jobId: string;
+  stop: AbortController;
+  /** One for each agent, so a person can pause one and leave the rest working. */
+  agents: Map<string, AbortController>;
+  active: boolean;
+  problem: string | null;
+};
 export type Visitor = { id: string; hub: Hub; team: Team; run: Run | null; lab: AbortController | null };
 
 // Next.js reloads modules while developing, and open databases must survive that.
