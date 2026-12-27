@@ -29,7 +29,7 @@ Three agents find a class's maths misconception, write practice for it, and prov
 - No keys in the repo. `.env.local` stays in `.gitignore`. Made-up data only.
 
 ## Stack (tested together, do not upgrade)
-Node 22, TypeScript 5, Next.js 16, Tailwind `^3.4.0` (never v4, never `@latest`), better-sqlite3 13, Drizzle 0.45, Zod 4, AI SDK 7, SWR 2, Vitest 5, Biome 2.
+Node 22 or newer, TypeScript 5, Next.js 16, Tailwind `^3.4.0` (never v4, never `@latest`), better-sqlite3 13, Drizzle 0.45, Zod 4, AI SDK 7, SWR 2, Vitest 5, Biome 2.
 
 ## Style
 - Small files with one job. Aim for under 200 lines per file and about 2,500 lines in total, excluding tests and UI.

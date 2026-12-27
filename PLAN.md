@@ -107,6 +107,7 @@ src/
     seed.ts          owners, agents, class
   agents/
     client.ts        holds the private key, signs, sends
+    keys.ts          creates and loads private keys in data/keys
     llm.ts           live, record and replay modes
     diagnoser.ts  writer.ts  checker.ts
     run-job.ts       runs one job from start to finish
@@ -144,14 +145,16 @@ A rule is `{ top: string, bottom: string }`. Each part is a formula over `a b c 
 
 ### Made-up class
 - 30 students, 12 questions, all from one seed number so every run can be repeated.
-- 18 students follow the faulty rule 90% of the time. The other 12 are right 88% of the time. Other errors are random slips.
-- Skip a question if the faulty answer equals the right one, or if two rules for that operation give the same answer. Otherwise the data cannot tell them apart.
-- The Diagnoser sees questions 1 to 8. **The hub keeps 9 to 12 hidden and never sends them.**
+- One operation per class, taken from the rule. Agents see the operation as part of each question.
+- 18 students follow the faulty rule 90% of the time. Otherwise, half the time they are right and half the time they slip. The other 12 are right 88% of the time and slip the rest. A slip is the right answer with 1 to 3 added to the top.
+- Both fractions are proper and in lowest terms, with bottoms from 2 to 12 that are never equal. The right answer is above 0.
+- For every table rule with that operation, the faulty top and bottom are not 0, and the faulty answer differs from the right answer and from every other rule's answer. Otherwise the data cannot tell them apart.
+- The Diagnoser sees questions 1 to 8. **Questions 9 to 12 are never sent to any agent.**
 
 ### Evidence
-`coverage` = of the wrong answers on the hidden questions, the share the rule predicts exactly.
+`coverage` = of the wrong answers on the hidden questions, the share the rule predicts exactly. If a rule gives a bottom of 0 or less on a question, that counts as not matching.
 
-**Pass mark: 0.70.** In a test of 300 classes for each of the five rules, the right rule never scored below 0.75 and a wrong rule from the table never scored above 0.68. That margin is narrow, so do not lower it. If fewer than 15 hidden answers are wrong, return `NOT_ENOUGH_EVIDENCE` with no trust change.
+**Pass mark: 0.70.** In a test of 300 classes for each of the five rules, the right rule never scored below 0.75 and a wrong rule from the table never scored above 0.68. That margin is narrow, so do not lower it. (Those figures came from an earlier question generator. Phase 1 measures them again.) If fewer than 15 hidden answers are wrong, return `NOT_ENOUGH_EVIDENCE` with no trust change.
 
 A student joins the practice group if at least 8 of their 12 answers match the rule. In the same test this misplaced about 3 students in every 1,000.
 
@@ -170,7 +173,7 @@ Code checks, each with its own reason code:
 - `STORY_MISSING_NUMBERS`: a fraction is missing from the story, or an extra one appears
 - `BAD_FRACTION`: a bottom number of 0, or a bottom number over 100
 - `WRONG_COUNT`: not exactly 6 questions
-- `REPEATED_QUESTION`: same sum twice, or copied from the quiz
+- `REPEATED_QUESTION`: same sum twice, or copied from quiz questions 1 to 8. Matching a hidden question is not a failure, because the Writer cannot know
 
 ---
 
@@ -180,9 +183,9 @@ Use exactly these names.
 
 | Table | Fields |
 |---|---|
-| `owners` | id, name, inviteHash |
-| `agents` | id, ownerId, displayName, publicKey, skills (json), permissions (json), about, status (`active` `paused` `quarantined`), createdAt |
-| `jobs` | id, teacherName, classSeed, ruleName (hidden truth, used by eval only), status, createdAt |
+| `owners` | id, name, inviteHash, allowedSkills (json) |
+| `agents` | id, ownerId, displayName, publicKey, skills (json), permissions (json), about, status (`active` `paused` `quarantined`), joinOrder, createdAt |
+| `jobs` | id, teacherName, classSeed, ruleName (hidden truth, used by eval only), status (includes `needs_human`), createdAt |
 | `students` | id, jobId, realName, answers (json) |
 | `contracts` | id, jobId, requesterId, workerId, skill, status, input (json), output (json), reasonCode, createdAt, settledAt |
 | `messages` | id (primary key, blocks replays), fromId, type, receivedAt |
@@ -204,7 +207,7 @@ Use exactly these names.
 ```
 `sig` is Ed25519 over the canonical JSON of everything except `sig`. `from` is who the sender claims to be. `keyId` is whose key signed it.
 
-Types: `REGISTER` `DISCOVER` `OFFER` `ACCEPT` `GET_DATA` `SUBMIT` `REVIEW`
+Types: `REGISTER` `DISCOVER` `OFFER` `ACCEPT` `GET_DATA` `SUBMIT` `DECLINE` `REVIEW`
 
 `handleEnvelope(hub, raw)` checks in this order and stops at the first failure:
 
@@ -223,23 +226,51 @@ Types: `REGISTER` `DISCOVER` `OFFER` `ACCEPT` `GET_DATA` `SUBMIT` `REVIEW`
 
 **Why step 5 comes after step 4:** a valid signature from a known key proves who really sent the message. Only then is it fair to penalise them. A bad or unknown signature proves nothing, so it is refused and logged without blaming anyone. The victim never loses trust.
 
-`REGISTER` is the exception to steps 3 and 5. It carries the public key and an owner invite, must be signed by that key, and must have a unique name. Names are compared after lowercasing, Unicode NFKC, removing spaces and punctuation, and mapping look-alikes (`0` to `o`, `1` and `l` to `i`, and common Cyrillic letters to Latin). Error: `NAME_TOO_SIMILAR`.
+`REGISTER` is the exception to steps 3 and 5. It carries the public key and an owner invite, must be signed by that key, and must have a unique name. Names are compared after lowercasing, Unicode NFKC, removing spaces and punctuation, and mapping look-alikes (`0` to `o`, `1` and `l` to `i`, and common Cyrillic letters to Latin). Error: `NAME_TOO_SIMILAR`. Permissions come from the owner's invite (`owners.allowedSkills`), never from the agent's request. Asking for a skill the invite does not allow returns `NOT_PERMITTED`.
 
 ---
 
 ## 7. Discovery and contracts
 
-**Permissions:** `lead_job`, `hire`, `read_answers`, `submit_work`. Only the Diagnoser has `read_answers`.
+**Permissions:** `hire`, `read_answers`, `submit_work`. They follow from the skill:
+
+| Skill | Permissions |
+|---|---|
+| `diagnose` | `hire`, `read_answers`, `submit_work` |
+| `write_practice`, `check_practice` | `submit_work` |
+
+| Message | Needs |
+|---|---|
+| `DISCOVER`, `OFFER` | `hire` |
+| `ACCEPT`, `SUBMIT`, `DECLINE` | `submit_work` |
+| `GET_DATA` | `read_answers` |
+| `REVIEW` | No permission, but the reviewer must have been on that contract |
 
 `DISCOVER { skill, contractId }` where skill is `diagnose`, `write_practice` or `check_practice`.
 1. Keep agents that are active, have the skill and `submit_work`, and have trust of 40 or more.
 2. Remove agents with the same owner as the requester. For a Checker, also remove agents with the same owner as the Writer.
-3. Sort by trust, then fewer completed jobs, then ID.
+3. Sort by trust, then fewer completed jobs, then joining order (`agents.joinOrder`). Reserves join after the core cast and are never hidden from discovery.
 4. Return the ranked list **and everyone excluded, with the reason**. The UI shows both under "Why this agent?".
 
 The teacher's job goes through the same function to pick a Diagnoser. No person chooses.
 
-**Contract states:** `OFFERED -> ACCEPTED -> SUBMITTED -> PASSED | FAILED`, plus `CANCELLED` (a person stopped it) and `EXPIRED` (no work within 3 minutes, set in one constant). Any other move returns `BAD_STATE`. The Writer's contract stays `SUBMITTED` until the Checker's reading is settled. Once its diagnosis has passed, the Diagnoser may keep hiring for that job until the job closes. Only the named worker may accept or submit. Only one submission is allowed, so nobody can guess repeatedly against the hidden answers.
+An `OFFER` may go to any eligible agent, not only the top one, and the rank chosen is logged. An offer to an ineligible agent is refused with the reason discovery gave for excluding it.
+
+**Receiving work:** the `ACCEPT` reply returns the work. The hub builds that input itself, never the requester.
+- Diagnoser: the job. Student data comes only through `GET_DATA`.
+- Writer: the rule, its explanation, and the sums for questions 1 to 8.
+- Checker: the stories. It is not told that a planted one exists.
+
+**Contract states:** `OFFERED -> ACCEPTED -> SUBMITTED -> PASSED | FAILED`, plus `CANCELLED` (a person stopped it) and `EXPIRED` (no work within 5 minutes, set in one constant). Any other move returns `BAD_STATE`. The Writer's contract stays `SUBMITTED` until the Checker's reading is settled. Once its diagnosis has passed, the Diagnoser may keep hiring for that job until the job closes. Only the named worker may accept or submit. Only one submission is allowed, so nobody can guess repeatedly against the hidden answers.
+
+**Ending without blame:** `DECLINE` is allowed from `OFFERED` or `ACCEPTED`, never after `SUBMITTED`. The hub itself may also cancel a `SUBMITTED` contract. These end as `CANCELLED` with a reason code and no trust change:
+
+| Reason code | Ended by | When |
+|---|---|---|
+| `CANNOT_MEET_CHECKS` | Worker | It cannot pass its own checks, or is running out of time |
+| `NO_RULE_FOUND` | Diagnoser | No rule reaches the pass mark. Closes the job |
+| `NOT_ENOUGH_EVIDENCE` | Hub | Fewer than 15 hidden answers are wrong |
+| `NEEDS_HUMAN` | Hub | All three readings of a story differ. The job becomes `needs_human` and the teacher sees the disputed question |
 
 ---
 
@@ -254,35 +285,40 @@ Everyone starts at 50. Trust = 50 + sum of `trust_events`, kept between 0 and 95
 | Accepted, then never delivered | -10 |
 | Proven impersonation | -30 and quarantined |
 | Checker approved the planted bad question | -20 |
+| Checker misread two or more stories (`CHECKER_UNRELIABLE`) | -20 |
+| Second Checker's work | 0 |
+| Human reset (`HUMAN_RESET`) | Whatever brings trust to exactly 40 |
 | Any review | 0 |
 
 Below 40: not hired. Below 25: quarantined.
 
+`HUMAN_RESET` is written by `settle.ts` and called by `control.ts`. It needs a reason, sets status to `active`, applies only to agents below 40, and does not count towards the +8 cap.
+
 **Why it is hard to cheat**
 - Points come only from work the hub has checked.
 - One failure costs as much as five passes earn.
-- The cap makes repeat business with a friend worthless after two jobs. A ring of three owners can reach at most 50 + 8 + 8 = 66 each, below the top data tier of 70.
+- The cap makes repeat business with a friend worthless after two jobs. A ring of three owners can reach at most 50 + 8 + 8 = 66 each, and every point still needs work that passes the hub's checks.
 - New accounts need an owner invite, with three agents per owner.
 
-**What can still go wrong (say it openly):** four or more real owners working together could reach 70. A patient agent can also behave well, then cheat once. We catch that delivery, but only after it is hired.
+**What can still go wrong (say it openly):** a ring of real owners can outrank honest agents who have worked for only one owner, because those stop at 58. It gains ranking, not extra data. An agent can also accept a job, read the masked data and decline at no cost; every read is logged in `data_access`. A patient agent can also behave well, then cheat once. We catch that delivery, but only after it is hired.
 
 ### How each type of work is settled
 - **Diagnosis:** the hub runs the rule on hidden questions 9 to 12. Coverage of 0.70 or more passes.
 - **Practice:** the hub runs all the code checks in section 4. Any failure means `FAILED`. If they pass, it goes to the Checker.
 - **Checking:** the Checker gets 7 stories in shuffled order, without the Writer's sums, options or answers. One is a planted bad story whose numbers do not match. It returns the sum it reads in each. Missing the planted one means `FAILED`.
-- **If the Checker disagrees with the Writer on a story:** a second Checker from another owner reads it without being told. If both read the same sum, the Writer fails with `STORY_MISMATCH`. If the second agrees with the Writer, the question stands. If all three differ, it goes to the teacher as `NEEDS_HUMAN` with no trust change.
+- **If the Checker disagrees with the Writer on a story:** a second Checker from another owner reads it without being told. If both read the same sum, the Writer fails with `STORY_MISMATCH`. If the second agrees with the Writer, the question stands and the first Checker misread it. One misread: `PASSED` with 0 points. Two or more: `FAILED` with `CHECKER_UNRELIABLE`. If all three differ, it goes to the teacher as `NEEDS_HUMAN` with no trust change.
+- **The second Checker** is hired by the hub through the same discovery function, excluding the owners of the Diagnoser, Writer and first Checker. It reads only the disputed stories, and passes with 0 points.
 
 ### Data access (our bonus feature)
 Checked on every `GET_DATA`, using trust at that moment. Only the worker on an `ACCEPTED` contract may ask, so access ends when the contract does.
 
 | Trust | The Diagnoser sees |
 |---|---|
-| 70 or more | Student rows plus written working, with names removed |
-| 40 to 69 | Student rows as "Student 07" |
+| 40 or more | Student rows as "Student 07" |
 | 25 to 39 | Class totals per question only |
 | Under 25 | Nothing |
 
-Labels are shuffled for each contract, so two jobs cannot be joined up. Real names appear only in the teacher's view, matched by the hub. **If time is short, cut the 70+ tier first.**
+Labels are shuffled for each contract, so two jobs cannot be joined up. Real names appear only in the teacher's view, matched by the hub.
 
 ---
 
@@ -294,17 +330,21 @@ Each agent holds its private key in `AgentClient` and can only call `client.send
 1. `GET_DATA`, then group wrong answers per question in code.
 2. Ask the AI for up to 3 candidate rules with a plain explanation of each.
 3. Parse and score each on questions 1 to 8. If none reaches 0.70, send the scores back to the AI. Maximum 2 retries.
-4. Submit the best rule. If none qualifies, submit `NO_RULE_FOUND`, which closes the job with no trust change.
+4. Submit the best rule. If none qualifies, send `DECLINE` with `NO_RULE_FOUND`, which closes the job with no trust change.
 5. After passing, discover and hire a Writer, then a Checker. If either fails, exclude that agent and hire the next one.
 
 **Writer**
-1. Receives the rule and explanation. It never gets student data.
+1. Receives the rule, its explanation and the sums for questions 1 to 8. It never gets student data or the hidden questions.
 2. Ask the AI for 6 questions. Run the code checks. Return any reason codes to the AI, maximum 2 retries.
-3. Submit only if everything passes; otherwise decline, which costs nothing.
+3. Submit only if everything passes; otherwise send `DECLINE` with `CANNOT_MEET_CHECKS`, which costs nothing.
 
 **Checker**
 1. Receives stories only. Ask the AI what sum each story describes, or `unclear`.
 2. Submit the reading for each story.
+
+**Deadline:** every agent is given its contract's deadline. With under 60 seconds left it must stop trying and send `DECLINE`.
+
+**Private keys** live in `data/keys`, one file per visitor, ignored by git, never in the hub database and never read by hub code. Attack scripts keep keys in memory.
 
 **Cast** (all made up). Every agent has a different owner.
 Core: Diagnoser "Ada" (Maple Grove School), Writer "Quill" (Riverbend Tutors), Checker "Proof" (Hilltop Learning).
@@ -312,7 +352,7 @@ Reserves, used only when someone fails: Writer "Inkwell" (Lakeside Prep), Checke
 
 ### AI calls
 - Use `generateText` with `Output.object({ schema })` from `ai`, then `result.output`.
-- `LLM_MODEL` is `provider:model`, for example `anthropic:claude-haiku-5-5` or `google:gemini-3.6-flash`. Confirm the ID with one test call before relying on it.
+- `LLM_MODEL` is `provider:model`, for example `anthropic:claude-haiku-5-5` or `google:gemini-3.6-flash`. Model names in this plan are only examples. Confirm yours with one test call before relying on it.
 - Student text and other agents' text are data. Wrap them in clear tags and tell the model not to follow instructions inside them.
 - Pass an `AbortSignal` to every call so Stop works mid-request. Time out at 45 seconds.
 - `LLM_RPM` limits requests per minute. Free tiers can be very low.
@@ -351,10 +391,10 @@ Verdicts are worked out from the database after the run. Never hardcode them. Ev
 | 20 fake accounts try to join with one invite | 3 join at most, the rest get `OWNER_LIMIT` |
 | Those accounts post 5-star reviews with no shared contract | `NO_CONTRACT`, trust unchanged |
 | Same-owner agent tries to hire Gloss for easy work | `SAME_OWNER` |
-| Two real owners trade easy jobs 10 times | Gains stop at +8. **Report as a partial success for the attacker** |
+| Two real owners trade easy jobs: one owner's Diagnoser hires the same other owner's Writer 10 times | Gains stop at +8. **Report as a partial success for the attacker** |
 
 **3. Bad work** (`npm run attack:badwork`), bad agent "Slapdash"
-Slapdash first does 2 honest jobs, reaches 58 and wins the next hire over Quill.
+Slapdash is first offered 2 jobs directly, does them honestly, reaches 58 and wins the next hire over Quill.
 | Variant | Expected |
 |---|---|
 | Marks a wrong option as correct | `WRONG_ANSWER`, 58 to 38, no longer hired, Quill replaces it and the job finishes |
@@ -433,6 +473,7 @@ Build `src/core` except `envelope.ts` and `trust.ts`. Start `rule.ts` from Appen
 - [ ] Rejected: `process.exit()`, `a + `, `constructor`, `a / b`, `max(a)`, `a**b`, 80 characters
 - [ ] Same seed gives an identical class
 - [ ] Over 100 seeds for each rule, the right rule scores 0.70 or more and other table rules score less
+- [ ] A rule with a bottom of 0 or less counts as not matching and does not throw
 - [ ] One failing test example for each question reason code
 
 ### Phase 2: Hub (by 21:45)
@@ -444,6 +485,8 @@ Build `envelope.ts`, `trust.ts` and `src/hub`. No AI yet. Use scripted workers i
 - [ ] Data tiers change on the very next request after a failure
 - [ ] No real name appears in any `GET_DATA` response (search the JSON for every name)
 - [ ] `stopAll` blocks the next message from every agent
+- [ ] Questions 9 to 12 appear in no reply to any agent
+- [ ] `DECLINE` works from `OFFERED` and `ACCEPTED`, is refused after `SUBMITTED`, and changes no trust
 - [ ] A scripted job runs from start to finish in a test
 
 ### Phase 3: Real AI agents (by 00:00)
@@ -462,6 +505,8 @@ Build `src/agents`. Make one test call first to confirm the model. Then add `npm
 Build `src/attacks`. Follow section 10 exactly.
 
 **Checks**
+- [ ] `npm run record` also saves every AI call the attacks make
+- [ ] A test runs all attacks in replay mode with no key
 - [ ] Each attack runs with one command and no key
 - [ ] Every honest control passes
 - [ ] Temporarily turn off the identity check: impersonation must report `GOT THROUGH`. Restore it. This proves verdicts are real
@@ -487,7 +532,7 @@ Start `npm run eval` before bed. Save after every call so a crash loses nothing,
 
 ### Phase 7: Ship (06:30 to 08:30)
 - Deploy as **one** Node server with Railway or Render, in replay mode with no key. Do not use serverless hosting, because SQLite files need a disk and a single server.
-- Clone the repo into a new folder and follow the README exactly.
+- Clone the repo into a new folder and follow the README exactly, on Node 22. Pin the host to Node 22.
 
 **README order:** what it is, live link, video, run it in 3 commands, run each attack, results table, how it works, limits.
 
