@@ -126,7 +126,10 @@ src/
     prompts/         one file per agent, with a version number
   attacks/
     impersonation.ts  fake-reviews.ts  bad-work.ts
-    report.ts        prints tried / response / reputation / verdict
+    stage.ts         a fresh network for each attack, and forged messages
+    scripted.ts      ready-made work for scripted agents
+    report.ts        works out the verdict, prints tried / response / reputation / verdict
+    list.ts          the three attacks by name
     index.ts         command line entry
   eval/              repeated runs, writes results/
   app/               pages and API routes
@@ -397,6 +400,7 @@ Reserves, used only when someone fails: Writer "Inkwell" (Lakeside Prep), Checke
 `LLM_MODE` is `replay` (default), `live` or `record`.
 - File name is a SHA-256 of agent role, prompt version and canonical input. The input includes the agent's name and answer number, so a reserve asked the same thing has its own file. Store the model name, date and output inside.
 - **No random IDs, times or key material in prompts**, or replay will never match. Derive student labels and story order from the job seed and contract number.
+- `record` keeps answers already saved and asks only for missing ones, so it can carry on after a failure. Raise the prompt version, or delete the file, to ask again.
 - In replay mode the UI offers only recorded classes and labels each step "recorded AI response".
 
 ---
@@ -537,7 +541,9 @@ Build `src/agents`. Make one test call first to confirm the model. Then add `npm
 - [ ] A missing saved response gives a clear error
 - [ ] Prompts contain no real names, checked by a test
 
-**Status (27 Dec):** the code is built and tested with a mock model only. There was no API key, so no real model has been called. Still to do, in this order: one test call, live runs on 3 classes, `npm run record`, then the demo with no key. Until `npm run record` has run, `npm run demo` stops with the missing-response error.
+**Status (27 Dec):** live runs finished on all 5 classes with `google:gemini-3.5-flash-lite`. The larger Gemini Flash models were overloaded that evening and often passed the 45-second limit.
+
+**Known limit:** a rule that is nearly right can pass. On class 3, bottom `b * d` scored 0.84 on hidden answers, because it equals `lcm(b, d)` whenever the two bottoms share no factor. The Diagnoser now offers three rules and code keeps the best, but the hub itself cannot tell a near miss from the exact rule.
 
 **Cut line:** if live runs are not reliable by 00:30, use only `addBoth` and `subBoth`.
 

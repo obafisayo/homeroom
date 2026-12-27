@@ -39,6 +39,16 @@ test("a rule that does not fit is scored, sent back and replaced", async () => {
   });
 });
 
+test("when two rules tie, the one that works on more questions is handed in", async () => {
+  // On class 4 these explain the same visible answers, but only one survives the hidden ones.
+  const choice = RECORDED_CLASSES[3];
+  const both = ["a - c", "abs(a - c)"].map((top) => ({ top, bottom: "abs(b - d)", explanation: "x" }));
+  const { model } = fakeModel({ ...perfect(choice), diagnoser: () => ({ working: "", candidates: both }) });
+  const result = await (await runTeam(choice, { model })).run();
+  expect(result.work[0].output).toMatchObject({ rule: { top: "abs(a - c)" } });
+  expect(result.status).toBe("ready");
+});
+
 test("with no good rule after three tries, the Diagnoser says so and loses nothing", async () => {
   const { model } = fakeModel({ ...perfect(CLASS), diagnoser: () => wrongRule });
   const team = await runTeam(CLASS, { model });

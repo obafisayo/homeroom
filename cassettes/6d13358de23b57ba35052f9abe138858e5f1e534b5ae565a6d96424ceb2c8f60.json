@@ -1,0 +1,202 @@
+{
+  "role": "writer",
+  "promptVersion": 3,
+  "model": "google:gemini-3.5-flash-lite",
+  "date": "2026-12-27",
+  "output": {
+    "questions": [
+      {
+        "a": 1,
+        "b": 3,
+        "op": "-",
+        "c": 2,
+        "d": 7,
+        "working": "Right answer is 1/21. Faulty rule gives abs(1-2)/abs(3-7) = 1/4.",
+        "story": "Nadia poured 1/3 of a cup of water from a full bottle, and later poured out another 2/7 of a cup. How many cups of water were removed in total?",
+        "options": [
+          {
+            "n": 1,
+            "d": 4,
+            "why": "You subtracted the numerators and denominators directly."
+          },
+          {
+            "n": 1,
+            "d": 21,
+            "why": "Correct! You found a common denominator to subtract the fractions."
+          },
+          {
+            "n": 1,
+            "d": 10,
+            "why": "You added the denominators instead of finding a common one."
+          },
+          {
+            "n": 13,
+            "d": 21,
+            "why": "You made a calculation error when subtracting."
+          }
+        ],
+        "answerIndex": 1
+      },
+      {
+        "a": 1,
+        "b": 2,
+        "op": "-",
+        "c": 3,
+        "d": 10,
+        "working": "Right answer is 2/10. Faulty rule gives abs(1-3)/abs(2-10) = 2/8.",
+        "story": "Leo walked 1/2 of a mile to the park and then walked 3/10 of a mile back toward home. What is the difference in miles between these two distances?",
+        "options": [
+          {
+            "n": 2,
+            "d": 10,
+            "why": "Correct! You converted 1/2 to 5/10 before subtracting 3/10."
+          },
+          {
+            "n": 2,
+            "d": 8,
+            "why": "You subtracted both the numerators and denominators separately."
+          },
+          {
+            "n": 4,
+            "d": 10,
+            "why": "You added instead of subtracting the fractions."
+          },
+          {
+            "n": 1,
+            "d": 5,
+            "why": "Remember to simplify your final fraction if possible."
+          }
+        ],
+        "answerIndex": 0
+      },
+      {
+        "a": 3,
+        "b": 4,
+        "op": "-",
+        "c": 2,
+        "d": 5,
+        "working": "Right answer is 7/20. Faulty rule gives abs(3-2)/abs(4-5) = 1/1.",
+        "story": "Ella had 3/4 of a yard of ribbon and used 2/5 of a yard for a craft project. How many yards of ribbon does she have left?",
+        "options": [
+          {
+            "n": 1,
+            "d": 1,
+            "why": "You subtracted the numerators and denominators directly."
+          },
+          {
+            "n": 1,
+            "d": 9,
+            "why": "You subtracted the numerators and added the denominators."
+          },
+          {
+            "n": 7,
+            "d": 20,
+            "why": "Correct! You used the common denominator 20 to subtract."
+          },
+          {
+            "n": 23,
+            "d": 20,
+            "why": "You added the fractions instead of subtracting them."
+          }
+        ],
+        "answerIndex": 2
+      },
+      {
+        "a": 2,
+        "b": 3,
+        "op": "-",
+        "c": 3,
+        "d": 8,
+        "working": "Right answer is 7/24. Faulty rule gives abs(2-3)/abs(3-8) = 1/5.",
+        "story": "Marcus filled a bucket with 2/3 of a gallon of paint, and then spilled 3/8 of a gallon. How many gallons of paint remained in the bucket?",
+        "options": [
+          {
+            "n": 5,
+            "d": 24,
+            "why": "You made a mistake when subtracting the numerators."
+          },
+          {
+            "n": 7,
+            "d": 24,
+            "why": "Correct! You found the common denominator 24 to subtract."
+          },
+          {
+            "n": 1,
+            "d": 5,
+            "why": "You subtracted the numerators and denominators straight across."
+          },
+          {
+            "n": 25,
+            "d": 24,
+            "why": "You added the fractions instead of subtracting them."
+          }
+        ],
+        "answerIndex": 1
+      },
+      {
+        "a": 4,
+        "b": 5,
+        "op": "-",
+        "c": 1,
+        "d": 6,
+        "working": "Right answer is 19/30. Faulty rule gives abs(4-1)/abs(5-6) = 3/1.",
+        "story": "Nina ran 4/5 of a mile in gym class on Monday, and 1/6 of a mile on Tuesday. How much farther did she run on Monday than on Tuesday?",
+        "options": [
+          {
+            "n": 3,
+            "d": 1,
+            "why": "You subtracted the numerators and denominators directly."
+          },
+          {
+            "n": 19,
+            "d": 30,
+            "why": "Correct! You used 30 as the common denominator before subtracting."
+          },
+          {
+            "n": 3,
+            "d": 30,
+            "why": "You subtracted the numerators incorrectly."
+          },
+          {
+            "n": 29,
+            "d": 30,
+            "why": "You added the fractions instead of finding the difference."
+          }
+        ],
+        "answerIndex": 1
+      },
+      {
+        "a": 5,
+        "b": 7,
+        "op": "-",
+        "c": 1,
+        "d": 4,
+        "working": "Right answer is 13/28. Faulty rule gives abs(5-1)/abs(7-4) = 4/3.",
+        "story": "Omar bought 5/7 of a pound of green grapes and ate 1/4 of a pound. How many pounds of grapes does he have left?",
+        "options": [
+          {
+            "n": 13,
+            "d": 28,
+            "why": "Correct! You found the common denominator 28 to subtract the fractions."
+          },
+          {
+            "n": 4,
+            "d": 3,
+            "why": "You subtracted the numerators and denominators straight across."
+          },
+          {
+            "n": 4,
+            "d": 28,
+            "why": "You subtracted the numerators incorrectly."
+          },
+          {
+            "n": 27,
+            "d": 28,
+            "why": "You added the fractions instead of subtracting them."
+          }
+        ],
+        "answerIndex": 0
+      }
+    ]
+  }
+}

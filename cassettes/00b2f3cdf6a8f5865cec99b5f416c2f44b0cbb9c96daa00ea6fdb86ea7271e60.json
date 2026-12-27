@@ -1,0 +1,202 @@
+{
+  "role": "writer",
+  "promptVersion": 3,
+  "model": "google:gemini-3.5-flash-lite",
+  "date": "2026-12-27",
+  "output": {
+    "questions": [
+      {
+        "a": 1,
+        "b": 3,
+        "op": "*",
+        "c": 2,
+        "d": 5,
+        "working": "The right answer is 2/15. The faulty rule gives 5/6.",
+        "story": "Nadia has a bag of flour and uses 1/3 of it for a loaf of bread. If she then uses 2/5 of that amount for some cookies, what fraction of the whole bag of flour did she use for the cookies?",
+        "options": [
+          {
+            "n": 5,
+            "d": 6,
+            "why": "You cross-multiplied the numbers instead of multiplying straight across."
+          },
+          {
+            "n": 2,
+            "d": 15,
+            "why": "Correct! You multiplied the tops together and the bottoms together."
+          },
+          {
+            "n": 3,
+            "d": 8,
+            "why": "You added the numbers instead of multiplying."
+          },
+          {
+            "n": 2,
+            "d": 8,
+            "why": "You multiplied the tops and added the bottoms."
+          }
+        ],
+        "answerIndex": 1
+      },
+      {
+        "a": 3,
+        "b": 4,
+        "op": "*",
+        "c": 1,
+        "d": 5,
+        "working": "The right answer is 3/20. The faulty rule gives 15/4.",
+        "story": "Leo painted 3/4 of a wooden fence. He decided to paint 1/5 of that painted section with a glossy finish. What fraction of the whole fence has the glossy finish?",
+        "options": [
+          {
+            "n": 3,
+            "d": 20,
+            "why": "Correct! You multiplied the numerators and the denominators."
+          },
+          {
+            "n": 15,
+            "d": 4,
+            "why": "You cross-multiplied like in fraction division."
+          },
+          {
+            "n": 4,
+            "d": 9,
+            "why": "You added the numbers incorrectly."
+          },
+          {
+            "n": 3,
+            "d": 9,
+            "why": "You multiplied the tops and added the bottoms."
+          }
+        ],
+        "answerIndex": 0
+      },
+      {
+        "a": 2,
+        "b": 5,
+        "op": "*",
+        "c": 3,
+        "d": 4,
+        "working": "The right answer is 6/20. The faulty rule gives 8/15.",
+        "story": "Marcus filled 2/5 of his water bottle for a hike. He drank 3/4 of that water during the first mile. What fraction of the whole water bottle did he drink during the first mile?",
+        "options": [
+          {
+            "n": 5,
+            "d": 9,
+            "why": "You added the numerators and denominators."
+          },
+          {
+            "n": 6,
+            "d": 20,
+            "why": "Correct! You multiplied straight across."
+          },
+          {
+            "n": 8,
+            "d": 15,
+            "why": "You flipped the second fraction and cross-multiplied."
+          },
+          {
+            "n": 6,
+            "d": 9,
+            "why": "You multiplied the tops and added the bottoms."
+          }
+        ],
+        "answerIndex": 1
+      },
+      {
+        "a": 1,
+        "b": 2,
+        "op": "*",
+        "c": 4,
+        "d": 7,
+        "working": "The right answer is 4/14. The faulty rule gives 7/8.",
+        "story": "Nina read 1/2 of a storybook over the weekend. On Monday, she read 4/7 of that portion again to review her favorite parts. What fraction of the entire book did she review?",
+        "options": [
+          {
+            "n": 5,
+            "d": 9,
+            "why": "You added instead of multiplying."
+          },
+          {
+            "n": 4,
+            "d": 9,
+            "why": "You multiplied the tops and added the bottoms."
+          },
+          {
+            "n": 7,
+            "d": 8,
+            "why": "You cross-multiplied the fractions instead of multiplying straight across."
+          },
+          {
+            "n": 4,
+            "d": 14,
+            "why": "Correct! You multiplied the tops together and the bottoms together."
+          }
+        ],
+        "answerIndex": 3
+      },
+      {
+        "a": 3,
+        "b": 5,
+        "op": "*",
+        "c": 2,
+        "d": 7,
+        "working": "The right answer is 6/35. The faulty rule gives 21/10.",
+        "story": "Omar practiced the piano for 3/5 of an hour. Today, he spent 2/7 of that practice time working on scales. What fraction of an hour did he spend on scales?",
+        "options": [
+          {
+            "n": 21,
+            "d": 10,
+            "why": "You crossed the numbers instead of multiplying straight across."
+          },
+          {
+            "n": 6,
+            "d": 35,
+            "why": "Correct! You multiplied the numerators and denominators."
+          },
+          {
+            "n": 5,
+            "d": 12,
+            "why": "You added the numerators and denominators."
+          },
+          {
+            "n": 6,
+            "d": 12,
+            "why": "You multiplied the tops and added the bottoms."
+          }
+        ],
+        "answerIndex": 1
+      },
+      {
+        "a": 4,
+        "b": 9,
+        "op": "*",
+        "c": 1,
+        "d": 3,
+        "working": "The right answer is 4/27. The faulty rule gives 12/9.",
+        "story": "Ella had a ribbon that was 4/9 of a yard long. She cut off 1/3 of that piece to wrap a small gift. What fraction of a yard did she cut off?",
+        "options": [
+          {
+            "n": 5,
+            "d": 12,
+            "why": "You added the numbers instead of multiplying."
+          },
+          {
+            "n": 4,
+            "d": 12,
+            "why": "You multiplied the tops and added the bottoms."
+          },
+          {
+            "n": 4,
+            "d": 27,
+            "why": "Correct! You multiplied the numerators and the denominators directly."
+          },
+          {
+            "n": 12,
+            "d": 9,
+            "why": "You cross-multiplied the fractions by mistake."
+          }
+        ],
+        "answerIndex": 2
+      }
+    ]
+  }
+}

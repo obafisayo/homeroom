@@ -2,6 +2,7 @@ import { z } from "zod";
 import { type Coverage, measureCoverage, PASS_MARK } from "../core/evidence";
 import { type Fraction, sameValue } from "../core/fraction";
 import { type Question, rightAnswer } from "../core/questions";
+import { applyRule, type Rule } from "../core/rule";
 import { type Diagnosis, diagnosisSchema, questionSchema, type Skill } from "../core/schemas";
 import { diagnoserPrompt } from "./prompts/diagnoser";
 import { accept, askUntilGood, decline, submit, type Tools } from "./work";
@@ -32,8 +33,18 @@ export function groupWrongAnswers(questions: Question[], rows: Row[]) {
   });
 }
 
+const SIZES = [1, 2, 3, 4, 5, 6];
+
+/** How many small questions the rule gives a sensible answer to. Settles a tie between two rules. */
+export function reach(rule: Rule, op: Question["op"]): number {
+  const all = SIZES.flatMap((a) =>
+    SIZES.flatMap((b) => SIZES.flatMap((c) => SIZES.map((d) => ({ a, b, c, d })))),
+  );
+  return all.filter((q) => (applyRule(rule, { id: "", op, ...q })?.n ?? -1) >= 0).length;
+}
+
 export async function diagnose(tools: Tools, contractId: string): Promise<void> {
-  const { deadline } = await accept(tools, contractId, z.object({ op: z.string() }));
+  const { deadline, work } = await accept(tools, contractId, z.object({ op: questionSchema.shape.op }));
   const { questions, rows } = await tools.client.request("GET_DATA", { contractId }, dataShape);
   if (!rows) {
     tools.say("Trust is too low to see individual answers, and totals alone cannot show a rule");
@@ -62,7 +73,9 @@ export async function diagnose(tools: Tools, contractId: string): Promise<void> 
         const explained = `${score.matched} of ${score.wrong} wrong answers`;
         tools.say(`Tested top = ${over}, bottom = ${bottom}: explains ${explained}`);
         tried.push({ ...rule, explained });
-        if (!top || score.coverage > top.score.coverage) top = { diagnosis: read.data, score };
+        const wider = () => reach(rule, work.op) > reach(top?.diagnosis.rule ?? rule, work.op);
+        const lead = score.matched - (top?.score.matched ?? -1);
+        if (lead > 0 || (lead === 0 && wider())) top = { diagnosis: read.data, score };
       }
       return top && top.score.coverage >= PASS_MARK
         ? { good: top.diagnosis }

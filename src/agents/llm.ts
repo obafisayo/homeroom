@@ -54,7 +54,6 @@ export class Llm {
   calls = 0;
   readonly mode: Mode;
   private readonly folder: string;
-  private readonly recordedNow = new Set<string>();
   private nextStart = 0;
 
   constructor(private readonly settings: Settings) {
@@ -65,8 +64,10 @@ export class Llm {
   async ask<T>(prompt: Prompt<T>, data: unknown, signal: AbortSignal): Promise<Answer<T>> {
     signal.throwIfAborted();
     const file = join(this.folder, cassetteName(prompt, data));
-    // The same question twice in one recording must get one answer, or replay would differ.
-    if (this.mode === "replay" || this.recordedNow.has(file)) return this.replay(prompt, file);
+    // Recording only fills gaps, so it can carry on after a failure. It also means the same question
+    // always gets the same answer. To ask again, raise the prompt version or delete the file.
+    if (this.mode === "replay" || (this.mode === "record" && existsSync(file)))
+      return this.replay(prompt, file);
     const answer = await this.callModel(prompt, data, signal);
     if (this.mode === "record") this.save(prompt, file, answer);
     return answer;
@@ -96,7 +97,6 @@ export class Llm {
     };
     mkdirSync(this.folder, { recursive: true });
     writeFileSync(file, `${JSON.stringify(saved, null, 2)}\n`);
-    this.recordedNow.add(file);
   }
 
   private async callModel<T>(prompt: Prompt<T>, data: unknown, signal: AbortSignal): Promise<Answer<T>> {

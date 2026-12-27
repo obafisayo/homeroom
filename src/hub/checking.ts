@@ -13,12 +13,26 @@ import { type ContractInput, pendingPractice, type StoryKey } from "./work";
 function compare(contract: Contract) {
   const key = (contract.input as ContractInput).key as StoryKey;
   const { readings } = contract.output as { readings: Readings };
+  const { stories } = (contract.input as ContractInput).work as {
+    stories: { storyId: string; story: string }[];
+  };
   return Object.entries(key).map(([storyId, { questionId, sum }]) => {
     // A story the Checker skipped counts as "unclear".
     const reading: Reading = readings.find((r) => r.storyId === storyId)?.sum ?? null;
-    return { questionId, sum, reading, agreed: agrees(reading, sum) };
+    const story = stories.find((s) => s.storyId === storyId)?.story ?? "";
+    return { questionId, story, sum, reading, agreed: agrees(reading, sum) };
   });
 }
+
+/** For the teacher's side only: each story a Checker read differently from what was written. */
+export const disagreements = (hub: Hub, jobId: string) =>
+  contractsOfJob(hub, jobId)
+    .filter((c) => c.skill === "check_practice" && c.output !== null)
+    .flatMap((contract) =>
+      compare(contract)
+        .filter((result) => !result.agreed)
+        .map((result) => ({ checker: findAgent(hub, contract.workerId)?.displayName ?? "", ...result })),
+    );
 
 /** The first Checker, while its dispute with the Writer is still open. */
 export const waitingChecker = (hub: Hub, jobId: string): Contract | undefined =>

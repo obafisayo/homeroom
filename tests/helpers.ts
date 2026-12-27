@@ -1,19 +1,10 @@
 import { generateKeyPairSync, randomUUID } from "node:crypto";
 import { eq } from "drizzle-orm";
-import { seededRandom } from "@/core/classroom";
+import { goodPractice, storyFor } from "@/attacks/scripted";
 import { agentIdFor, type MessageType, signEnvelope, type Unsigned, writePublicKey } from "@/core/envelope";
 import type { PracticeQuestion } from "@/core/items";
-import {
-  generateQuestions,
-  type Op,
-  type Question,
-  type RuleName,
-  rightAnswer,
-  sameSum,
-  TABLE_RULES,
-} from "@/core/questions";
+import { type Op, type RuleName, TABLE_RULES } from "@/core/questions";
 import type { Reading, Sum } from "@/core/readings";
-import { applyRule } from "@/core/rule";
 import type { Skill } from "@/core/schemas";
 import { trustOf } from "@/hub/agents";
 import { contracts, events, type Hub, jobs, messages, openHub, trustEvents } from "@/hub/db";
@@ -143,35 +134,7 @@ export const diagnosis = (ruleName: RuleName) => {
   return { rule: { top, bottom }, explanation: "They use the wrong rule." };
 };
 
-const STORIES: Record<Op, (x: string, y: string) => string> = {
-  "+": (x, y) => `Mia ran ${x} of a mile, then ${y} of a mile. How far in total?`,
-  "-": (x, y) => `Mia had ${x} of a yard of string. She cut off ${y} of a yard. How much is left?`,
-  "*": (x, y) => `A trail is ${x} of a mile. Mia ran ${y} of the trail. How far did she run?`,
-};
-export const storyFor = ({ a, b, op, c, d }: Sum) => STORIES[op](`${a}/${b}`, `${c}/${d}`);
-
-export function goodPractice(
-  op: Op,
-  rule: { top: string; bottom: string },
-  avoid: Question[],
-): PracticeQuestion[] {
-  return generateQuestions(op, 40, seededRandom(99))
-    .filter((q) => rightAnswer(q).d <= 100 && !avoid.some((other) => sameSum(q, other)))
-    .slice(0, 6)
-    .map((q, index) => {
-      const right = rightAnswer(q);
-      const faulty = applyRule(rule, q);
-      if (!faulty) throw new Error("The rule gives no answer");
-      const options = [right, faulty, { n: right.n + 50, d: right.d }, { n: right.n + 60, d: right.d }];
-      return {
-        ...q,
-        id: `p${index + 1}`,
-        story: storyFor(q),
-        options: options.map((option) => ({ ...option, why: "Because" })),
-        answerIndex: 0,
-      };
-    });
-}
+export { goodPractice, storyFor };
 
 /** Reads a test or control story the way a careful person would. */
 export function readStory(story: string): Sum {

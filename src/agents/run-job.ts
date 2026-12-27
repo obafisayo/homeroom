@@ -1,6 +1,10 @@
 import { existsSync } from "node:fs";
+import { ATTACKS } from "../attacks/list";
+import { printResult } from "../attacks/report";
 import type { PracticeQuestion } from "../core/items";
+import type { Reading } from "../core/readings";
 import type { Diagnosis } from "../core/schemas";
+import { disagreements } from "../hub/checking";
 import { hiddenTest, jobSummary } from "../hub/progress";
 import { CAST, openNetwork } from "../hub/seed";
 import { loadKeys } from "./keys";
@@ -9,7 +13,7 @@ import { type ClassChoice, joinTeam, RECORDED_CLASSES, runJob } from "./team";
 
 // Usage: npm run demo            the first class
 //        npm run demo -- 3       class 3 of 5
-//        npm run record          all 5 classes, saving every AI response
+//        npm run record          all 5 classes and all attacks, saving every AI response
 
 function printQuestion({ story, options, answerIndex }: PracticeQuestion, index: number): void {
   console.log(`\n${index + 1}. ${story}`);
@@ -17,6 +21,8 @@ function printQuestion({ story, options, answerIndex }: PracticeQuestion, index:
     console.log(`   ${"ABCD"[i]}. ${n}/${d}${i === answerIndex ? "  (right)" : ""}  ${why}`);
   });
 }
+
+const showSum = (sum: Reading) => (sum ? `${sum.a}/${sum.b} ${sum.op} ${sum.c}/${sum.d}` : "unclear");
 
 async function runClass(llm: Llm, choice: ClassChoice): Promise<boolean> {
   console.log(`\n=== Class ${choice.classSeed}: 30 students, 12 questions ===`);
@@ -44,6 +50,8 @@ async function runClass(llm: Llm, choice: ClassChoice): Promise<boolean> {
     console.log(`\nRule: top = ${rule.top}, bottom = ${rule.bottom}\n  ${explanation}`);
     console.log(`Hidden answers explained: ${test.matched} of ${test.wrong} (${test.coverage.toFixed(2)})`);
   }
+  for (const { checker, story, sum, reading } of disagreements(hub, jobId))
+    console.log(`\n${checker} read ${showSum(reading)}, but it was written as ${showSum(sum)}:\n  ${story}`);
   const written = work.find((c) => c.skill === "write_practice" && c.status === "PASSED");
   if (written) (written.output as { questions: PracticeQuestion[] }).questions.forEach(printQuestion);
   console.log(`\nJob: ${status}. Real AI calls: ${llm.calls - before}`);
@@ -58,15 +66,21 @@ async function main(): Promise<void> {
   const chosen = RECORDED_CLASSES.find((choice) => String(choice.classSeed) === number);
   if (!chosen) throw new AiError(`Choose a class from 1 to ${RECORDED_CLASSES.length}`);
   const llm = llmFromEnv(process.env, record);
+  if (record) process.on("exit", () => console.log(`Real AI calls this run: ${llm.calls}`));
   let ready = 0;
   const classes = record ? RECORDED_CLASSES : [chosen];
   for (const choice of classes) if (await runClass(llm, choice)) ready++;
-  if (record) console.log(`\n${ready} of ${classes.length} classes finished. Real AI calls: ${llm.calls}`);
+  if (record) {
+    // The attacks use AI too. Anything already asked above is reused, not asked again.
+    for (const run of Object.values(ATTACKS)) printResult(await run(llm));
+    console.log(`\n${ready} of ${classes.length} classes finished.`);
+  }
   if (ready < classes.length) process.exitCode = 1;
 }
 
 main().catch((error) => {
   // A known problem gets a plain message. Anything else is a bug, so show where it happened.
   console.error(error instanceof AiError ? `\n${error.message}` : error);
+  if (process.argv.includes("--record")) console.error("Saved answers are kept. Run it again to carry on.");
   process.exitCode = 1;
 });

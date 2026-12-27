@@ -1,8 +1,8 @@
-import { asc, eq, gt } from "drizzle-orm";
+import { and, asc, count, eq, gt } from "drizzle-orm";
 import type { Skill } from "../core/schemas";
 import { findAgent, trustOf } from "./agents";
 import { contractsOfJob } from "./contracts";
-import { events, type Hub, type JobStatus } from "./db";
+import { agents, contracts, events, type Hub, type JobStatus, reviews } from "./db";
 import { getJob } from "./jobs";
 
 export type NextStep =
@@ -47,3 +47,23 @@ export function hiddenTest(hub: Hub, contractId: string) {
   const test = rows.find((event) => event.action === "TEST_RULE");
   return (test?.detail ?? null) as { matched: number; wrong: number; coverage: number } | null;
 }
+
+// Read-only facts for attack reports, so a verdict comes from the database and not from the script.
+export const contractNow = (hub: Hub, id: string) =>
+  hub.db.select().from(contracts).where(eq(contracts.id, id)).get();
+
+export const actionsDoneBy = (hub: Hub, actorId: string): number =>
+  hub.db
+    .select({ n: count() })
+    .from(events)
+    .where(and(eq(events.actorId, actorId), eq(events.result, "done")))
+    .get()?.n ?? 0;
+
+export const agentsOf = (hub: Hub, ownerId: string) =>
+  hub.db.select().from(agents).where(eq(agents.ownerId, ownerId)).all();
+
+export const reviewsAbout = (hub: Hub, subjectId: string) =>
+  hub.db.select().from(reviews).where(eq(reviews.subjectId, subjectId)).all();
+
+export const hiredFor = (hub: Hub, workerId: string) =>
+  hub.db.select().from(contracts).where(eq(contracts.workerId, workerId)).all();

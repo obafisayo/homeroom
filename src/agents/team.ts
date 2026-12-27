@@ -3,10 +3,10 @@ import { RULE_NAMES, type RuleName } from "../core/questions";
 import type { Skill } from "../core/schemas";
 import { handleEnvelope } from "../hub/hub";
 import { postJob } from "../hub/jobs";
-import { nextStep } from "../hub/progress";
+import { type NextStep, nextStep } from "../hub/progress";
 import { CAST, demoInvite } from "../hub/seed";
 import { checkPracticeStories } from "./checker";
-import { AgentClient } from "./client";
+import { AgentClient, type Transport } from "./client";
 import { diagnose, hire } from "./diagnoser";
 import type { Llm } from "./llm";
 import type { Tools } from "./work";
@@ -26,15 +26,19 @@ export type TeamSettings = {
   keys: Record<string, KeyObject>;
   llm: Llm;
   signal?: AbortSignal;
+  transport?: Transport;
   say?: (name: string, text: string) => void;
 };
-export type Team = { hub: Hub; members: Map<string, Tools> };
+/** `script` replaces the AI for a scripted agent, such as the bad agents in the attacks. */
+export type Member = Tools & { script?: (contractId: string) => Promise<void> };
+export type Team = { hub: Hub; members: Map<string, Member> };
 
 /** Gives each agent its own key and client, then joins them to the network. */
-export async function joinTeam({ hub, keys, llm, signal, say }: TeamSettings): Promise<Team> {
-  const members = new Map<string, Tools>();
+export async function joinTeam({ hub, keys, llm, signal, transport, say }: TeamSettings): Promise<Team> {
+  const send: Transport = transport ?? (async (envelope) => handleEnvelope(hub, envelope));
+  const members = new Map<string, Member>();
   for (const { displayName: name, ownerName, skill, about } of CAST) {
-    const client = new AgentClient(keys[name], async (envelope) => handleEnvelope(hub, envelope), hub.now);
+    const client = new AgentClient(keys[name], send, hub.now);
     const invite = demoInvite(ownerName);
     const body = { publicKey: client.publicKey, invite, displayName: name, skills: [skill], about };
     const reply = await client.send("REGISTER", body);
@@ -60,9 +64,21 @@ const WORK: Record<Skill, (tools: Tools, contractId: string) => Promise<void>> =
 
 export type JobResult = { jobId: string; status: string };
 
-/** Runs one job. It only wakes the right agent: agents decide, and the hub judges. */
-export async function runJob({ hub, members }: Team, choice: ClassChoice): Promise<JobResult> {
-  const { jobId } = postJob(hub, { teacherName: "Ms Rivera", ...choice });
+/** Runs one job from start to finish. */
+export async function runJob(team: Team, choice: ClassChoice): Promise<JobResult> {
+  const { jobId } = postJob(team.hub, { teacherName: "Ms Rivera", ...choice });
+  return { jobId, status: await continueJob(team, jobId) };
+}
+
+/**
+ * Keeps a job moving. It only wakes the right agent: agents decide, and the hub judges.
+ * `pauseBefore` lets a script step in at one point and carry on afterwards.
+ */
+export async function continueJob(
+  { hub, members }: Team,
+  jobId: string,
+  pauseBefore: (step: NextStep) => boolean = () => false,
+): Promise<string> {
   const find = (id: string) => {
     const member = members.get(id);
     if (!member) throw new Error(`Agent ${id} is not running here`);
@@ -70,10 +86,12 @@ export async function runJob({ hub, members }: Team, choice: ClassChoice): Promi
   };
   for (;;) {
     const step = nextStep(hub, jobId);
-    if (step.kind === "closed") return { jobId, status: step.status };
+    if (step.kind === "closed") return step.status;
+    if (pauseBefore(step)) return "paused by script";
     if (step.kind === "waiting") throw new Error("The job is waiting for work nobody is doing");
-    if (step.kind === "work") await WORK[step.skill](find(step.workerId), step.contractId);
-    else if (!(await hire(find(step.leadWorkerId), step.leadId, step.skill)))
-      return { jobId, status: "nobody left to hire" };
+    if (step.kind === "work") {
+      const worker = find(step.workerId);
+      await (worker.script ? worker.script(step.contractId) : WORK[step.skill](worker, step.contractId));
+    } else if (!(await hire(find(step.leadWorkerId), step.leadId, step.skill))) return "nobody left to hire";
   }
 }

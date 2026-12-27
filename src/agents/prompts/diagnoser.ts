@@ -10,7 +10,7 @@ const schema = z.object({
 /** Change the version whenever the text changes, or old saved responses would be reused. */
 export const diagnoserPrompt: Prompt<z.infer<typeof schema>> = {
   role: "diagnoser",
-  version: 1,
+  version: 2,
   schema,
   system: `You study a class's wrong answers to fraction questions. Most of the wrong answers come from one faulty rule that many students share. Find that rule.
 
@@ -27,7 +27,8 @@ Write the rule as two formulas, one for the top of the student's answer and one 
 How to work:
 1. In "working", take the most common wrong answer for each question and note how its top and bottom could come from a, b, c and d.
 2. Keep only a rule that explains the most common wrong answer in every question. Test it on each question before you answer.
-3. Give 1 to 3 different candidates, best first. In "explanation", say in one or two plain sentences what the student is doing, for a teacher to read.
+3. Two rules can agree on most questions and differ on a few, so look hardest at any question your best rule gets wrong.
+4. Give exactly 3 different candidates, best first. Code will test each one and keep the best. In "explanation", say in one or two plain sentences what the student is doing, for a teacher to read.
 
 If "fix" is not null, it lists rules already tried and the share of wrong answers each one explained. Do not repeat them.`,
 };

@@ -5,7 +5,8 @@ import { MockLanguageModelV4 } from "ai/test";
 import { loadKeys } from "@/agents/keys";
 import { Llm, type Mode } from "@/agents/llm";
 import { type ClassChoice, joinTeam, runJob } from "@/agents/team";
-import { type Question, TABLE_RULES } from "@/core/questions";
+import { type Question, RULE_NAMES, type RuleName, TABLE_RULES } from "@/core/questions";
+import { applyRule } from "@/core/rule";
 import { jobSummary } from "@/hub/progress";
 import { CAST, openNetwork } from "@/hub/seed";
 import { goodPractice, readAll } from "./helpers";
@@ -33,6 +34,20 @@ export const perfect = (choice: ClassChoice): Record<Role, Reply> => ({
   }),
   checker: ({ data }) => readAll(data.stories),
 });
+
+/** A perfect model for any class. It looks for the table rule that gives the most common wrong answer. */
+export const solver: Record<Role, Reply> = {
+  ...perfect({ classSeed: 1, ruleName: "addBoth" }),
+  diagnoser: ({ data }) => {
+    const fits = (name: RuleName) =>
+      data.questions.every(({ question, wrong }: { question: string; wrong: { answer: string }[] }) => {
+        const answer = applyRule(TABLE_RULES[name], parseSum(question));
+        return `${answer?.n}/${answer?.d}` === wrong[0].answer;
+      });
+    const { top, bottom } = TABLE_RULES[RULE_NAMES.find(fits) ?? "addBoth"];
+    return { working: "", candidates: [{ top, bottom, explanation: "They use the wrong rule." }] };
+  },
+};
 
 /** A mock model that answers by role and keeps everything it was asked. */
 export function fakeModel(replies: Record<Role, Reply>) {

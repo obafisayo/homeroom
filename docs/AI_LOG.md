@@ -61,3 +61,21 @@ Tool: Claude Code (Claude Opus 5.6). One entry per phase. Only things that reall
 
 **What I changed or rejected**
 - To be filled in by the author.
+
+## Phase 3 live runs and Phase 4: Attacks (27 Dec 2026)
+
+**What the AI did**
+- Ran the agents on a real model, `gemini-3.5-flash-lite`, and saved the answers for 5 classes and all the attacks. About 104 live calls, including tests of slower models and failed calls.
+- Read the results and changed the prompts for the Diagnoser once and the Writer twice, using class seeds 1 to 5 only.
+- Wrote the three attacks. 13 attempts: 7 blocked, 5 caught, 1 got through (two owners trading easy jobs, which stops at +8).
+- Switched off eight protections one at a time in throwaway copies. Five made an attack report GOT THROUGH. Without the signature or replay check, a second rule still blocked the attack. Without the owner cap, the trading ring was already reported as getting through.
+
+**What the AI got wrong**
+- The first Diagnoser prompt let a nearly right rule through on class 3. It now offers three rules and code keeps the best.
+- When two rules tied, the agent handed in the first one, which failed on hidden answers in class 4. Code now breaks ties.
+- The first Writer prompt produced stories with no question, and one where the model corrected itself halfway through.
+- One attack verdict counted the effect of the attempt before it. Found by switching off the identity check, then fixed.
+- A single failed AI call used to end the recording. It can now carry on where it stopped.
+
+**What I changed or rejected**
+- To be filled in by the author.

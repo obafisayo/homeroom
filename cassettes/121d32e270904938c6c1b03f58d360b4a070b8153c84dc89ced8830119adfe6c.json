@@ -1,0 +1,26 @@
+{
+  "role": "diagnoser",
+  "promptVersion": 2,
+  "model": "google:gemini-3.5-flash-lite",
+  "date": "2026-12-27",
+  "output": {
+    "working": "Looking at the most common wrong answers, for 11/12 * 9/10 the students wrote 110/108 (which is a * d over b * c). For 4/7 * 4/9 they wrote 36/28 (which is 4 * 9 over 7 * 4, or a * d over b * c). For 7/8 * 9/11 they wrote 77/72 (which is 7 * 11 over 8 * 9, or a * d over b * c). This clearly matches cross-multiplying or multiplying fractions as if they were being divided.",
+    "candidates": [
+      {
+        "top": "a * d",
+        "bottom": "b * c",
+        "explanation": "Students are confusing multiplication with division and cross-multiplying the fractions instead of multiplying straight across."
+      },
+      {
+        "top": "c * d",
+        "bottom": "a * b",
+        "explanation": "Students are multiplying the numerators together and the denominators together incorrectly."
+      },
+      {
+        "top": "a * c",
+        "bottom": "b + d",
+        "explanation": "Students are multiplying the tops and adding the bottoms."
+      }
+    ]
+  }
+}

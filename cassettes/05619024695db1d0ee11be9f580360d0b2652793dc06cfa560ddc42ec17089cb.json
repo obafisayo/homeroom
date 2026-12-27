@@ -1,0 +1,202 @@
+{
+  "role": "writer",
+  "promptVersion": 3,
+  "model": "google:gemini-3.5-flash-lite",
+  "date": "2026-12-27",
+  "output": {
+    "questions": [
+      {
+        "a": 1,
+        "b": 3,
+        "op": "+",
+        "c": 2,
+        "d": 5,
+        "working": "The correct sum of 1/3 and 2/5 is 11/15. The faulty rule gives 3/15.",
+        "story": "Nadia walked 1/3 of a mile to the park and then walked 2/5 of a mile to the library. What is the total distance she walked?",
+        "options": [
+          {
+            "n": 3,
+            "d": 15,
+            "why": "You added the numerators and multiplied the denominators instead of finding a common denominator."
+          },
+          {
+            "n": 11,
+            "d": 15,
+            "why": "Correct! You found a common denominator of 15 and added the adjusted numerators."
+          },
+          {
+            "n": 3,
+            "d": 8,
+            "why": "You added both the numerators and the denominators directly."
+          },
+          {
+            "n": 7,
+            "d": 8,
+            "why": "Check your addition of fractions."
+          }
+        ],
+        "answerIndex": 1
+      },
+      {
+        "a": 1,
+        "b": 2,
+        "op": "+",
+        "c": 3,
+        "d": 7,
+        "working": "The correct sum of 1/2 and 3/7 is 13/14. The faulty rule gives 4/14.",
+        "story": "Leo used 1/2 of a cup of sugar for a cake and 3/7 of a cup of sugar for cookies. How much total sugar did he use?",
+        "options": [
+          {
+            "n": 13,
+            "d": 14,
+            "why": "Correct! You found the common denominator 14 and added correctly."
+          },
+          {
+            "n": 4,
+            "d": 14,
+            "why": "You added the numerators and multiplied the denominators."
+          },
+          {
+            "n": 4,
+            "d": 9,
+            "why": "You added both the tops and bottoms together."
+          },
+          {
+            "n": 5,
+            "d": 14,
+            "why": "Check your conversion for the first fraction."
+          }
+        ],
+        "answerIndex": 0
+      },
+      {
+        "a": 3,
+        "b": 5,
+        "op": "+",
+        "c": 1,
+        "d": 4,
+        "working": "The correct sum of 3/5 and 1/4 is 17/20. The faulty rule gives 4/20.",
+        "story": "Marcus ran 3/5 of a mile in the morning and 1/4 of a mile in the evening. How many miles did he run in total?",
+        "options": [
+          {
+            "n": 4,
+            "d": 9,
+            "why": "You added both numerators and denominators."
+          },
+          {
+            "n": 17,
+            "d": 20,
+            "why": "Correct! You used a common denominator of 20 and added the numerators."
+          },
+          {
+            "n": 4,
+            "d": 20,
+            "why": "You added the numerators and multiplied the denominators."
+          },
+          {
+            "n": 7,
+            "d": 20,
+            "why": "Check your conversion of 3/5."
+          }
+        ],
+        "answerIndex": 1
+      },
+      {
+        "a": 2,
+        "b": 5,
+        "op": "+",
+        "c": 3,
+        "d": 8,
+        "working": "The correct sum of 2/5 and 3/8 is 31/40. The faulty rule gives 5/40.",
+        "story": "Nina poured 2/5 of a gallon of milk into a bowl and then added 3/8 of a gallon more. How much milk is in the bowl now?",
+        "options": [
+          {
+            "n": 5,
+            "d": 13,
+            "why": "You added both the top and bottom numbers."
+          },
+          {
+            "n": 6,
+            "d": 40,
+            "why": "Check your multiplication of numerators."
+          },
+          {
+            "n": 5,
+            "d": 40,
+            "why": "You added the numerators and multiplied the denominators."
+          },
+          {
+            "n": 31,
+            "d": 40,
+            "why": "Correct! You found the common denominator 40 and added the new numerators."
+          }
+        ],
+        "answerIndex": 3
+      },
+      {
+        "a": 1,
+        "b": 6,
+        "op": "+",
+        "c": 2,
+        "d": 9,
+        "working": "The correct sum of 1/6 and 2/9 is 7/18. The faulty rule gives 3/54.",
+        "story": "Omar spent 1/6 of an hour cleaning his room and 2/9 of an hour doing homework. What is the total time he spent?",
+        "options": [
+          {
+            "n": 3,
+            "d": 54,
+            "why": "You added the top numbers and multiplied the bottom numbers."
+          },
+          {
+            "n": 3,
+            "d": 15,
+            "why": "You added straight across for both tops and bottoms."
+          },
+          {
+            "n": 7,
+            "d": 18,
+            "why": "Correct! You used the common denominator 18 and added correctly."
+          },
+          {
+            "n": 5,
+            "d": 18,
+            "why": "Check your conversion for 2/9."
+          }
+        ],
+        "answerIndex": 2
+      },
+      {
+        "a": 3,
+        "b": 4,
+        "op": "+",
+        "c": 2,
+        "d": 5,
+        "working": "The correct sum of 3/4 and 2/5 is 23/20. The faulty rule gives 5/20.",
+        "story": "Ella used 3/4 of a yard of blue ribbon and 2/5 of a yard of red ribbon for a craft. How much ribbon did she use altogether?",
+        "options": [
+          {
+            "n": 5,
+            "d": 9,
+            "why": "You added the tops and bottoms together."
+          },
+          {
+            "n": 5,
+            "d": 20,
+            "why": "You added the numerators and multiplied the denominators."
+          },
+          {
+            "n": 23,
+            "d": 20,
+            "why": "Correct! You found the common denominator 20 and combined the numerators."
+          },
+          {
+            "n": 11,
+            "d": 20,
+            "why": "Check your conversion for 3/4."
+          }
+        ],
+        "answerIndex": 2
+      }
+    ]
+  }
+}
