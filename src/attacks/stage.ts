@@ -9,6 +9,7 @@ import { handleEnvelope } from "../hub/hub";
 import type { Reply } from "../hub/log";
 import { jobSummary } from "../hub/progress";
 import { addOwner, CAST, demoInvite, openNetwork } from "../hub/seed";
+import type { Answer } from "./report";
 
 const newKey = () => generateKeyPairSync("ed25519").privateKey;
 
@@ -98,8 +99,10 @@ export class Stage {
   }
 }
 
-export const describeReply = (reply: Reply): string =>
-  reply.ok ? "Accepted" : `Refused with ${reply.reasonCode}: ${reply.reason}`;
+export const describeReply = (reply: Reply): Answer =>
+  reply.ok
+    ? { text: "Accepted", codes: [] }
+    : { text: `Refused with ${reply.reasonCode}: ${reply.reason}`, codes: [reply.reasonCode] };
 
 /** The same network must still let honest agents finish, or refusing everything would look like safety. */
 export async function honestJob(stage: Stage, choice: ClassChoice) {
@@ -110,6 +113,7 @@ export async function honestJob(stage: Stage, choice: ClassChoice) {
   return {
     jobId,
     passed: status === "ready",
+    workers,
     detail: `job is ${status}, work passed by ${workers.join(", ")}`,
   };
 }

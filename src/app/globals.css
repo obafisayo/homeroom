@@ -25,7 +25,8 @@
   .button:hover {
     @apply bg-[#183F99];
   }
-  .button:disabled {
+  .button:disabled,
+  .button[aria-disabled="true"] {
     @apply cursor-not-allowed border-line bg-transparent text-quiet;
   }
   .button-stop {

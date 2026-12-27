@@ -4,10 +4,11 @@ import { useState } from "react";
 import type { JobView } from "@/hub/view";
 import { ClassTable } from "./class-table";
 import { Mistake } from "./mistake";
+import { moveFocus } from "./move-focus";
 import { act, type State, useClass, useNetwork } from "./network";
 import { Practice } from "./practice";
-import { StoppedNotice } from "./stopped";
 import { Team } from "./team";
+import { useJustChanged } from "./use-just-changed";
 import { CLASS_TOPIC } from "./words";
 
 /** The heading before a rule has passed: what is known so far, and why nothing is marked. */
@@ -50,8 +51,10 @@ function ClassPicker(props: {
     setStarting(true);
     const failed = await act("/api/jobs", { classNumber: chosen });
     setProblem(failed);
-    if (!failed) choose(null);
     setStarting(false);
+    if (failed) return;
+    choose(null);
+    moveFocus("status");
   };
   return (
     <div className="mt-6">
@@ -92,6 +95,7 @@ export function JobScreen() {
   // Picking another class shows that class, without the last job's result.
   const job = state?.job && (chosen === null || chosen === state.job.classNumber) ? state.job : null;
   const classNumber = chosen ?? state?.job?.classNumber ?? 1;
+  const justFound = useJustChanged(job?.id ?? "", job?.mistake ? "found" : "looking");
   const preview = useClass(state && !job ? classNumber : null);
 
   if (!state)
@@ -112,7 +116,6 @@ export function JobScreen() {
           {error.message} This page may be out of date.
         </p>
       )}
-      {state.stopped && <StoppedNotice stopped={state.stopped} />}
       <div className="grid gap-x-12 gap-y-8 lg:grid-cols-[minmax(0,1fr)_400px]">
         <div>
           {job && mistake ? (
@@ -121,6 +124,7 @@ export function JobScreen() {
               finder={
                 job.team.find((m) => m.skill === "diagnose" && m.status === "PASSED")?.name ?? "the agent"
               }
+              drawIt={justFound}
               studentTotal={job.table.rows.length}
             />
           ) : (

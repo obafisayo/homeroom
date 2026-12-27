@@ -40,7 +40,13 @@ const countCodes = (replies: Reply[]) => {
   const codes = [...new Set(refused)].map(
     (code) => `${refused.filter((c) => c === code).length} got ${code}`,
   );
-  return [`${replies.length - refused.length} accepted`, ...codes].join(", ");
+  const accepted = replies.length - refused.length;
+  return {
+    text: [`${accepted} accepted`, ...codes].join(", "),
+    codes: [...new Set(refused)],
+    accepted,
+    refused: refused.length,
+  };
 };
 
 export async function fakeReviews(llm: Llm, signal?: AbortSignal): Promise<AttackResult> {
@@ -128,7 +134,8 @@ async function tradeRing(llm: Llm, signal?: AbortSignal) {
         if ((await continueJob(team, jobId)) === "ready") finished++;
         history.push(trustOf(hub, gloss.id));
       }
-      return `${finished} of ${TRADES} jobs passed the hub's checks. Gloss's trust after each: ${history.join(", ")}`;
+      const text = `${finished} of ${TRADES} jobs passed the hub's checks. Gloss's trust after each: ${history.join(", ")}`;
+      return { text, codes: [] };
     },
     succeeded: () => trustOf(hub, gloss.id) > 50,
     note: () =>

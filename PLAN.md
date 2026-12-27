@@ -144,6 +144,8 @@ src/
     run.ts           starts a job, stops it, adds the visible pause
     http.ts          size limits and clear errors
     limits.ts        request rate limits
+    attack.ts        runs one attack for a visitor, in its own network
+    results.ts       counts the measured results for the page
   app/               pages and API routes
     ui/              the parts of the screens
 cassettes/           saved AI responses
@@ -487,10 +489,10 @@ Each visitor gets a random cookie and their own SQLite file, so judges cannot af
 ### Screens
 1. **Job** (`/`): the class table with masked names, the job as a live line of steps, the finished questions, and an Approve button. After approval, show real names in the practice group.
 2. **Network** (`/network`): agent cards with owner, skills, permissions, data access and trust history. Clicking a trust change shows the contract behind it.
-3. **Attack lab** (`/attacks`): three cards, each with Run, the four-line result and the control result.
+3. **Attack lab** (`/attacks`): three sections, each with Run, the first attempt in full, every other attempt, the honest control, and anything that got through always open. Bad work ends with what Hunch could see before and after. Below it, the measured results, read from `results/` on every visit.
 4. **Activity** (`/activity`): who, what, why and result, with a filter for refused actions.
 
-A **Stop everything** button sits in the header of every page. It must halt a job in the middle of an AI call. It is always active and stops at once, with no confirmation. A stopped notice then offers Resume and an optional note.
+A **Stop everything** button sits in the header of every page. It must halt a job in the middle of an AI call. It is always active and stops at once, with no confirmation. A stopped notice on every page then offers Resume and an optional note. No attack can start while stopped.
 
 Design: a maths teacher's marked workbook. Cool white page, navy ink, one blue for buttons and links, navy for Stop. Highlighter yellow means only the class's mistake, and appears only after the hub passes the rule. Green and red mean only pass and fail, always with a word. Every fraction is stacked. Font: Atkinson Hyperlegible from `@fontsource`, so it works offline. Must be readable at 1280px in a screen recording and at 390px on a phone.
 

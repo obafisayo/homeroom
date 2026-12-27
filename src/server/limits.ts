@@ -32,6 +32,7 @@ export class RateLimit {
 const MINUTE = 60_000;
 export const LIMITS = {
   newVisitors: new RateLimit(40, 10 * MINUTE),
+  attacks: new RateLimit(12, MINUTE),
   jobs: new RateLimit(12, MINUTE),
   control: new RateLimit(30, MINUTE),
   hub: new RateLimit(120, MINUTE),

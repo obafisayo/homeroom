@@ -3,6 +3,7 @@
 import { useState } from "react";
 import type { JobView } from "@/hub/view";
 import { Fraction, WithFractions, WorkingOut } from "./fraction";
+import { moveFocus } from "./move-focus";
 import { act } from "./network";
 
 type Question = JobView["practice"][number];
@@ -35,9 +36,17 @@ function PracticeQuestion({ question, number }: { question: Question; number: nu
 export function Practice({ job, stopped }: { job: JobView; stopped: boolean }) {
   const [problem, setProblem] = useState<string | null>(null);
   const { practice, approval, practiceGroup } = job;
-  const approve = async () => setProblem(await act("/api/control", { action: "approve", jobId: job.id }));
+  const approve = async () => {
+    setProblem(await act("/api/control", { action: "approve", jobId: job.id }));
+    moveFocus("group");
+  };
   return (
-    <section aria-labelledby="practice-title" className="mt-10">
+    <section
+      id="practice"
+      tabIndex={-1}
+      aria-labelledby="practice-title"
+      className="mt-10 scroll-mt-6 outline-none"
+    >
       <h2 id="practice-title" className="text-section font-bold">
         Practice questions
       </h2>
@@ -56,7 +65,7 @@ export function Practice({ job, stopped }: { job: JobView; stopped: boolean }) {
       )}
 
       {practiceGroup ? (
-        <div className="mt-4 border-t border-ink pt-4">
+        <div id="group" tabIndex={-1} className="mt-4 border-t border-ink pt-4 outline-none">
           <p className="font-bold">Approved. Give this practice to these {practiceGroup.length} students:</p>
           <ul className="mt-2 columns-2 gap-8 md:columns-4">
             {practiceGroup.map((name) => (

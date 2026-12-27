@@ -3,6 +3,7 @@ import "@fontsource/atkinson-hyperlegible/latin-700.css";
 import type { Metadata } from "next";
 import "./globals.css";
 import { Header, PhoneBar } from "./ui/header";
+import { StoppedBanner } from "./ui/stopped";
 
 export const metadata: Metadata = {
   title: "Homeroom",
@@ -14,7 +15,14 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html lang="en">
       <body>
         <Header />
-        <main className="mx-auto max-w-[1216px] px-4 pb-32 pt-6 md:px-8 md:pb-16">{children}</main>
+        <main
+          id="page"
+          tabIndex={-1}
+          className="outline-none mx-auto max-w-[1216px] px-4 pb-32 pt-6 md:px-8 md:pb-16"
+        >
+          <StoppedBanner />
+          {children}
+        </main>
         <PhoneBar />
       </body>
     </html>

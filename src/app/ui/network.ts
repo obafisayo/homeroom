@@ -1,6 +1,7 @@
 "use client";
 
 import useSWR, { mutate } from "swr";
+import type { AttackResult } from "@/attacks/report";
 import type { Op } from "@/core/questions";
 import type { ClassTable, TeacherView } from "@/hub/view";
 
@@ -35,6 +36,11 @@ export const useClass = (classNumber: number | null) =>
   useSWR<ClassTable, Error>(classNumber === null ? null : `${STATE}?class=${classNumber}`, read, {
     revalidateOnFocus: false,
   });
+
+/** Runs one attack for real and waits for its result. */
+export async function runAttack(name: string): Promise<AttackResult> {
+  return read<AttackResult>(`/api/attacks/${name}`, { method: "POST" });
+}
 
 /** Sends one action, then shows the result at once. Returns a problem to show, or null. */
 export async function act(path: "/api/jobs" | "/api/control", body: object): Promise<string | null> {

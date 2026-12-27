@@ -28,12 +28,15 @@ function hiringOf(contract: Contract, all: (typeof events.$inferSelect)[]): Disc
 }
 
 /** One line on why this agent was picked. It compares the real ranking, in the order discovery sorts. */
-function whyChosen({ ranked }: Discovery, workerId: string): string {
+function whyChosen({ ranked, excluded }: Discovery, workerId: string): string {
   const mine = ranked.find((c) => c.agentId === workerId);
   if (!mine) return "";
   if (mine.rank !== 1) return `ranked ${mine.rank} of ${ranked.length}`;
   const next = ranked[1];
-  if (!next) return "the only agent who could take it";
+  if (!next)
+    return excluded.every((c) => c.reasonCode === "NO_SKILL")
+      ? "the only agent with this skill"
+      : "the only agent who could take it";
   if (mine.trust > next.trust) return "highest trust";
   return mine.completedJobs < next.completedJobs
     ? "joint highest trust, fewer jobs so far"
@@ -68,7 +71,8 @@ export function teamOf(hub: Hub, jobId: string) {
       skill: contract.skill,
       status: contract.status,
       reasonCode: contract.reasonCode,
-      hiredBy: nameOf(hub, contract.requesterId),
+      // A teacher posts the job, but discovery picks the agent.
+      hiredBy: [TEACHER, HUB].includes(contract.requesterId) ? null : nameOf(hub, contract.requesterId),
       why: hiring ? whyChosen(hiring, contract.workerId) : "",
       ranked: hiring?.ranked.map(({ agentId: _, ...rest }) => rest) ?? [],
       excluded: hiring?.excluded.map(({ displayName, reasonCode }) => ({ displayName, reasonCode })) ?? [],

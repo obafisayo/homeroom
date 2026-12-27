@@ -30,6 +30,7 @@ async function newVisitor(): Promise<Visitor> {
     hub,
     team: await joinTeam({ hub, keys, llm: new Llm({ mode: "replay" }) }),
     run: null,
+    lab: null,
   };
 }
 const until = async (check: () => boolean) => {
@@ -91,7 +92,7 @@ test("each agent's row says who hired it, why, and what happened to its trust", 
   const rows = job.team.map((t) => [t.name, t.owner, t.hiredBy, t.why, t.trust]);
   const up = { before: 50, after: 54 };
   expect(rows).toEqual([
-    ["Ada", "Maple Grove School", "the teacher", "the only agent who could take it", up],
+    ["Ada", "Maple Grove School", null, "the only agent with this skill", up],
     ["Quill", "Riverbend Tutors", "Ada", "joint highest trust, joined first", up],
     ["Proof", "Hilltop Learning", "Ada", "joint highest trust, joined first", up],
   ]);

@@ -1,6 +1,7 @@
 import type { JobView } from "@/hub/view";
 import { workingNow } from "./header";
 import type { State } from "./network";
+import { useJustChanged } from "./use-just-changed";
 import { JOB_TITLE, LEFT_OUT, statusOf } from "./words";
 
 type Member = JobView["team"][number];
@@ -60,10 +61,11 @@ function trustLine({ trust, trustNow }: Member): string {
 function AgentRow({ member, recorded }: { member: Member; recorded: boolean }) {
   const { text, tone } = statusOf(member);
   const open = member.status === "OFFERED" || member.status === "ACCEPTED";
+  const justChanged = useJustChanged(member.contractId, member.status);
   // A step that a person stopped never got its answer.
   const usedAi = recorded && member.reasonCode !== "STOPPED_BY_HUMAN";
   return (
-    <li className={`border-t border-line py-3 ${open ? "" : "settled"}`}>
+    <li className={`border-t border-line py-3 ${justChanged ? "settled" : ""}`}>
       <p className="flex flex-wrap items-baseline justify-between gap-x-3">
         <span>
           <strong>{member.name}</strong>, {member.owner}
@@ -71,7 +73,7 @@ function AgentRow({ member, recorded }: { member: Member; recorded: boolean }) {
         <strong className={TONE[tone]}>{text}</strong>
       </p>
       <p className="text-note">
-        Hired by {member.hiredBy}: {member.why}.
+        {member.hiredBy ? `Hired by ${member.hiredBy}` : "Chosen by the network"}: {member.why}.
       </p>
       <p className="text-note">{open ? `Trust ${member.trustNow}` : trustLine(member)}</p>
       {usedAi && <p className="text-note text-quiet">Recorded AI response</p>}
@@ -85,17 +87,23 @@ export function Team({ state, job }: { state: State; job: JobView | null }) {
   const team = job?.team ?? [];
   const missing = ORDER.filter((skill) => !team.some((member) => member.skill === skill));
   const ended = job !== null && job.status !== "open";
+  const busy = state.running && !state.stopped;
   return (
-    <section aria-labelledby="team-title">
+    <section id="status" tabIndex={-1} aria-labelledby="team-title" className="outline-none">
       <h2 id="team-title" className="text-note text-quiet">
-        Working now
+        {busy ? "Working now" : "Status"}
       </h2>
       <p aria-live="polite" className="mb-4 text-section font-bold">
         {workingNow(state)}
       </p>
+      {job?.status === "ready" && !busy && (
+        <a href="#practice" className="button mb-4">
+          Review {job.practice.length} questions
+        </a>
+      )}
       <ul>
         {team.map((member) => (
-          <AgentRow key={`${member.contractId}-${member.status}`} member={member} recorded={state.recorded} />
+          <AgentRow key={member.contractId} member={member} recorded={state.recorded} />
         ))}
         {missing.map((skill) => (
           <li key={skill} className="flex justify-between gap-3 border-t border-line py-3 text-quiet">

@@ -1,12 +1,18 @@
 "use client";
 
 import { type FormEvent, useState } from "react";
-import { act, type State } from "./network";
+import { moveFocus } from "./move-focus";
+import { act, type State, useNetwork } from "./network";
 
 const time = (at: number) => new Date(at).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" });
 
-/** Shown on top of everything else while the network is stopped. */
-export function StoppedNotice({ stopped }: { stopped: NonNullable<State["stopped"]> }) {
+/** On every page, above everything else, while the network is stopped. */
+export function StoppedBanner() {
+  const { data } = useNetwork();
+  return data?.stopped ? <StoppedNotice stopped={data.stopped} /> : null;
+}
+
+function StoppedNotice({ stopped }: { stopped: NonNullable<State["stopped"]> }) {
   const [note, setNote] = useState("");
   const [problem, setProblem] = useState<string | null>(null);
   const save = async (event: FormEvent) => {
@@ -14,6 +20,10 @@ export function StoppedNotice({ stopped }: { stopped: NonNullable<State["stopped
     const failed = await act("/api/control", { action: "note", reason: note });
     setProblem(failed);
     if (!failed) setNote("");
+  };
+  const resume = async () => {
+    setProblem(await act("/api/control", { action: "resumeAll" }));
+    moveFocus("page");
   };
   return (
     <section
@@ -32,11 +42,7 @@ export function StoppedNotice({ stopped }: { stopped: NonNullable<State["stopped
             no agent any trust.
           </p>
         </div>
-        <button
-          type="button"
-          className="button"
-          onClick={async () => setProblem(await act("/api/control", { action: "resumeAll" }))}
-        >
+        <button type="button" className="button" onClick={resume}>
           Resume
         </button>
       </div>

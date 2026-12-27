@@ -17,7 +17,7 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{1
 
 /** `run` is the job being worked on in this process, if any. */
 export type Run = { jobId: string; stop: AbortController; active: boolean; problem: string | null };
-export type Visitor = { id: string; hub: Hub; team: Team; run: Run | null };
+export type Visitor = { id: string; hub: Hub; team: Team; run: Run | null; lab: AbortController | null };
 
 // Next.js reloads modules while developing, and open databases must survive that.
 const store = globalThis as typeof globalThis & { homeroomVisitors?: Map<string, Promise<Visitor>> };
@@ -29,7 +29,7 @@ async function open(id: string): Promise<Visitor> {
   const hub = openNetwork(join(FOLDER, `${id}.sqlite`));
   const names = CAST.map((member) => member.displayName);
   const team = await joinTeam({ hub, keys: loadKeys(id, names), llm: llmFromEnv(process.env) });
-  return { id, hub, team, run: null };
+  return { id, hub, team, run: null, lab: null };
 }
 
 /** Deletes visitors nobody has used for 6 hours. Only files named after a visitor are touched. */
@@ -43,6 +43,7 @@ async function sweep(): Promise<void> {
     if (touched.some((path) => Date.now() - statSync(path).mtimeMs < LIFE_MS)) continue;
     const known = await visitors.get(id);
     known?.run?.stop.abort();
+    known?.lab?.abort();
     known?.hub.db.$client.close();
     visitors.delete(id);
     for (const end of ["", "-wal", "-shm"]) rmSync(join(FOLDER, `${file}${end}`), { force: true });

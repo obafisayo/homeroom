@@ -58,9 +58,12 @@ export function startJob(visitor: Visitor, classNumber: number, llm?: Llm): { jo
 }
 
 /** The hub is stopped first, so nothing an agent sends after this can count. */
-export function stopEverything({ hub, run }: Visitor, reason: string) {
+export function stopEverything({ hub, run, lab }: Visitor, reason: string) {
   if (isStopped(hub)) return { ok: true, data: null };
   const reply = stopAll(hub, reason);
-  if (reply.ok) run?.stop.abort();
+  if (reply.ok) {
+    run?.stop.abort();
+    lab?.abort();
+  }
   return reply;
 }

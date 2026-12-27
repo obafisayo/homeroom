@@ -1,6 +1,8 @@
 "use client";
 
+import { usePathname } from "next/navigation";
 import { useState } from "react";
+import { PhoneNav, WideNav } from "./nav";
 import { act, type State, useNetwork } from "./network";
 import { DOING, TO_HIRE } from "./words";
 
@@ -40,9 +42,13 @@ function StopButton() {
 
 export function Header() {
   return (
-    <header className="border-b border-line">
+    <header className="relative border-b border-line">
       <div className="mx-auto flex min-h-[68px] max-w-[1216px] items-center justify-between px-4 md:px-8">
-        <p className="text-section font-bold">Homeroom</p>
+        <div className="flex items-center gap-10">
+          <p className="text-section font-bold">Homeroom</p>
+          <WideNav />
+        </div>
+        <PhoneNav />
         <div className="hidden md:block">
           <StopButton />
         </div>
@@ -54,9 +60,17 @@ export function Header() {
 /** On a phone, who is working and how to stop them stay in reach of a thumb. */
 export function PhoneBar() {
   const { data } = useNetwork();
+  const onJobPage = usePathname() === "/";
+  const ready = onJobPage && data?.job?.status === "ready" && !data.running && !data.stopped;
   return (
     <div className="fixed inset-x-0 bottom-0 z-20 flex min-h-[72px] items-center justify-between gap-3 border-t border-ink bg-white px-4 py-3 md:hidden">
-      {!data?.stopped && <p className="text-note font-bold">{data ? workingNow(data) : "Loading"}</p>}
+      {ready ? (
+        <a href="#practice" className="link py-2">
+          Review {data.job?.practice.length} questions
+        </a>
+      ) : (
+        !data?.stopped && <p className="text-note font-bold">{data ? workingNow(data) : "Loading"}</p>
+      )}
       <StopButton />
     </div>
   );

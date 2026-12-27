@@ -2,10 +2,15 @@ import type { JobView } from "@/hub/view";
 import { Fraction, RuleFraction, Sum, WithFractions } from "./fraction";
 import { plainFormula } from "./words";
 
-type Props = { mistake: NonNullable<JobView["mistake"]>; finder: string; studentTotal: number };
+type Props = {
+  mistake: NonNullable<JobView["mistake"]>;
+  finder: string;
+  studentTotal: number;
+  drawIt: boolean;
+};
 
 /** The answer to "What mistake is the class making?", and the proof that it is right. */
-export function Mistake({ mistake, finder, studentTotal }: Props) {
+export function Mistake({ mistake, finder, studentTotal, drawIt }: Props) {
   const { example, rule, explanation, studentCount, test } = mistake;
   const { working } = example;
   return (
@@ -18,11 +23,11 @@ export function Mistake({ mistake, finder, studentTotal }: Props) {
         <p className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-3 text-[27px] leading-none md:gap-x-4 md:text-example">
           <Sum {...example.question} />
           <span>=</span>
-          <mark className="drawn px-1 py-1 md:px-2 text-[0.75em]">
+          <mark className={`${drawIt ? "drawn " : ""}px-1 py-1 md:px-2 text-[0.75em]`}>
             <Fraction n={plainFormula(working.top)} d={plainFormula(working.bottom)} />
           </mark>
           <span>=</span>
-          <mark className="drawn px-1 py-1 md:px-2">
+          <mark className={`${drawIt ? "drawn " : ""}px-1 py-1 md:px-2`}>
             <Fraction n={working.answer.n} d={working.answer.d} />
           </mark>
         </p>

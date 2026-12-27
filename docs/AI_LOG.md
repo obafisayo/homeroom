@@ -131,3 +131,18 @@ Tool: Claude Code (Claude Opus 5.6). One entry per phase. Only things that reall
 
 **What I changed or rejected**
 - The author asked for the network to show on this screen, for the proof to sit under the worked example, for Stop to be always active with no confirmation, for the student count to come from the passed rule only, and for Approve to say what it is waiting for.
+
+## Phase 5, part 2: Job fixes and the Attack lab (27 Dec 2026)
+
+**What the AI did**
+- Built the Attack lab, the menu for all four pages, and the measured results section, which counts from `results/` on every visit.
+- Added trust numbers and reason codes to the attack results as fields. The verdict logic did not change: 13 attempts, 7 blocked, 5 caught, 1 got through, before and after.
+- Tested the whole Job flow by keyboard in Chrome.
+
+**What the AI got wrong**
+- The highlighter and row colours played on every page load, so the first "finished" screenshot was caught halfway through.
+- The screen said Ada was "hired by the teacher". The teacher only posts the job, and the network picks.
+- The first version of the lab said every honest job ran "on the same network". In Bad work it runs on its own copy.
+
+**What I changed or rejected**
+- The author rejected "hired by the teacher", asked for motion only on real changes, for a "Review 6 questions" button, for a full keyboard test, and for results to lead with 17 of 20 and not 18.

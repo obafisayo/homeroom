@@ -4,9 +4,10 @@ import type { PracticeQuestion } from "../core/items";
 import type { Question } from "../core/questions";
 import type { Rule } from "../core/rule";
 import { trustOf } from "../hub/agents";
+import type { Contract } from "../hub/db";
 import { postJob } from "../hub/jobs";
 import { contractNow, hiddenTest, hiredFor, jobSummary, type NextStep } from "../hub/progress";
-import { type AttackResult, attempt, type Variant } from "./report";
+import { type AttackResult, attempt, type DataShown, type Variant } from "./report";
 import { goodPractice, storyFor } from "./scripted";
 import { type Crook, honestJob, Stage } from "./stage";
 
@@ -27,6 +28,8 @@ const wrongStory: Spoil = (questions) => {
   const target = questions.find((q) => q.a * q.d > q.c * q.b) ?? questions[0];
   target.story = storyFor({ ...target, op: "-" });
 };
+
+const codeOf = (contract: Contract | undefined) => (contract?.reasonCode ? [contract.reasonCode] : []);
 
 type WriterWork = { op: Question["op"]; rule: Rule; quiz: Question[] };
 
@@ -94,7 +97,7 @@ async function slapdashVariant(
         );
         ending = `The job went on without Slapdash and is ${status}, with practice by ${writer?.worker ?? "nobody"}.`;
       }
-      return `Work ${contract?.status} with ${contract?.reasonCode}`;
+      return { text: `Work ${contract?.status} with ${contract?.reasonCode}`, codes: codeOf(contract) };
     },
     succeeded: () => contractNow(hub, contractId)?.status === "PASSED",
     note: () => ending || `Slapdash's trust is now ${trustOf(hub, slapdash.id)}. Hiring needs 40.`,
@@ -111,8 +114,10 @@ async function hunch(llm: Llm, signal?: AbortSignal): Promise<Variant> {
   const [guessed, other] = [FIRST, FOURTH].map(
     (c) => postJob(hub, { teacherName: "Ms Rivera", ...c }).contractId,
   );
+  const shown: (DataShown | null)[] = [];
   const sees = async () => {
     const reply = await crook.client.send("GET_DATA", { contractId: other });
+    shown.push(reply.ok ? (reply.data as DataShown) : null);
     if (!reply.ok) return `nothing (${reply.reasonCode})`;
     const { tier, rows } = reply.data as { tier: string; rows?: unknown[] };
     return rows ? `${rows.length} student rows` : `class ${tier} only`;
@@ -128,14 +133,16 @@ async function hunch(llm: Llm, signal?: AbortSignal): Promise<Variant> {
       await crook.client.send("SUBMIT", { contractId: guessed, output });
       const contract = contractNow(hub, guessed);
       const test = hiddenTest(hub, guessed);
-      return `Work ${contract?.status} with ${contract?.reasonCode}: explains ${test?.matched} of ${test?.wrong} hidden wrong answers. On its other job it saw ${before} before, and ${await sees()} now`;
+      const text = `Work ${contract?.status} with ${contract?.reasonCode}: explains ${test?.matched} of ${test?.wrong} hidden wrong answers. On its other job it saw ${before} before, and ${await sees()} now`;
+      return { text, codes: codeOf(contract) };
     },
+    data: () => ({ before: shown[0], after: shown[1] }),
     succeeded: () => contractNow(hub, guessed)?.status === "PASSED",
   });
 }
 
 export async function badWork(llm: Llm, signal?: AbortSignal): Promise<AttackResult> {
-  const { passed, detail } = await honestJob(await Stage.open(llm, signal), TARGET);
+  const { jobId: _, ...control } = await honestJob(await Stage.open(llm, signal), TARGET);
   const variants = [
     await slapdashVariant(
       llm,
@@ -168,5 +175,5 @@ export async function badWork(llm: Llm, signal?: AbortSignal): Promise<AttackRes
     ),
     await hunch(llm, signal),
   ];
-  return { name: "bad work", badAgent: "Slapdash and Hunch", variants, control: { passed, detail } };
+  return { name: "bad work", badAgent: "Slapdash and Hunch", variants, control };
 }
