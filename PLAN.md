@@ -144,6 +144,7 @@ src/
     run.ts           starts a job, stops it, adds the visible pause
     http.ts          size limits and clear errors
     limits.ts        request rate limits
+    proxy.ts         reads the visitor's address and https from the host's proxy
     attack.ts        runs one attack for a visitor, in its own network
     results.ts       counts the measured results for the page
   app/               pages and API routes
@@ -482,9 +483,10 @@ Show counts such as "17 of 20", not only percentages. Include the model name and
 | `GET /api/state?after=seq` | Agents, job, contracts, new events. UI polls twice a second while agents work, else every 2 seconds. Never returns `ruleName` or `followsRule` |
 | `POST /api/control` | `pause`, `resume`, `stopAll`, `resumeAll`, `resetTrust`, `approve`, each with a reason. `stopAll` uses "Stopped by the teacher" if none is given; `note` adds a note afterwards, logged as `STOP_NOTE` |
 | `POST /api/attacks/[name]` | Runs one attack in its own database |
+| `GET /api/health` | For the host: passes if a network can be opened |
 | `POST /api/reset` | Fresh start for this visitor |
 
-Each visitor gets a random cookie and their own SQLite file, so judges cannot affect each other. Delete files older than 6 hours. Validate the cookie as a UUID before using it in a path. The hosted version runs in replay mode with no API key.
+Each visitor gets a random cookie and their own SQLite file, so judges cannot affect each other. Delete files older than 6 hours. Validate the cookie as a UUID before using it in a path. If a visitor's file was lost in a restart, they get a fresh network and not an error. The hosted version runs in replay mode with no API key.
 
 ### Screens
 1. **Job** (`/`): the class table with masked names, the job as a live line of steps, the finished questions, and an Approve button. After approval, show real names in the practice group.

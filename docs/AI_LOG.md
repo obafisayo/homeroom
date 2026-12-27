@@ -158,3 +158,16 @@ Tool: Claude Code (Claude Opus 5.6). One entry per phase. Only things that reall
 
 **What I changed or rejected**
 - To be filled in by the author.
+
+## Getting ready to deploy (27 Dec 2026)
+
+**What the AI did**
+- Added a health check, `railway.json` and a Node 22 pin. Tested a fresh clone on Node 22 with no key and an empty environment: install, 193 tests, build, demo and all three attacks passed.
+- Made a visitor whose file was lost in a restart start afresh, and made a job cut short by a restart say so.
+
+**What the AI got wrong**
+- Rate limits read `X-Forwarded-For`. Railway documents `X-Real-IP` as the visitor's address, so everyone could have shared one limit.
+- After a restart, a lost file gave the visitor an error on their next click.
+
+**What I changed or rejected**
+- To be filled in by the author.
