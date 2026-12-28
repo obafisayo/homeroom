@@ -126,7 +126,7 @@ function AgentRow({ agent }: { agent: NetworkAgent }) {
   return (
     <li className="grid gap-x-10 gap-y-5 border-t border-ink py-6 md:grid-cols-3">
       <div>
-        <h2 className="text-section font-bold">{name}</h2>
+        <h2 className="font-hand text-[25px] leading-8">{name}</h2>
         <p>{owner}</p>
         <p>{skills.map((skill) => JOB_TITLE[skill]).join(", ")}</p>
         <p className="mt-2">

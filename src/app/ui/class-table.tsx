@@ -13,11 +13,11 @@ export function ClassTable({ table, found }: { table: Table; found: boolean }) {
   const { questions, rows } = table;
   const seen = questions.filter((q) => !q.hidden).length;
   const edge = (index: number) => (index === seen ? "border-l-2 border-l-ink" : "");
-  const label = "sticky left-0 z-10 bg-paper px-3 text-left font-normal whitespace-nowrap";
+  const label = "sticky left-0 z-10 bg-white px-3 text-left font-normal whitespace-nowrap";
   return (
     <section aria-labelledby="class-title">
       <div className="mb-3 flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
-        <h2 id="class-title" className="text-section font-bold">
+        <h2 id="class-title" className="font-hand text-[25px] leading-8">
           Class answers
         </h2>
         <p className="text-note">
@@ -32,7 +32,7 @@ export function ClassTable({ table, found }: { table: Table; found: boolean }) {
         </p>
       </div>
       <section
-        className="squared relative overflow-x-auto border-y border-ink"
+        className="squared slip relative overflow-x-auto"
         // biome-ignore lint/a11y/noNoninteractiveTabindex: a scrolling area must be reachable by keyboard
         tabIndex={0}
         aria-label="Class answers table"

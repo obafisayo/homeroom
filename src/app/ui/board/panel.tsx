@@ -1,44 +1,58 @@
 "use client";
 
-import { type ReactNode, useEffect, useRef } from "react";
+import { type ReactNode, useEffect, useRef, useState } from "react";
 
-export type PanelName = "pin" | "rule" | "ask" | "invite" | "stress";
+export type PanelName = "pin" | "rule" | "ask" | "stress" | "invite";
 export const PANEL_TITLE: Record<PanelName, string> = {
   pin: "Pin a task",
   rule: "Test a rule",
   ask: "Ask an agent",
-  invite: "Invite an agent",
   stress: "Stress test",
+  invite: "Invite an agent",
 };
+const SLIDE_MS = 280;
 
-/** Opens beside the board, so nothing on the board is covered. On a phone it slides over the lower half. */
-export function Panel({
-  name,
-  close,
-  children,
-}: {
-  name: PanelName;
-  close: () => void;
-  children: ReactNode;
-}) {
+type Props = { name: PanelName | null; close: () => void; sides: Record<PanelName, ReactNode> };
+
+/** Slides in beside the board, so nothing on the board is covered. On a phone it rises over the lower half. */
+export function Panel({ name, close, sides }: Props) {
+  // Keeps the last panel on screen while it slides away.
+  const [shown, setShown] = useState(name);
   const title = useRef<HTMLHeadingElement>(null);
-  // biome-ignore lint/correctness/useExhaustiveDependencies: move the keyboard here each time another panel opens
-  useEffect(() => title.current?.focus(), [name]);
+  useEffect(() => {
+    if (name) return setShown(name);
+    const timer = setTimeout(() => setShown(null), SLIDE_MS);
+    return () => clearTimeout(timer);
+  }, [name]);
+  useEffect(() => {
+    if (shown) title.current?.focus({ preventScroll: true });
+  }, [shown]);
+  if (!shown) return null;
   return (
     <aside
       aria-labelledby="panel-title"
+      inert={!name}
       onKeyDown={(event) => event.key === "Escape" && close()}
-      className="fixed inset-x-0 bottom-[72px] z-30 max-h-[65dvh] shrink-0 overflow-y-auto border-t-2 border-ink bg-white p-5 md:static md:max-h-none md:w-[380px] md:border-l-2 md:border-t-0 md:border-metal"
+      className={`side ${name ? "" : "side-away"}`}
     >
-      <div className="mb-3 flex items-center justify-between">
-        <h2 id="panel-title" ref={title} tabIndex={-1} className="text-section font-bold outline-none">
-          {PANEL_TITLE[name]}
-        </h2>
-        <button type="button" className="link min-h-11 px-2" onClick={close}>
-          Close
-        </button>
+      <div className="side-sheet">
+        <div className="mb-3 flex items-center justify-between">
+          <h2
+            id="panel-title"
+            ref={title}
+            tabIndex={-1}
+            className="font-hand text-[25px] leading-8 outline-none"
+          >
+            {PANEL_TITLE[shown]}
+          </h2>
+          <button type="button" className="link min-h-11 px-2" onClick={close}>
+            Close
+          </button>
+        </div>
+        <div key={shown} className="appear">
+          {sides[shown]}
+        </div>
       </div>
-      {children}
     </aside>
   );
 }

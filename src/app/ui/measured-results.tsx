@@ -12,7 +12,7 @@ const day = (date: string) =>
 export function MeasuredResults({ results: r }: { results: Measured }) {
   return (
     <section aria-labelledby="measured" className="mt-14 border-t border-ink pt-6">
-      <h2 id="measured" className="text-section font-bold">
+      <h2 id="measured" className="font-hand text-[25px] leading-8">
         Measured results
       </h2>
       <p className="max-w-[46em]">

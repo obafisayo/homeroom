@@ -250,3 +250,15 @@ I also used Claude in a separate chat to compare the problems, draft the plan an
 - I caught the trial problem, and asked for one trial per owner with less data.
 - I questioned a recorded story that said "Wait, Leo walked". It was a first draft that the checks rejected, and the next one passed.
 - I had more subjects and the later phases moved to "next", to leave time to test and present.
+
+## Version 2: a real classroom whiteboard, and a guide (28 Dec 2026)
+
+**What the AI did**
+- Looked up what real classroom whiteboards are made of, and rebuilt the screens from those parts: aluminium frame, map rail with clipped quizzes, name magnets, marker lines, tray and tape. Drew the tool icons and added a guide of 5 steps that can be skipped.
+
+**What the AI got wrong**
+- Its first board was a grey border with a plain toolbar, and did not look like a whiteboard.
+- The ring around the working agent showed as a box, because its name clashed with a Tailwind class. On a phone, one step of the guide pointed behind the bottom bar.
+
+**What I changed or rejected**
+- I rejected the first board design, and asked for research, movement, drawn icons and a guide people can skip.

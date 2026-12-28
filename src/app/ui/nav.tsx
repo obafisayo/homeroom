@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
+import { PAGE_ICON } from "./board/icons";
 
 const PAGES = [
   { href: "/", name: "Job" },
@@ -19,8 +20,9 @@ function Links({ className, onPick }: { className: string; onPick?: () => void }
         href={href}
         onClick={onPick}
         aria-current={here === href ? "page" : undefined}
-        className={`flex min-h-11 items-center ${className} ${here === href ? "font-bold underline decoration-2 underline-offset-8" : "text-action"}`}
+        className={`flex min-h-11 items-center gap-2 ${className} ${here === href ? "font-bold underline decoration-2 underline-offset-8" : "text-action"}`}
       >
+        {PAGE_ICON[href]}
         {name}
       </Link>
     </li>

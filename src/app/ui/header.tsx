@@ -34,7 +34,7 @@ function StopButton() {
   };
   return (
     <div className="text-right">
-      <button type="button" className="button button-stop whitespace-nowrap" onClick={stop}>
+      <button type="button" data-tour="stop" className="button button-stop whitespace-nowrap" onClick={stop}>
         <span aria-live="polite">{stopping ? "Stopping..." : "Stop everything"}</span>
       </button>
       {problem && (
@@ -48,7 +48,7 @@ function StopButton() {
 
 export function Header() {
   return (
-    <header className="relative border-b border-line">
+    <header className="relative border-b border-line bg-wall md:border-0">
       <div className="mx-auto flex min-h-[68px] max-w-[1216px] items-center justify-between px-4 md:px-8">
         <div className="flex items-center gap-10">
           <p className="text-section font-bold">Homeroom</p>

@@ -4,7 +4,7 @@
 
 @layer base {
   body {
-    @apply bg-paper font-sans text-body text-ink antialiased;
+    @apply bg-wall font-sans text-body text-ink antialiased;
   }
   table {
     font-variant-numeric: tabular-nums;
@@ -45,23 +45,310 @@
     @apply font-bold text-action underline underline-offset-4;
   }
 
+  /* Porcelain on steel: nearly white, with the light of a window lying across it. */
+  main {
+    @apply bg-paper;
+  }
+  .frame,
+  main:not(:has(.board)) {
+    background:
+      linear-gradient(
+        112deg,
+        transparent 22%,
+        rgb(255 255 255 / 0.95) 30% 37%,
+        transparent 45% 51%,
+        #fff 54% 57%,
+        transparent 62%
+      ),
+      #f3f7f7;
+  }
+
+  @media (max-width: 767px) {
+    .frame,
+    main:not(:has(.board)) {
+      background: #f3f7f7;
+    }
+    main {
+      background: #f3f7f7;
+    }
+    /* Clear of the bar with Stop on it, so the guide never points behind it. */
+    [data-tour] {
+      scroll-margin: 16px 0 100px;
+    }
+  }
+
   /* The board fills the window under the header. On a phone it is an ordinary page. */
   @media (min-width: 768px) {
     main:has(.board) {
-      @apply flex max-w-none flex-col p-0;
+      @apply flex max-w-none flex-col bg-transparent px-4 pb-3 pt-0;
       height: calc(100dvh - 69px);
     }
     body:has(.board) > header > div {
       @apply max-w-none px-5;
     }
     main:has(.board) > #stopped {
-      @apply m-3 mb-2 p-3;
+      @apply m-0 mb-2 bg-paper p-3;
+    }
+    /* Four greys on four sides give the mitred corners of a real aluminium frame. */
+    .frame,
+    main:not(:has(.board)) {
+      border: 13px solid;
+      border-color: #e9ecef #b4bbc2 #a3abb3 #cdd3d8;
+      box-shadow:
+        inset 0 0 0 1px #8d96a0,
+        inset 0 5px 9px -3px rgb(20 33 61 / 0.28),
+        0 10px 18px -8px rgb(20 33 61 / 0.4);
+    }
+    .board .frame {
+      border-bottom-width: 0;
+      box-shadow:
+        inset 0 0 0 1px #8d96a0,
+        inset 0 5px 9px -3px rgb(20 33 61 / 0.28);
+    }
+    main:not(:has(.board)) {
+      margin-bottom: 40px;
     }
   }
 
-  /* Tape over what an agent is never sent. */
+  /* The rail along the top of a classroom board, where paper is clipped. */
+  .rail {
+    @apply absolute inset-x-0 top-0 h-[22px];
+    background: linear-gradient(#f4f6f7, #cfd5da 30%, #b9c0c7 52%, #dfe3e6 60%, #aab2ba);
+    box-shadow: 0 2px 3px rgb(20 33 61 / 0.25);
+  }
+  .paper {
+    @apply relative flex shrink-0 flex-col items-start justify-start bg-white px-4 pt-[34px] text-left;
+    transform-origin: 50% 8px;
+    box-shadow:
+      0 0 0 1px #d5dbe3,
+      0 8px 12px -6px rgb(20 33 61 / 0.38);
+    transition:
+      transform 220ms ease,
+      box-shadow 220ms ease;
+  }
+  button.paper:hover {
+    transform: rotate(-1.2deg);
+  }
+  .paper-chosen {
+    box-shadow:
+      0 0 0 3px #14213d,
+      0 12px 16px -7px rgb(20 33 61 / 0.5);
+  }
+  .paper-waiting {
+    @apply bg-[#EEF2F4] text-quiet;
+  }
+  .paper-place {
+    @apply mt-[30px] flex shrink-0 flex-col items-center justify-center border-2 border-dashed border-[#7C8AA5] font-bold text-action;
+    transition: background-color 160ms ease;
+  }
+  .paper-place:hover {
+    @apply bg-white;
+  }
+  .clip {
+    @apply absolute left-1/2 top-[-3px] z-10 h-[25px] w-[52px] -translate-x-1/2 rounded-b;
+    background: linear-gradient(#5b6572, #2f3742);
+    box-shadow: 0 2px 3px rgb(20 33 61 / 0.4);
+  }
+  .clip span {
+    @apply absolute left-2 right-2 top-[6px] h-[3px] rounded bg-[#aab2ba];
+  }
+
+  /* A name magnet: a white face on a dark rubber edge. */
+  .magnet {
+    @apply flex h-full w-full items-center gap-2 rounded-[10px] bg-white px-3;
+    border: 2px solid #14213d;
+    box-shadow:
+      0 3px 0 #14213d,
+      0 9px 9px -5px rgb(20 33 61 / 0.45);
+    transition:
+      transform 160ms ease,
+      box-shadow 160ms ease;
+  }
+  .magnet:not(:disabled):hover {
+    transform: translateY(-3px);
+    box-shadow:
+      0 3px 0 #14213d,
+      0 14px 12px -6px rgb(20 33 61 / 0.45);
+  }
+  .magnet:not(:disabled):active {
+    transform: translateY(2px);
+    box-shadow: 0 1px 0 #14213d;
+  }
+  .magnet-off {
+    @apply border-dashed border-[#7C8AA5] bg-[#EEF2F4] text-quiet;
+    box-shadow: none;
+  }
+  .magnet-seen {
+    @apply bg-ink text-white;
+  }
+  .circled {
+    @apply pointer-events-none absolute -left-[8px] -top-[8px] z-10 h-[86px] w-[158px];
+    fill: none;
+    stroke: #1f4fbf;
+    stroke-width: 3.5;
+    stroke-linecap: round;
+  }
+  .circled path {
+    stroke-dasharray: 1;
+    animation: ink 2600ms ease-in-out infinite;
+  }
+  .gain {
+    @apply pointer-events-none absolute -top-7 right-1 z-20 font-hand text-[27px];
+    animation: gain 2200ms ease-out both;
+  }
+
+  /* The tray, and the things that stand on it. */
+  .tray {
+    background: linear-gradient(#8d96a0, #eef0f2 5px, #d5dade 60%, #b4bbc2);
+    box-shadow: 0 10px 18px -8px rgb(20 33 61 / 0.4);
+  }
+  .tool {
+    @apply flex min-w-[100px] flex-col items-center px-2 pb-2 pt-1 text-note;
+  }
+  .tool svg {
+    filter: drop-shadow(0 3px 2px rgb(20 33 61 / 0.3));
+    transition:
+      transform 220ms cubic-bezier(0.3, 1.6, 0.6, 1),
+      filter 220ms ease;
+  }
+  .tool:hover svg {
+    transform: translateY(-6px) rotate(-3deg);
+  }
+  .tool[aria-pressed="true"] {
+    @apply font-bold;
+  }
+  .tool[aria-pressed="true"] svg {
+    transform: translateY(-11px) scale(1.08);
+    filter: drop-shadow(0 11px 5px rgb(20 33 61 / 0.35));
+  }
+
+  /* Areas on the board are marked off with tape, as teachers do. */
+  .tape-line {
+    background: linear-gradient(90deg, #2d5a8c, #35669c 40%, #2d5a8c) no-repeat 0 0 / 100% 7px;
+  }
+  /* Masking tape over what an agent is never sent. The ends are torn. */
   .taped {
-    background: repeating-linear-gradient(135deg, #d3d8df 0 10px, #e8ebef 10px 20px);
+    background: repeating-linear-gradient(93deg, rgb(255 255 255 / 0.25) 0 2px, transparent 2px 9px), #cfd9e2;
+    clip-path: polygon(
+      0 0,
+      100% 0,
+      99.3% 14%,
+      100% 27%,
+      99.1% 41%,
+      99.8% 56%,
+      99% 70%,
+      99.9% 84%,
+      99.2% 100%,
+      0.8% 100%,
+      0 86%,
+      0.9% 71%,
+      0.1% 57%,
+      1% 42%,
+      0.2% 28%,
+      0.9% 13%
+    );
+  }
+  .slip {
+    @apply bg-white;
+    box-shadow:
+      0 0 0 1px #d5dbe3,
+      0 8px 12px -7px rgb(20 33 61 / 0.35);
+  }
+  .slip-magnet {
+    @apply relative;
+    transform: rotate(1.5deg);
+  }
+  .slip-magnet::before {
+    @apply absolute left-1/2 top-[-12px] h-7 w-7 -translate-x-1/2 rounded-full bg-action;
+    content: "";
+    box-shadow:
+      inset 0 4px 4px rgb(255 255 255 / 0.4),
+      0 4px 4px rgb(20 33 61 / 0.4);
+  }
+  .stamp {
+    @apply my-3 w-fit border-[3px] border-current px-3 py-0.5 text-section font-bold;
+    transform: rotate(-4deg);
+    animation: stamp 420ms cubic-bezier(0.2, 0.8, 0.3, 1) both;
+  }
+
+  /* The panel is a sheet that slides out beside the board, or up from below on a phone. */
+  .side {
+    @apply fixed inset-x-0 bottom-[72px] z-30 max-h-[65dvh] overflow-y-auto border-t-2 border-ink bg-white;
+    animation: rise 280ms cubic-bezier(0.2, 0.8, 0.2, 1);
+    transition: transform 280ms ease;
+  }
+  .side-away {
+    transform: translateY(110%);
+  }
+  .side-sheet {
+    @apply p-5;
+  }
+  @media (min-width: 768px) {
+    .side {
+      @apply static max-h-none shrink-0 overflow-x-hidden border-0;
+      width: 384px;
+      box-shadow: -8px 0 14px -8px rgb(20 33 61 / 0.35);
+      animation-name: open-side;
+      transition: width 280ms ease;
+    }
+    .side-away {
+      width: 0;
+      transform: none;
+    }
+    .side-sheet {
+      width: 384px;
+    }
+  }
+
+  /* Changing what the board shows wipes it, and the new view appears behind the eraser. */
+  .wipe {
+    @apply relative;
+  }
+  .wipe-new {
+    animation: reveal 850ms cubic-bezier(0.45, 0.1, 0.4, 1);
+  }
+  .wipe-eraser {
+    @apply pointer-events-none absolute inset-x-0 top-0 h-[420px] overflow-hidden opacity-0;
+    animation: eraser-shown 850ms linear;
+  }
+  .wipe-eraser svg {
+    @apply absolute left-0 top-0;
+    animation:
+      eraser-across 850ms cubic-bezier(0.45, 0.1, 0.4, 1),
+      eraser-scrub 212ms ease-in-out 4 alternate;
+  }
+
+  .ink-line {
+    stroke-dasharray: 1;
+    animation: ink 700ms ease-in-out;
+  }
+  .appear {
+    animation: appear 320ms ease-out both;
+  }
+  .appear-late {
+    animation-delay: 560ms;
+  }
+  .paper-drop {
+    animation: drop 900ms cubic-bezier(0.3, 0.7, 0.3, 1);
+  }
+  .write-on {
+    animation: reveal 1100ms 250ms ease-in-out both;
+  }
+
+  .tour-light {
+    @apply pointer-events-none fixed z-40 rounded-lg;
+    box-shadow:
+      0 0 0 3px #fff,
+      0 0 0 200vmax rgb(20 33 61 / 0.62);
+    transition: all 380ms cubic-bezier(0.3, 0.8, 0.3, 1);
+  }
+  .tour-card {
+    @apply fixed z-50 w-[min(400px,calc(100vw-24px))] bg-white p-6;
+    border-top: 8px solid #35669c;
+    box-shadow: 0 18px 34px -10px rgb(20 33 61 / 0.6);
+    transition:
+      top 380ms cubic-bezier(0.3, 0.8, 0.3, 1),
+      left 380ms cubic-bezier(0.3, 0.8, 0.3, 1);
   }
 
   /* Squared paper, behind the class table only. */
@@ -92,9 +379,106 @@
   }
 }
 
+@keyframes ink {
+  from {
+    stroke-dashoffset: 1;
+  }
+}
+@keyframes appear {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes drop {
+  from {
+    transform: translateY(-150px);
+  }
+  45% {
+    transform: rotate(3.5deg);
+  }
+  68% {
+    transform: rotate(-2deg);
+  }
+  86% {
+    transform: rotate(0.8deg);
+  }
+}
+@keyframes gain {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+  18%,
+  75% {
+    opacity: 1;
+    transform: none;
+  }
+  to {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+}
+@keyframes stamp {
+  from {
+    opacity: 0;
+    transform: rotate(-12deg) scale(2.4);
+  }
+  60% {
+    opacity: 1;
+    transform: rotate(-4deg) scale(0.92);
+  }
+}
+@keyframes rise {
+  from {
+    transform: translateY(100%);
+  }
+}
+@keyframes open-side {
+  from {
+    width: 0;
+  }
+}
+@keyframes reveal {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+@keyframes eraser-shown {
+  0%,
+  92% {
+    opacity: 1;
+  }
+}
+@keyframes eraser-across {
+  from {
+    left: 0;
+  }
+  to {
+    left: 100%;
+  }
+}
+@keyframes eraser-scrub {
+  from {
+    top: 0;
+  }
+  to {
+    top: 270px;
+  }
+}
+
+/* Everything still works with no movement at all. */
 @media (prefers-reduced-motion: reduce) {
-  .drawn,
-  .settled {
-    animation: none;
+  *,
+  *::before,
+  *::after {
+    /* biome-ignore lint/complexity/noImportantStyles: it must win over every animation above */
+    animation: none !important;
+    /* biome-ignore lint/complexity/noImportantStyles: it must win over every animation above */
+    transition: none !important;
+    /* biome-ignore lint/complexity/noImportantStyles: it must win over every animation above */
+    scroll-behavior: auto !important;
   }
 }

@@ -11,7 +11,7 @@ export function Leftovers({ mistake }: { mistake: Mistake }) {
   const unexplained = leftovers.length - slips;
   return (
     <section aria-labelledby="left-title" className="mb-10">
-      <h2 id="left-title" className="text-section font-bold">
+      <h2 id="left-title" className="font-hand text-[25px] leading-8">
         {leftovers.length} wrong answers this mistake does not explain
       </h2>
       <p className="mt-2 max-w-[46em]">

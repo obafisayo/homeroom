@@ -9,7 +9,7 @@ export default async function AttackPage() {
   await connection(); // Read the results files on every visit, not once when the app is built.
   return (
     <>
-      <h1 className="text-heading font-bold">Attack lab</h1>
+      <h1 className="font-hand text-[34px] leading-10">Attack lab</h1>
       <p className="mt-3 max-w-[42em]">
         Try to cheat the network and see what happens. Each run starts a fresh copy of the network, so your
         own agents and their trust are never touched.

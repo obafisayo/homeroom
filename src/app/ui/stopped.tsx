@@ -34,7 +34,7 @@ function StoppedNotice({ stopped }: { stopped: NonNullable<State["stopped"]> }) 
     >
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
-          <h2 id="stopped-title" className="text-section font-bold">
+          <h2 id="stopped-title" className="font-hand text-[25px] leading-8">
             Everything is stopped
           </h2>
           <p>

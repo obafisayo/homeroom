@@ -16,7 +16,7 @@ export function Mistake({ mistake, finder, studentTotal, drawIt, ask }: Props) {
   const { working } = example;
   return (
     <>
-      <h1 className="text-heading font-bold">
+      <h1 className="font-hand text-[34px] leading-10">
         {studentCount} of {studentTotal} students share one mistake
       </h1>
       {working && <p className="mt-4">This is how they work it out:</p>}

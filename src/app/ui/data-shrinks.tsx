@@ -4,7 +4,7 @@ import { explain, VERDICT } from "./attack-words";
 import { Fraction, Sum } from "./fraction";
 
 export function Rows({ questions, rows }: Pick<DataShown, "questions" | "rows">) {
-  const label = "sticky left-0 bg-paper pr-3 text-left font-normal whitespace-nowrap";
+  const label = "sticky left-0 bg-white pr-3 text-left font-normal whitespace-nowrap";
   return (
     <section
       className="relative mt-3 max-h-[430px] overflow-auto border-y border-ink"

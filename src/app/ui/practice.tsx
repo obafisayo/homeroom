@@ -48,7 +48,7 @@ export function Practice({ job, stopped, ask }: { job: JobView; stopped: boolean
       className="scroll-mt-6 outline-none"
     >
       <div className="flex items-baseline justify-between gap-4">
-        <h2 id="practice-title" className="text-section font-bold">
+        <h2 id="practice-title" className="font-hand text-[25px] leading-8">
           Practice questions
         </h2>
         {practice.length > 0 && (

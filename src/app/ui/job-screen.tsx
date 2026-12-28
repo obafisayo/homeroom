@@ -1,18 +1,22 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import type { Skill } from "@/core/schemas";
 import type { JobView } from "@/hub/view";
 import { AskPanel, canAnswer } from "./board/ask-panel";
 import { Board } from "./board/board";
-import { Evidence, Stamps } from "./board/evidence";
+import { Evidence } from "./board/evidence";
 import { InvitePanel } from "./board/invite-panel";
 import { LensPicker, LensView } from "./board/lens";
 import type { PanelName } from "./board/panel";
 import { PinPanel } from "./board/pin-panel";
 import { RulePanel } from "./board/rule-panel";
+import { Stamps } from "./board/stamps";
+import { Start } from "./board/start";
 import { StressPanel } from "./board/stress-panel";
+import { Tour, useTour } from "./board/tour";
 import { PhoneTools } from "./board/tray";
+import { Wipe } from "./board/wipe";
 import { ClassTable } from "./class-table";
 import { Leftovers } from "./leftovers";
 import { Mistake } from "./mistake";
@@ -38,30 +42,18 @@ function NoMistakeYet({ job }: { job: JobView }) {
           ];
   return (
     <>
-      <h1 className="text-heading font-bold">{title}</h1>
+      <h1 className="font-hand text-[34px] leading-10">{title}</h1>
       <p className="mt-3 max-w-[36em]">{text}</p>
     </>
   );
 }
 
-const Start = ({ open }: { open: () => void }) => (
-  <div className="mt-10 max-w-[38em]">
-    <h1 className="text-heading font-bold">What mistake is this class making?</h1>
-    <p className="mt-3">
-      30 students took a quiz of 12 questions. Pin it here. Agents from different owners will find the mistake
-      they share, write practice for it and check it. The network chooses the agents, and code checks their
-      work.
-    </p>
-    <button type="button" className="button mt-5" onClick={open}>
-      Pin your first task
-    </button>
-  </div>
-);
-
 export function JobScreen() {
   const [picked, setPicked] = useState<string | null>(null);
   const { data: state, error } = useNetwork(picked);
   const [viewer, setViewer] = useState<string | null>(null);
+  const lensArea = useRef<HTMLDivElement>(null);
+  const tour = useTour();
   const [panel, setPanel] = useState<PanelName | null>(null);
   const [asking, setAsking] = useState<string | null>(null);
   const job = state?.job ?? null;
@@ -81,7 +73,7 @@ export function JobScreen() {
     setAsking(canAnswer(job).findLast((member) => member.skill === skill)?.contractId ?? null);
     setPanel("ask");
   };
-  const side = {
+  const sides = {
     pin: <PinPanel state={state} />,
     rule: <RulePanel key={job?.id} job={job} />,
     ask: <AskPanel state={state} job={job} chosen={asking} choose={setAsking} />,
@@ -96,15 +88,34 @@ export function JobScreen() {
           {error.message} This page may be out of date.
         </p>
       )}
-      <Board panel={panel} openPanel={setPanel} side={panel && side[panel]}>
-        <PhoneTools openPanel={setPanel} />
-        {job && <LensPicker agents={state.board.agents} viewer={viewer} choose={setViewer} />}
-        <Evidence state={state} chosen={job?.id ?? null} pick={setPicked} />
-        {!job && state.queue.length === 0 && <Start open={() => setPanel("pin")} />}
+      {tour.open && <Tour state={state} close={tour.close} />}
+      <Board panel={panel} openPanel={setPanel} showGuide={tour.show} sides={sides}>
+        <PhoneTools panel={panel} openPanel={setPanel} showGuide={tour.show} />
+        <Evidence
+          state={state}
+          chosen={job?.id ?? null}
+          pick={setPicked}
+          viewer={viewer}
+          look={(agentId) => {
+            setViewer(agentId);
+            if (agentId) lensArea.current?.scrollIntoView({ block: "start" });
+          }}
+          openPin={() => setPanel("pin")}
+        />
+        {!job && state.queue.length === 0 && <Start open={() => setPanel("pin")} showGuide={tour.show} />}
         <Stamps stamps={state.stamps} />
-        {job && viewer && <LensView jobId={job.id} agentId={viewer} />}
+        {job && (
+          <div ref={lensArea} className="tape-line mt-8 scroll-mt-4 pt-8">
+            <LensPicker agents={state.board.agents} viewer={viewer} choose={setViewer} />
+          </div>
+        )}
+        {job && viewer && (
+          <Wipe view={`${job.id} ${viewer}`}>
+            <LensView jobId={job.id} agentId={viewer} />
+          </Wipe>
+        )}
         {job && !viewer && (
-          <div className="mt-8 border-t-2 border-ink pt-8">
+          <Wipe view={job.id}>
             <div className="grid gap-x-12 gap-y-8 xl:grid-cols-[minmax(0,1fr)_380px]">
               <div>
                 {mistake ? (
@@ -138,7 +149,7 @@ export function JobScreen() {
             <div className="mt-6">
               <Practice job={job} ask={() => askAbout("write_practice")} stopped={state.stopped !== null} />
             </div>
-          </div>
+          </Wipe>
         )}
       </Board>
     </>

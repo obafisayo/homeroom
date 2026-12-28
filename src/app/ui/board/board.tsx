@@ -7,31 +7,28 @@ import { Tray } from "./tray";
 type Props = {
   panel: PanelName | null;
   openPanel: (name: PanelName | null) => void;
-  /** What the open panel shows. */
-  side: ReactNode;
+  showGuide: () => void;
+  /** What each panel shows. */
+  sides: Record<PanelName, ReactNode>;
   children: ReactNode;
 };
 
-/** The whiteboard: an ordinary page in a metal frame, with the tools on the ledge below. */
-export function Board({ panel, openPanel, side, children }: Props) {
+/** The whiteboard: a shiny surface in a metal frame, with the tray fixed along the bottom. */
+export function Board({ panel, openPanel, showGuide, sides, children }: Props) {
   return (
-    <div className="board flex min-h-0 grow flex-col md:border-[10px] md:border-b-0 md:border-metal">
-      <div className="flex min-h-0 grow">
+    <div className="board flex min-h-0 grow flex-col">
+      <div className="frame flex min-h-0 grow">
         <section
           aria-label="Whiteboard"
           // biome-ignore lint/a11y/noNoninteractiveTabindex: a scrolling area must be reachable by keyboard
           tabIndex={0}
-          className="relative min-w-0 grow md:overflow-y-auto md:p-8"
+          className="relative min-w-0 grow scroll-smooth md:overflow-y-auto md:overflow-x-hidden md:px-8 md:pb-12"
         >
           {children}
         </section>
-        {panel && (
-          <Panel name={panel} close={() => openPanel(null)}>
-            {side}
-          </Panel>
-        )}
+        <Panel name={panel} close={() => openPanel(null)} sides={sides} />
       </div>
-      <Tray panel={panel} openPanel={openPanel} />
+      <Tray panel={panel} openPanel={openPanel} showGuide={showGuide} />
     </div>
   );
 }

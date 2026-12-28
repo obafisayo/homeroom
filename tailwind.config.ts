@@ -5,7 +5,8 @@ const config: Config = {
   theme: {
     extend: {
       colors: {
-        paper: "#FCFDFE", // The whiteboard.
+        paper: "#F9FBFB", // The whiteboard.
+        wall: "#DCE6E3", // The painted classroom wall behind it.
         ink: "#14213D",
         quiet: "#4A5875",
         line: "#CBD4E3",
@@ -17,8 +18,8 @@ const config: Config = {
       },
       fontFamily: {
         sans: ['"Atkinson Hyperlegible"', "system-ui", "sans-serif"],
-        // Only ever the teacher's own writing.
-        hand: ['"Bradley Hand"', '"Segoe Print"', '"Comic Sans MS"', "cursive"],
+        // Marker writing: headings on the board and the teacher's own words. Fonts every system already has.
+        hand: ['"Marker Felt"', '"Segoe Print"', '"Ink Free"', '"Comic Sans MS"', "casual", "cursive"],
       },
       fontSize: {
         note: ["15px", "22px"],

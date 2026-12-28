@@ -15,8 +15,8 @@ type PickerProps = {
 
 export function LensPicker({ agents, viewer, choose }: PickerProps) {
   return (
-    <label className="mb-5 flex w-fit items-center gap-3">
-      <strong>View board as</strong>
+    <label data-tour="lens" className="mb-6 flex w-fit flex-wrap items-center gap-x-3 gap-y-1">
+      <span className="font-hand text-[23px]">View board as</span>
       <select
         value={viewer ?? ""}
         onChange={(event) => choose(event.target.value || null)}
@@ -35,8 +35,8 @@ export function LensPicker({ agents, viewer, choose }: PickerProps) {
 
 /** Tape over something this agent is never sent. */
 const Covered = ({ children }: { children: ReactNode }) => (
-  <p className="taped my-3 flex min-h-16 items-center justify-center border-2 border-ink px-4 py-3 text-center">
-    <span className="bg-white px-3 py-1 font-bold">{children}</span>
+  <p className="taped my-4 flex min-h-16 items-center justify-center px-6 py-3 text-center font-bold">
+    {children}
   </p>
 );
 
@@ -54,11 +54,13 @@ function Diagnoser({ lens }: { lens: Extract<Lens, { kind: "diagnoser" }> }) {
       {!data ? (
         <Covered>{name} cannot see any student data now</Covered>
       ) : data.rows ? (
-        <Rows questions={data.questions} rows={data.rows} />
+        <div className="slip mt-2 px-4 pb-1">
+          <Rows questions={data.questions} rows={data.rows} />
+        </div>
       ) : (
         <>
           <p>Its trust is below 40, so the student rows are gone.</p>
-          <div className="max-w-[420px]">
+          <div className="slip mt-2 max-w-[440px] px-4 pb-1">
             <Totals questions={data.questions} totals={data.totals} />
           </div>
         </>
@@ -117,8 +119,8 @@ export function LensView({ jobId, agentId }: { jobId: string; agentId: string })
   if (!lens) return <p className="mt-8">{error ? error.message : "Looking through its eyes."}</p>;
   const { name, trust, kind } = lens;
   return (
-    <section aria-labelledby="lens-title" className="mt-8 border-t-2 border-ink pt-8">
-      <h2 id="lens-title" className="text-heading font-bold">
+    <section aria-labelledby="lens-title">
+      <h2 id="lens-title" className="font-hand text-[34px] leading-10">
         What {name} sees
       </h2>
       <p className="mt-1">

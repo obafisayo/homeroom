@@ -84,7 +84,7 @@ function AttackSection({ id, title, about }: (typeof ATTACKS)[number]) {
     <section aria-labelledby={id} className="mt-10 border-t border-ink pt-6">
       <div className="flex flex-wrap items-center justify-between gap-x-8 gap-y-3">
         <div>
-          <h2 id={id} className="text-section font-bold">
+          <h2 id={id} className="font-hand text-[25px] leading-8">
             {title}
           </h2>
           <p className="max-w-[40em]">{about}</p>
