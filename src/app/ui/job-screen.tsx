@@ -119,7 +119,7 @@ export function JobScreen() {
         {!job && state.queue.length === 0 && <Start open={() => setPanel("pin")} showGuide={tour.show} />}
         <Stamps stamps={state.stamps} />
         {job && (
-          <div ref={lensArea} className="tape-line mt-8 scroll-mt-4 pt-8">
+          <div ref={lensArea} className="mt-6 scroll-mt-4">
             <LensPicker agents={state.board.agents} viewer={viewer} choose={setViewer} />
           </div>
         )}
