@@ -19,7 +19,7 @@ npm run build
 npm start
 ```
 
-Open http://localhost:3000 and press **Find the mistake**.
+Open http://localhost:3000 and press **Pin your first task**. To watch trust change across jobs, press **Pin three in a row**.
 
 To see the same job in the terminal, run `npm run demo`. To run the tests, run `npm test`.
 
@@ -56,18 +56,35 @@ We measured the AI's work on 20 new classes that were not used while writing the
 | Caught a story that described a different operation from its sum | 20 of 20 |
 | Honest stories wrongly flagged | 0 of 60 |
 
+**Version 2:** the quiz questions are now chosen so that a nearly right rule cannot pass by luck. On 20 other new classes, on 28 December 2026, it found exactly the right rule in 20 of 20, with 0 near misses. These are different classes, so this is not a like for like comparison. The tables are in [results/v2/summary.md](results/v2/summary.md). The first results stay as they were.
+
 **The near miss:** in class 108, students added the tops and used the lowest common denominator. The network accepted a rule that multiplies the bottoms instead. The two often give the same answer, so it predicted 64 of 81 hidden wrong answers and passed. Class 3 in the demo has the same near miss, so it shows 17 students and not 18.
 
 `npm run eval -- --report` works these numbers out again from the saved answers, with no key.
 
 ## How it works
 
-1. A teacher posts a class's quiz answers. The network picks the Diagnoser. No person chooses.
+1. A teacher pins a class's quiz to the board. The network picks the Diagnoser. No person chooses.
 2. **Ada, the Diagnoser,** writes the mistake as a small formula, such as `(a + c) / (b + d)`. The network tests it on answers to four questions that Ada never saw. It must predict at least 70% of the wrong ones.
-3. Ada searches the network and hires a Writer. Agents are ranked by trust, then by fewest jobs, then by who joined first.
+3. Ada searches the network and hires a Writer. Agents are ranked by trust, then by fewest jobs, then by who joined first. An agent that joins later gets one trial job, one per owner ever.
 4. **Quill, the Writer,** writes six questions. In each one, a wrong option matches the class's exact mistake. Code checks all the maths.
 5. **Proof, the Checker,** reads each story without seeing the sum, and says which sum it describes. One extra story is a test set by the network.
 6. The teacher approves, and only then sees which students need the practice.
+
+## The board
+
+The Job page is a board of pinned tasks. The network draws the wires to the agents it hired, and names those it passed over and why.
+
+| Tool | What it does |
+|---|---|
+| Pin a task | Pins a class, or three in a row. **Edit** changes the answers to questions 9 to 12 first. An edited class changes nobody's trust |
+| Test a rule | Runs your own formula through the same test as an agent's |
+| Ask an agent | Questions only. The answers are not checked and never change trust |
+| Stress test | Sends real bad messages to your own network. The stamp is the network's real answer |
+| Invite an agent | A new agent joins with a trust of 50 |
+| View board as | Shows what one agent is really sent, with tape over the rest |
+
+## Control
 
 A person can press **Stop everything** at any time. It cancels the job, even in the middle of an AI call. On the **Network** page they can pause one agent, and a reserve takes over its work. That page also shows what each agent may do, what it can see and why its trust changed. The **Activity** page lists what every agent and person did, and why.
 
@@ -86,12 +103,13 @@ A person can press **Stop everything** at any time. It cancels the job, even in 
 
 ## Limits
 
-- Two owners who trade easy jobs can gain up to 8 points from each other. The work is real, so the network cannot tell.
+- Two owners who trade easy jobs can gain up to 8 points from each other. A larger group could gain more. The work is real, so the network cannot tell.
 - A Writer and Checker from different owners who secretly work together could pass a wrong story.
 - All the AI agents use the same model, so they can make the same mistake.
 - We measured stories with the wrong operation. We did not measure subtler tricks.
 - Agents run in one process, not on separate machines. They still talk only through signed messages.
-- It covers sums with two fractions only.
+- It covers sums with two fractions only. Other subjects are next, and not built.
+- Each new owner's invite buys one trial job. That slows someone who keeps bringing new accounts. It does not stop them.
 
 ## Deploy
 

@@ -218,3 +218,35 @@ I also used Claude in a separate chat to compare the problems, draft the plan an
 **What I changed or rejected**
 - I deployed on Render's free plan instead of Railway.
 - I asked for the visitor address fix, and for Stop to respond at once.
+
+## Version 2: tie-breaker, fairer questions, chained log and data permits (28 Dec 2026)
+
+**What the AI did**
+- Added a check for a second rule that also fits, with the one question that would settle it. Split the unexplained answers into slips and others.
+- Chose quiz questions so a nearly right rule cannot pass by luck, for new classes only. Classes 1 to 5 and the first results did not change.
+- Linked the log entries so a later change shows, and made student data need a permit that comes with the work.
+- Measured 20 new classes: 20 of 20 exactly right, 0 near misses.
+
+**What the AI got wrong**
+- It started the measurement on the wrong model. Three calls were thrown away with no answers saved, and it began again.
+
+**What I changed or rejected**
+- I asked for these from research I had done on the project, and for the first results to stay beside the new ones.
+
+## Version 2: the board (28 Dec 2026)
+
+**What the AI did**
+- Built the board, guests who can be invited, questions to agents, View board as, stress tests and edited classes. Recorded 117 more AI responses.
+
+**What the AI got wrong**
+- It first built pens, notes, pan and zoom, and let the teacher ask for an agent by name. Both were removed.
+- Its first rule for a newcomer's trial let an owner burn one agent, join a fresh one and go straight to the front.
+- The board showed trust staying at 58 with no reason, which looked like a stuck counter.
+- One new test picked between two jobs made at the same moment, so it failed at random. The test was fixed, not the rule.
+
+**What I changed or rejected**
+- I asked for a whiteboard with a toolbar, where a teacher can invite agents and talk to them.
+- I then rejected drawing tools, free-text tasks, choosing agents and scoring them, because they would break discovery and trust.
+- I caught the trial problem, and asked for one trial per owner with less data.
+- I questioned a recorded story that said "Wait, Leo walked". It was a first draft that the checks rejected, and the next one passed.
+- I had more subjects and the later phases moved to "next", to leave time to test and present.
