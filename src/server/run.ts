@@ -5,8 +5,10 @@ import { AiError, type Answer, Llm, llmFromEnv, MissingAnswer, type Prompt } fro
 import { continueJob, type Member, RECORDED_CLASSES } from "../agents/team";
 import type { NewClass } from "../core/new-class";
 import { pause, resume, stopAll } from "../hub/control";
+import type { TaskSkill } from "../hub/db";
 import { type AnswerEdit, getJob, postJob } from "../hub/jobs";
 import { isStopped } from "../hub/log";
+import { endTask, postTask } from "../hub/tasks";
 import { HttpError } from "./http";
 import { needLive } from "./live";
 import type { Run, Visitor } from "./visitor";
@@ -45,13 +47,17 @@ export function startJob(
   llm?: Llm,
   edits?: AnswerEdit[],
   made?: NewClass,
+  task?: TaskSkill,
 ): { jobId: string } {
-  const choice = made ?? RECORDED_CLASSES.find((c) => c.classSeed === classNumber);
-  if (!choice) throw new HttpError(400, "Choose one of the classes on the page.");
+  const choice = task ? undefined : (made ?? RECORDED_CLASSES.find((c) => c.classSeed === classNumber));
+  if (!choice && !task) throw new HttpError(400, "Choose one of the classes on the page.");
   if (visitor.run?.active) throw new HttpError(409, "A job is already running.");
   // A new class has no saved answers, so only real AI can work on it.
-  const brain = llm ?? (made ? needLive() : usesRecordings() ? new PausedLlm() : llmFromEnv(process.env));
-  const { jobId } = postJob(visitor.hub, { teacherName: "Ms Rivera", ...choice, edits });
+  const brain =
+    llm ?? (made || task ? needLive() : usesRecordings() ? new PausedLlm() : llmFromEnv(process.env));
+  const { jobId } = choice
+    ? postJob(visitor.hub, { teacherName: "Ms Rivera", ...choice, edits })
+    : postTask(visitor.hub, task as TaskSkill, classNumber);
   const stop = new AbortController();
   const agents = new Map([...visitor.team.members.keys()].map((id) => [id, new AbortController()]));
   const members = new Map<string, Member>();
@@ -80,6 +86,7 @@ export function startJob(
     })
     .catch((error) => {
       if (!stop.signal.aborted) run.problem = explain(error);
+      endTask(visitor.hub, jobId); // Or the next specialist's offer would stay open with nobody to answer it.
     })
     .finally(() => {
       run.active = false;
@@ -111,6 +118,10 @@ export function pinClasses(
 export const pinNewClass = (visitor: Visitor, made: NewClass, llm?: Llm): { pinned: number } =>
   addToQueue(visitor, [{ classNumber: made.classSeed, made }], llm);
 
+/** Asks a specialist for work. It waits its turn like a class. */
+export const pinTask = (visitor: Visitor, task: TaskSkill, seed: number, llm?: Llm): { pinned: number } =>
+  addToQueue(visitor, [{ classNumber: seed, task }], llm);
+
 type Task = Omit<NonNullable<Visitor["queue"]>[number], "id">;
 
 function addToQueue(visitor: Visitor, tasks: Task[], llm?: Llm): { pinned: number } {
@@ -126,7 +137,7 @@ function addToQueue(visitor: Visitor, tasks: Task[], llm?: Llm): { pinned: numbe
 function startNext(visitor: Visitor, llm?: Llm): void {
   if (visitor.run?.active || isStopped(visitor.hub)) return;
   const next = visitor.queue?.shift();
-  if (next) startJob(visitor, next.classNumber, llm, next.edits, next.made);
+  if (next) startJob(visitor, next.classNumber, llm, next.edits, next.made, next.task);
 }
 
 /** The hub refuses the agent first. Then the AI call it is waiting for is cut off. */

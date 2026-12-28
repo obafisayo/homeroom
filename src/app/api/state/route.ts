@@ -5,6 +5,7 @@ import { previewClass, teacherView } from "@/hub/view";
 import { activityView } from "@/hub/view-activity";
 import { boardView } from "@/hub/view-board";
 import { networkView } from "@/hub/view-network";
+import { taskNow } from "@/hub/view-tasks";
 import { HttpError, respond } from "@/server/http";
 import { liveAi } from "@/server/live";
 import { usesRecordings } from "@/server/run";
@@ -46,12 +47,15 @@ export function GET(request: Request) {
       ...view,
       job: view.job && { ...view.job, problem: problemWith(view.job) },
       board: boardView(hub),
-      queue: (visitor.queue ?? []).map(({ id, classNumber, made }) => ({
-        id,
-        number: classNumber,
-        op: made?.mistake.op ?? opOf(classNumber),
-      })),
+      queue: (visitor.queue ?? [])
+        .filter(({ task }) => !task)
+        .map(({ id, classNumber, made }) => ({
+          id,
+          number: classNumber,
+          op: made?.mistake.op ?? opOf(classNumber),
+        })),
       runningJob: active,
+      taskNow: active === null ? null : taskNow(hub),
       stamps: visitor.stamps ?? [],
       // New classes always use real AI, whatever the rest of the site does.
       recorded: usesRecordings() && !view.job?.isNew,

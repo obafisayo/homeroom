@@ -5,9 +5,10 @@ import { integer, primaryKey, sqliteTable, text } from "drizzle-orm/sqlite-core"
 import type { Answers } from "../core/classroom";
 import type { SecretMistake } from "../core/new-class";
 import type { RuleName } from "../core/questions";
-import type { Skill } from "../core/schemas";
+import type { Skill, TaskSkill } from "../core/schemas";
 import type { Topic } from "../core/talk";
 
+export type { TaskSkill };
 export type AgentStatus = "active" | "paused" | "quarantined";
 export type Permission = "hire" | "read_answers" | "submit_work";
 export type ContractStatus =
@@ -49,6 +50,8 @@ export const jobs = sqliteTable("jobs", {
   edited: integer().notNull().default(0),
   /** Only in a new class: the mistake its students make, in place of ruleName. Never sent to an agent. */
   mistake: text({ mode: "json" }).$type<SecretMistake>(),
+  /** Only in work for one specialist, such as a poster. Everything else about it comes from classSeed. */
+  task: text().$type<TaskSkill>(),
 });
 export const students = sqliteTable("students", {
   id: text().primaryKey(),
@@ -147,7 +150,7 @@ create table if not exists owners (id text primary key, name text not null, invi
 create table if not exists agents (id text primary key, ownerId text not null, displayName text not null, publicKey text not null,
   skills text not null, permissions text not null, about text not null, status text not null, joinOrder integer not null unique, createdAt integer not null);
 create table if not exists jobs (id text primary key, teacherName text not null, classSeed integer not null, ruleName text not null,
-  status text not null, createdAt integer not null, edited integer not null default 0, mistake text);
+  status text not null, createdAt integer not null, edited integer not null default 0, mistake text, task text);
 create table if not exists students (id text primary key, jobId text not null, realName text not null, answers text not null);
 create table if not exists contracts (id text primary key, jobId text not null, requesterId text not null, workerId text not null,
   skill text not null, status text not null, input text, output text, reasonCode text, createdAt integer not null, settledAt integer);
@@ -192,7 +195,7 @@ export function openHub(
     const columns = client.pragma(`table_info(${table})`) as { name: string }[];
     return columns.length > 0 && !columns.some(({ name }) => name === column);
   };
-  if (lacks("events", "hash") || lacks("jobs", "mistake")) {
+  if (lacks("events", "hash") || lacks("jobs", "task")) {
     client.close();
     throw new OldNetwork("This network was made by an older version");
   }

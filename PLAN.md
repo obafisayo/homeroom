@@ -702,6 +702,24 @@ V1 to V4, W1, W2 and E1 to E3. **Next, not built:** E4, W3 and every later V pha
 - **Editing answers:** questions 9 to 12 can be edited with recorded AI, because agents never see them. Editing questions 1 to 8 changes what the agent is asked, so it needs live AI.
 - **Stamps** say BLOCKED or DENIED only when the hub refused a real message, and show its reason code.
 
+### S1 to S5: more subjects (branch `subjects`, asked for by the author on 28 Dec 2026)
+Built in this order: design, image editing, science, English, taste and style. This replaces W3.
+
+| Phase | The agent's work | What code checks | The hidden test |
+|---|---|---|---|
+| S1 Design | Lays out a poster twice, from a brief | Contrast, size, overlap, margins, alignment | Longer words the agent never saw must still fit |
+| S2 Image editing | Crops and lights a photo for a use | Shape, subject whole and large enough, light, clipping | The same edit on a second photo of the same shoot |
+| S3 Science | Finds the mistake a class shares, as a formula | As for maths, 0.70 | 4 questions of 12 |
+| S4 English | Finds the spelling rule a class shares, as endings | As for maths, 0.70 | 4 words of 12 |
+| S5 Taste | None. A person picks one of two posters that passed | Nothing, because taste cannot be proved | None |
+
+- **Taste never touches trust.** A pick is saved as an event and changes no trust, ranking or verdict. The next designer is told what the teacher picked before, as information.
+- **Specialists join when first needed,** with their own owners, keys and a trust of 50. Two for each skill, so the network has a choice. The hub hires them, and tries the other if one fails or declines.
+- **One agent does each task.** There is no second agent to check, because code can check all of it. In science and English, code writes the follow-up questions from the passed rule.
+- **They need live AI.** There are no saved answers, and the measured results do not cover them.
+- **Photos are drawn by code.** Nobody can upload one, so no real person can appear.
+- New skills: `design`, `edit_image`, `science`, `english`. New field: `jobs.task`. New routes: `/api/tasks`, `/api/taste`.
+
 ### L1 in detail
 - **Classes 1 to 5 keep their saved answers,** so the attacks, the tests and a copy with no key work as before. A new class has no saved answers, so it always asks real AI. With no key it says so. It never shows a made-up answer.
 - **The mistake stays in the hub** until Ada's finding is settled or the job ends. It then goes only to the teacher's view, never to an agent.

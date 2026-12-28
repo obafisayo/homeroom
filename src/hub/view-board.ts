@@ -1,4 +1,4 @@
-import { asc } from "drizzle-orm";
+import { asc, isNull } from "drizzle-orm";
 import { TABLE_RULES } from "../core/questions";
 import { trustOf } from "./agents";
 import { agents, type Hub, jobs } from "./db";
@@ -9,7 +9,12 @@ const CARDS = 8;
 
 /** Every task on the board, oldest first, with who was hired and who was passed over. */
 export function boardView(hub: Hub) {
-  const all = hub.db.select().from(jobs).orderBy(asc(jobs.createdAt), asc(jobs.id)).all();
+  const all = hub.db
+    .select()
+    .from(jobs)
+    .where(isNull(jobs.task))
+    .orderBy(asc(jobs.createdAt), asc(jobs.id))
+    .all();
   const cards = all.slice(-CARDS).map((job) => {
     const team = teamOf(hub, job.id);
     // An agent that does a different job was never in the running, so it is not "passed over".

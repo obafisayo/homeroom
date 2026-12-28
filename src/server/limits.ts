@@ -44,3 +44,12 @@ export const LIMITS = {
   /** Refused messages are logged, so they get their own small limit. Junk cannot fill the log. */
   hubRefusals: new RateLimit(20, 10 * MINUTE),
 };
+
+/** One more piece of live work. Gives back the reason when there have been too many. */
+export function takeNewClass(visitorId: string): string | null {
+  if (!LIMITS.newClasses.take(visitorId))
+    return "You can ask for 5 new pieces of live work every 10 minutes. Wait a little and try again.";
+  if (!LIMITS.newClassesForAll.take("everyone"))
+    return "Many people are using live AI. Try again later, or pin classes 1 to 5.";
+  return null;
+}

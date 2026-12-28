@@ -4,7 +4,7 @@ import { OWNER_CAP } from "../core/trust";
 import { HUB, TEACHER } from "./contracts";
 import { agents, contracts, events, type Hub, jobs, trustEvents } from "./db";
 import type { Discovery } from "./discovery";
-import { inWords, trustReason } from "./reasons";
+import { inWords, jobName, trustReason } from "./reasons";
 import { whyChosen } from "./view-team";
 
 type Event = typeof events.$inferSelect;
@@ -24,16 +24,28 @@ const WORK: Record<Skill, string> = {
   diagnose: "find the mistake",
   write_practice: "write the practice",
   check_practice: "check the practice",
+  design: "design a poster",
+  edit_image: "edit a photo",
+  science: "find the science mistake",
+  english: "find the English mistake",
 };
 const MADE: Record<Skill, string> = {
   diagnose: "the mistake it found",
   write_practice: "its practice questions",
   check_practice: "what it read in each story",
+  design: "two posters",
+  edit_image: "its photo edit",
+  science: "the mistake it found",
+  english: "the mistake it found",
 };
 const SOMEONE: Record<Skill, string> = {
   diagnose: "someone to find the mistake",
   write_practice: "a writer",
   check_practice: "a checker",
+  design: "a designer",
+  edit_image: "a photo editor",
+  science: "a science agent",
+  english: "an English agent",
 };
 const TRIED: Record<string, string> = {
   REGISTER: "join the network",
@@ -99,7 +111,7 @@ export function activityView(hub: Hub) {
       .select()
       .from(jobs)
       .all()
-      .map((job) => [job.id, job.classSeed]),
+      .map((job) => [job.id, jobName(job)]),
   );
   const changes = new Map(
     hub.db
@@ -117,7 +129,7 @@ export function activityView(hub: Hub) {
     const skill = contract?.skill ?? "diagnose";
     const about = names.get(detail.agentId ?? "") ?? "an agent";
     const worker = names.get(contract?.workerId ?? "") ?? "an agent";
-    const inClass = ` for class ${classes.get(contract?.jobId ?? detail.jobId ?? "") ?? "?"}`;
+    const inClass = ` for ${classes.get(contract?.jobId ?? detail.jobId ?? "") ?? "a class"}`;
 
     if (event.result === "refused") {
       const target = detail.agentId ? ` ${about}` : "";
@@ -132,8 +144,10 @@ export function activityView(hub: Hub) {
         return line("Joined the network", "Its owner gave it an invite", "Starts with trust of 50");
       case "POST_JOB":
         return line(
-          `Started class ${classes.get(contract?.jobId ?? "")}`,
-          "To find the mistake the class shares",
+          `Started ${classes.get(contract?.jobId ?? "")}`,
+          skill === "design" || skill === "edit_image"
+            ? "The teacher asked for it"
+            : "To find the mistake the class shares",
           `The network chose ${worker}`,
         );
       case "DISCOVER": {
@@ -154,7 +168,7 @@ export function activityView(hub: Hub) {
       }
       case "OFFER": {
         const chosen = names.get(hired?.workerId ?? "") ?? "an agent";
-        const second = actorId === HUB;
+        const second = actorId === HUB && skill === "check_practice";
         const did = second
           ? `Asked ${chosen} for a second opinion${inClass}`
           : `Hired ${chosen} to ${WORK[hired?.skill ?? skill]}${inClass}`;
@@ -213,6 +227,16 @@ export function activityView(hub: Hub) {
           found === 0 ? "No problems" : found === 1 ? "1 problem" : `${found} problems`,
         );
       }
+      case "CHECK_TASK": {
+        const found = Array.isArray(event.detail) ? event.detail.length : 0;
+        return line(
+          `Measured ${worker}'s work${inClass}`,
+          "Part of the test was never shown to the agent",
+          found === 0 ? "No problems" : found === 1 ? "1 problem" : `${found} problems`,
+        );
+      }
+      case "TASTE":
+        return line("Picked a poster", reason, "Trust does not change");
       case "WORK_PASSED":
       case "WORK_FAILED": {
         const points = changes.get(event.contractId)?.points ?? 0;

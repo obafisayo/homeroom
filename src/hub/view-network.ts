@@ -4,12 +4,15 @@ import { trustOf } from "./agents";
 import { openContracts } from "./contracts";
 import { type Agent, agents, type Contract, contracts, type Hub, jobs, owners, trustEvents } from "./db";
 import { isStopped } from "./log";
-import { trustReason } from "./reasons";
+import { jobName, trustReason } from "./reasons";
 
 const findContract = (hub: Hub, id: string) =>
   hub.db.select().from(contracts).where(eq(contracts.id, id)).get();
-const classOf = (hub: Hub, contract: Contract): number =>
-  hub.db.select().from(jobs).where(eq(jobs.id, contract.jobId)).get()?.classSeed ?? 0;
+/** What the work was for: its number, and what people call it. */
+const jobOf = (hub: Hub, contract: Contract) => {
+  const job = hub.db.select().from(jobs).where(eq(jobs.id, contract.jobId)).get();
+  return { classNumber: job?.classSeed ?? 0, about: job ? jobName(job) : "a class" };
+};
 
 /** Every trust change with the running total, worked out from the events in order. */
 function historyOf(hub: Hub, agentId: string) {
@@ -28,7 +31,7 @@ function historyOf(hub: Hub, agentId: string) {
       points,
       trust: trustFromSum(total),
       reason: trustReason(reasonCode, points, OWNER_CAP),
-      job: contract ? { classNumber: classOf(hub, contract), skill: contract.skill } : null,
+      job: contract ? { ...jobOf(hub, contract), skill: contract.skill } : null,
     };
   });
 }
@@ -46,7 +49,7 @@ function studentData(hub: Hub, agent: Agent, trust: number, work: Contract | und
   if (work?.skill !== "diagnose" || work.status !== "ACCEPTED")
     return nothing(`It has no open work that needs answers. With trust of ${trust}, it would see ${later}.`);
   const line = allowed === "rows" ? `${HIRE_LINE} or more` : `below ${HIRE_LINE}`;
-  return { sees: allowed, why: `It is working on class ${classOf(hub, work)}, and its trust is ${line}.` };
+  return { sees: allowed, why: `It is working on ${jobOf(hub, work).about}, and its trust is ${line}.` };
 }
 
 /** One row for each agent, in joining order. */
@@ -79,7 +82,7 @@ export function networkView(hub: Hub) {
         canBeHired: agent.status === "active" && trust >= HIRE_LINE,
         canBeReset: agent.status === "quarantined" || trust < HIRE_LINE,
         workingOn: work
-          ? { classNumber: classOf(hub, work), skill: work.skill, handedIn: work.status === "SUBMITTED" }
+          ? { ...jobOf(hub, work), skill: work.skill, handedIn: work.status === "SUBMITTED" }
           : null,
         data: studentData(hub, agent, trust, work),
         startTrust: START_TRUST,

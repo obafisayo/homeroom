@@ -14,16 +14,28 @@ export const DOING: Record<Skill, string> = {
   diagnose: "is looking for the mistake",
   write_practice: "is writing 6 questions",
   check_practice: "is checking every story",
+  design: "is designing two posters",
+  edit_image: "is editing the photo",
+  science: "is looking for the science mistake",
+  english: "is looking for the English mistake",
 };
 export const JOB_TITLE: Record<Skill, string> = {
   diagnose: "Finds the mistake",
   write_practice: "Writes the practice",
   check_practice: "Checks the practice",
+  design: "Designs posters",
+  edit_image: "Edits photos",
+  science: "Finds science mistakes",
+  english: "Finds English mistakes",
 };
 export const TO_HIRE: Record<Skill, string> = {
   diagnose: "someone to find the mistake",
   write_practice: "a writer",
   check_practice: "a checker",
+  design: "a designer",
+  edit_image: "a photo editor",
+  science: "a science agent",
+  english: "an English agent",
 };
 
 const NAMES: Record<string, string> = { max: "larger of", min: "smaller of", lcm: "LCM of", gcd: "GCF of" };

@@ -68,6 +68,48 @@ export const GUESSER: CastMember = {
   about: "Scripted. Hands in a guess",
 };
 
+/** Agents for work that is not a maths class. They join when their skill is first needed. */
+export const SPECIALISTS: CastMember[] = [
+  { displayName: "Mosaic", ownerName: "Paperkite Design", skill: "design", about: "Lays out posters" },
+  { displayName: "Easel", ownerName: "Fernhill Studio", skill: "design", about: "Lays out posters" },
+  {
+    displayName: "Lumen",
+    ownerName: "Daylight Photo Club",
+    skill: "edit_image",
+    about: "Crops and lights photos",
+  },
+  {
+    displayName: "Shutter",
+    ownerName: "Harbor Images",
+    skill: "edit_image",
+    about: "Crops and lights photos",
+  },
+  {
+    displayName: "Beaker",
+    ownerName: "Stonebridge Science",
+    skill: "science",
+    about: "Finds the faulty step in science answers",
+  },
+  {
+    displayName: "Vector",
+    ownerName: "Cedar Lab School",
+    skill: "science",
+    about: "Finds the faulty step in science answers",
+  },
+  {
+    displayName: "Gloss",
+    ownerName: "Willow Reading Room",
+    skill: "english",
+    about: "Finds the faulty rule behind spellings",
+  },
+  {
+    displayName: "Comma",
+    ownerName: "Elmwood Language Club",
+    skill: "english",
+    about: "Finds the faulty rule behind spellings",
+  },
+];
+
 const hasOwner = (hub: Hub, name: string) =>
   hub.db
     .select()
@@ -77,7 +119,7 @@ const hasOwner = (hub: Hub, name: string) =>
 
 /** Guests who have been invited to this network already. */
 export const invitedGuests = (hub: Hub) =>
-  [...GUESTS, GUESSER].filter((guest) => hasOwner(hub, guest.ownerName));
+  [...GUESTS, GUESSER, ...SPECIALISTS].filter((guest) => hasOwner(hub, guest.ownerName));
 
 /** Gives a guest's owner an invite. The agent then has to join by itself. */
 export function welcomeOwner(hub: Hub, { ownerName, skill }: CastMember): void {

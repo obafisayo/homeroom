@@ -1,4 +1,4 @@
-import { and, asc, desc, eq, gt, inArray } from "drizzle-orm";
+import { and, asc, desc, eq, gt, inArray, isNull } from "drizzle-orm";
 import { hiddenQuestions, makeClassroom, visibleQuestions } from "../core/classroom";
 import { matches, measureCoverage, needsPractice, sameEverywhere } from "../core/evidence";
 import { type Fraction, sameValue } from "../core/fraction";
@@ -147,7 +147,13 @@ function truthOf({ mistake, status }: Job, found: Rule | null) {
 }
 
 const latestJob = (hub: Hub): Job | undefined =>
-  hub.db.select().from(jobs).orderBy(desc(jobs.createdAt), desc(jobs.id)).limit(1).get();
+  hub.db
+    .select()
+    .from(jobs)
+    .where(isNull(jobs.task))
+    .orderBy(desc(jobs.createdAt), desc(jobs.id))
+    .limit(1)
+    .get();
 
 function jobView(hub: Hub, job: Job) {
   const all = contractsOfJob(hub, job.id);
@@ -198,7 +204,12 @@ function stopInfo(hub: Hub) {
 
 const EVENT_LIMIT = 200;
 
-const findJob = (hub: Hub, id: string) => hub.db.select().from(jobs).where(eq(jobs.id, id)).get();
+const findJob = (hub: Hub, id: string) =>
+  hub.db
+    .select()
+    .from(jobs)
+    .where(and(eq(jobs.id, id), isNull(jobs.task)))
+    .get();
 
 /** The newest job, unless the teacher picked another card on the board. */
 export function teacherView(hub: Hub, after: number | null, jobId: string | null = null) {

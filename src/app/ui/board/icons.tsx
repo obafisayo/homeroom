@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import type { Skill } from "@/core/schemas";
+import type { Skill, TaskSkill } from "@/core/schemas";
 import type { PanelName } from "./panel";
 
 const INK = "#14213D";
@@ -103,9 +103,67 @@ export const SKILL_ICON: Record<Skill, ReactNode> = {
       <path d="M17 9.500V17H3V3h9M6.5 9l3.5 3.500L18 4" />
     </Small>
   ),
+  design: (
+    <Small>
+      <path d="M4 2h12v16H4ZM4 8h12M7 12h6" />
+    </Small>
+  ),
+  edit_image: (
+    <Small>
+      <path d="M5 1v14h14M1 5h14v14" />
+    </Small>
+  ),
+  science: (
+    <Small>
+      <path d="M7 2h6M8 2v6L3 17h14L12 8V2" />
+    </Small>
+  ),
+  english: (
+    <Small>
+      <path d="M10 5C8 3.500 5 3 2 3v13c3 0 6 .5 8 2 2-1.500 5-2 8-2V3c-3 0-6 .5-8 2ZM10 5v13" />
+    </Small>
+  ),
+};
+
+/** Larger, for the four kinds of work on the Subjects page. */
+export const TASK_ICON: Record<TaskSkill, ReactNode> = {
+  design: (
+    <Tool>
+      <rect x="9" y="4" width="30" height="40" fill="#fff" />
+      <path d="M9 4h30v15H9Z" fill={BLUE} />
+      <path d="M15 27h18M15 33h12" strokeWidth="2.5" />
+      <path d="M14 12h14" stroke="#fff" strokeWidth="3" />
+    </Tool>
+  ),
+  edit_image: (
+    <Tool>
+      <path d="M12 3v33h33M3 12h33v33" strokeWidth="2.5" />
+      <path d="M12 12h24v24H12Z" fill="#fff" />
+      <path d="m12 32 8-9 6 6 4-4 6 6v5H12Z" fill="#35669C" />
+      <circle cx="29" cy="18" r="2.500" fill="#F0C987" />
+    </Tool>
+  ),
+  science: (
+    <Tool>
+      <path d="M18 5h12M20 5v13L8 39a3 3 0 0 0 3 4h26a3 3 0 0 0 3-4L28 18V5" fill="#fff" />
+      <path d="M14 29h20l6 10a3 3 0 0 1-3 4H11a3 3 0 0 1-3-4Z" fill="#35669C" />
+    </Tool>
+  ),
+  english: (
+    <Tool>
+      <path d="M24 12c-5-4-11-5-20-5v31c9 0 15 1 20 5 5-4 11-5 20-5V7c-9 0-15 1-20 5Z" fill="#fff" />
+      <path d="M24 12v31M10 16c4 0 6 .5 9 2M10 24c4 0 6 .5 9 2M38 16c-4 0-6 .5-9 2M38 24c-4 0-6 .5-9 2" />
+    </Tool>
+  ),
 };
 
 export const PAGE_ICON: Record<string, ReactNode> = {
+  "/subjects": (
+    <Small>
+      <path d="M3 3h6v6H3ZM11 11h6v6h-6ZM14 3l3.500 6h-7Z" />
+      <circle cx="6" cy="14" r="3" />
+    </Small>
+  ),
   "/": (
     <Small>
       <path d="M2 3h16M5 3v13h10V3M8 8h4M8 12h4" />

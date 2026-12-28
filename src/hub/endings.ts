@@ -1,15 +1,17 @@
 import { hireSecondChecker } from "./checking";
 import { deadlineOf, HUB, moveContract, openContracts } from "./contracts";
 import type { Contract, Hub, JobStatus } from "./db";
-import { setJobStatus } from "./jobs";
+import { getJob, setJobStatus } from "./jobs";
 import { logDone } from "./log";
 import { punishNoDelivery } from "./settle";
+import { hireNextForTask } from "./tasks";
 
 export const STOPPED = "STOPPED_BY_HUMAN";
 
 /** Works out what the job needs after a contract ended with no work. */
 function afterNoWork(hub: Hub, contract: Contract, status: JobStatus): void {
-  if (contract.skill === "diagnose") setJobStatus(hub, contract.jobId, status);
+  if (getJob(hub, contract.jobId).task) hireNextForTask(hub, contract.jobId);
+  else if (contract.skill === "diagnose") setJobStatus(hub, contract.jobId, status);
   else if (contract.requesterId === HUB) hireSecondChecker(hub, contract.jobId);
   // Otherwise the Diagnoser hires the next agent itself.
 }

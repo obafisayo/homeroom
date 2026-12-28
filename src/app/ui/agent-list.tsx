@@ -28,7 +28,7 @@ function Change({ change }: { change: NetworkAgent["history"][number] }) {
     <li className="grid grid-cols-[2.5rem_1fr_auto] gap-x-2 border-t border-line py-1.5">
       <strong className={n > 0 ? "text-pass" : n < 0 ? "text-fail" : ""}>{points(n)}</strong>
       <span>
-        {reason}. {job && `Class ${job.classNumber}: ${JOB_TITLE[job.skill].toLowerCase()}.`}
+        {reason}. {job && `For ${job.about}: ${JOB_TITLE[job.skill].toLowerCase()}.`}
       </span>
       <strong>
         <span className="sr-only">Trust </span>
@@ -121,7 +121,7 @@ function Controls({ agent }: { agent: NetworkAgent }) {
 function AgentRow({ agent }: { agent: NetworkAgent }) {
   const { name, owner, status, skills, trust, workingOn, data, canBeHired } = agent;
   const doing = workingOn
-    ? `${workingOn.handedIn ? "Waiting for a check on" : "Working on"} class ${workingOn.classNumber}`
+    ? `${workingOn.handedIn ? "Waiting for a check on" : "Working on"} ${workingOn.about}`
     : "Not working";
   return (
     <li className="grid gap-x-10 gap-y-5 border-t border-ink py-6 md:grid-cols-3">

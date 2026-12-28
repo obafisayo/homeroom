@@ -7,6 +7,7 @@ import { PAGE_ICON } from "./board/icons";
 
 const PAGES = [
   { href: "/", name: "Job" },
+  { href: "/subjects", name: "Subjects" },
   { href: "/network", name: "Network" },
   { href: "/attacks", name: "Attack lab" },
   { href: "/activity", name: "Activity" },

@@ -7,8 +7,9 @@ import { act, type State, useNetwork } from "./network";
 import { DOING, TO_HIRE } from "./words";
 
 /** One line on who is working at this moment. */
-export function workingNow({ stopped, job, running }: State): string {
+export function workingNow({ stopped, job, running, taskNow }: State): string {
   if (stopped) return "Everything is stopped";
+  if (taskNow) return `${taskNow.name} ${DOING[taskNow.skill]}`;
   if (job?.workingNow) return `${job.workingNow.name} ${DOING[job.workingNow.skill]}`;
   if (running && job?.hiring) return `${job.hiring.name} is hiring ${TO_HIRE[job.hiring.skill]}`;
   if (job?.status === "ready") return "Finished, ready for you to approve";

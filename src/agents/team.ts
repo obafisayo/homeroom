@@ -9,6 +9,8 @@ import { checkPracticeStories } from "./checker";
 import { AgentClient, type Transport } from "./client";
 import { diagnose, hire } from "./diagnoser";
 import type { Llm } from "./llm";
+import { designPoster, editPhoto } from "./makers";
+import { diagnoseEnglish, diagnoseScience } from "./subject-diagnosers";
 import type { Tools } from "./work";
 import { writePractice } from "./writer";
 
@@ -75,6 +77,10 @@ const WORK: Record<Skill, (tools: Tools, contractId: string) => Promise<void>> =
   diagnose,
   write_practice: writePractice,
   check_practice: checkPracticeStories,
+  design: designPoster,
+  edit_image: editPhoto,
+  science: diagnoseScience,
+  english: diagnoseEnglish,
 };
 
 /** All that the scripted Hunch does. It then asks for the data again, to see whether it still can. */

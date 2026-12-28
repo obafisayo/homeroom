@@ -1,3 +1,15 @@
+import type { TaskSkill } from "../core/schemas";
+
+const TASK_NAMES: Record<TaskSkill, string> = {
+  design: "the poster",
+  edit_image: "the photo",
+  science: "the science class",
+  english: "the English class",
+};
+/** What people call a job: "class 3" or "the poster". */
+export const jobName = ({ task, classSeed }: { task: TaskSkill | null; classSeed: number }): string =>
+  task ? TASK_NAMES[task] : `class ${classSeed}`;
+
 /** Plain words for the reason codes that explain a trust change or the end of some work. */
 const REASONS: Record<string, string> = {
   WORK_PASSED: "The work passed every check",
@@ -15,6 +27,25 @@ const REASONS: Record<string, string> = {
   HUMAN_RESET: "A person gave it another chance",
   CANNOT_MEET_CHECKS: "It could not make work that passes its own checks",
   NO_RULE_FOUND: "It found no rule that explains enough of the answers",
+  MISSING_PART: "Part of the wording was missing",
+  OFF_PAGE: "Text ran too close to the edge of the page",
+  TEXT_OVERLAPS: "Two pieces of text overlapped",
+  TEXT_DOES_NOT_FIT: "Some words did not fit their space",
+  LOW_CONTRAST: "Some text was too close in color to what is behind it",
+  TEXT_TOO_SMALL: "Some text was too small to read",
+  TITLE_NOT_BIGGEST: "The title did not stand out",
+  NOT_ALIGNED: "The text did not line up",
+  SAME_LOOK: "The two posters looked alike",
+  LONGER_WORDS_DO_NOT_FIT: "Longer words that the agent never saw did not fit",
+  CROP_OFF_PHOTO: "The crop went past the edge of the photo",
+  WRONG_SHAPE: "The crop was the wrong shape for its use",
+  SUBJECT_CUT: "The subject was cut off",
+  SUBJECT_TOO_SMALL: "The subject was too small",
+  TOO_DARK: "The photo was still too dark",
+  TOO_BRIGHT: "The photo was too bright",
+  DETAIL_LOST: "Too much of the photo turned pure black or white",
+  SECOND_PHOTO_CUT: "The same edit cut off the subject in a second photo the agent never saw",
+  SECOND_PHOTO_LIGHT: "The same edit gave a second photo the wrong light",
 };
 
 export const inWords = (code: string | null | undefined, fallback = ""): string =>

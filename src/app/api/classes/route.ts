@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { ruleSchema } from "@/core/schemas";
 import { HttpError, readJson, respond } from "@/server/http";
-import { LIMITS } from "@/server/limits";
+import { takeNewClass } from "@/server/limits";
 import { needLive } from "@/server/live";
 import { makeNewClass } from "@/server/new-class";
 import { pinNewClass } from "@/server/run";
@@ -21,10 +21,8 @@ export function POST(request: Request) {
       );
     needLive();
     const made = makeNewClass(read.data);
-    if (!LIMITS.newClasses.take(visitor.id))
-      throw new HttpError(429, "You can make 5 new classes every 10 minutes. Wait a little and try again.");
-    if (!LIMITS.newClassesForAll.take("everyone"))
-      throw new HttpError(429, "Many people are making classes. Try again later, or pin classes 1 to 5.");
+    const full = takeNewClass(visitor.id);
+    if (full) throw new HttpError(429, full);
     return pinNewClass(visitor, made);
   });
 }

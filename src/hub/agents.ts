@@ -13,6 +13,11 @@ const PERMISSIONS: Record<Skill, Permission[]> = {
   diagnose: ["hire", "read_answers", "submit_work"],
   write_practice: ["submit_work"],
   check_practice: ["submit_work"],
+  design: ["submit_work"],
+  edit_image: ["submit_work"],
+  // They get counts of each wrong answer with the work, and never a student's row.
+  science: ["submit_work"],
+  english: ["submit_work"],
 };
 
 export const hashInvite = (invite: string) => createHash("sha256").update(invite).digest("hex");

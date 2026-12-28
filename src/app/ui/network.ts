@@ -3,12 +3,13 @@
 import useSWR, { mutate } from "swr";
 import type { AttackResult } from "@/attacks/report";
 import type { Op } from "@/core/questions";
-import type { Skill } from "@/core/schemas";
+import type { Skill, TaskSkill } from "@/core/schemas";
 import type { Lens } from "@/hub/lens";
 import type { TeacherView } from "@/hub/view";
 import type { Activity } from "@/hub/view-activity";
 import type { BoardView } from "@/hub/view-board";
 import type { NetworkAgent } from "@/hub/view-network";
+import type { TaskView } from "@/hub/view-tasks";
 import type { StressResult } from "@/server/stress";
 
 type Job = NonNullable<TeacherView["job"]> & { problem: string | null };
@@ -17,6 +18,8 @@ export type State = Omit<TeacherView, "job"> & {
   board: BoardView;
   queue: { id: string; number: number; op: Op }[];
   runningJob: string | null;
+  /** The specialist at work on something that is not a maths class. */
+  taskNow: { name: string; skill: TaskSkill } | null;
   stamps: StressResult[];
   guests: { name: string; owner: string; skill: Skill; agentId: string | null }[];
   /** The job on screen used saved AI answers. */
@@ -28,6 +31,7 @@ export type State = Omit<TeacherView, "job"> & {
 };
 
 const STATE = "/api/state";
+const TASKS = "/api/tasks";
 export const UNREACHABLE = "Homeroom cannot be reached. Check that the server is running.";
 
 async function read<T>(url: string, options?: RequestInit): Promise<T> {
@@ -59,6 +63,10 @@ const showing = { refreshInterval: 1000, dedupingInterval: 200, errorRetryInterv
 export const useAgents = () => useSWR<NetworkAgent[], Error>(`${STATE}?show=network`, read, showing);
 export const useActivity = () => useSWR<Activity, Error>(`${STATE}?show=activity`, read, showing);
 
+export type Task = TaskView & { running: boolean; problem: string | null };
+export type Tasks = { live: boolean; waiting: { id: string; skill: TaskSkill }[]; tasks: Task[] };
+export const useTasks = () => useSWR<Tasks, Error>(TASKS, read, showing);
+
 /** Runs one attack for real and waits for its result. */
 export async function runAttack(name: string): Promise<AttackResult> {
   return read<AttackResult>(`/api/attacks/${name}`, { method: "POST" });
@@ -71,7 +79,9 @@ type Path =
   | "/api/ask"
   | "/api/invite"
   | "/api/rule"
-  | "/api/stress";
+  | "/api/stress"
+  | "/api/tasks"
+  | "/api/taste";
 type Sent<T> = { data: T; problem: null } | { data: null; problem: string };
 
 /** Sends one action, then shows the result at once. Gives back the answer, or a problem to show. */
@@ -79,7 +89,7 @@ export async function send<T>(path: Path, body: object): Promise<Sent<T>> {
   try {
     const headers = { "content-type": "application/json" };
     const data = await read<T>(path, { method: "POST", headers, body: JSON.stringify(body) });
-    await mutate((key) => typeof key === "string" && key.startsWith(STATE));
+    await mutate((key) => typeof key === "string" && (key.startsWith(STATE) || key === TASKS));
     return { data, problem: null };
   } catch (error) {
     return { data: null, problem: error instanceof Error ? error.message : UNREACHABLE };

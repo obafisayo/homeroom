@@ -6,6 +6,7 @@ import type { Diagnosis } from "../core/schemas";
 import { contractNumber, contractsOfJob, HUB } from "./contracts";
 import type { Contract, Hub, Job } from "./db";
 import { getJob, loadClass } from "./jobs";
+import { buildTaskWork } from "./tasks";
 
 /** For each story: which question it came from (null for the control) and the sum it should be. */
 export type StoryKey = Record<string, { questionId: string | null; sum: Sum }>;
@@ -81,6 +82,7 @@ export function passedDiagnosis(hub: Hub, jobId: string): Diagnosis {
 /** Builds what a worker receives when it accepts. The requester has no say in it. */
 export function buildWork(hub: Hub, contract: Contract, disputed: string[]): ContractInput {
   const job = getJob(hub, contract.jobId);
+  if (job.task) return { work: buildTaskWork(hub, job), key: null };
   const { op, questions } = loadClass(hub, job);
   if (contract.skill === "diagnose") {
     return {
