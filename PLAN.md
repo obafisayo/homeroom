@@ -661,6 +661,9 @@ Version 1 is frozen on `main`: its 0.70 pass mark, 17 of 20 result, saved answer
 | V2 | **Fairer hidden questions:** at least 2 of the 4 hidden and 2 of the 8 visible questions share a factor in their bottoms. New classes, numbered from 1000, and a new benchmark (`npm run eval:v2`). Class 108 kept as a before and after case | `core/classroom.ts` (version 2 generator), `eval/fair.ts`, `results/v2` |
 | V3 | **Tamper-evident record:** each event carries the hash of the one before. Signed refusal receipts, a downloadable proof file (`GET /api/proof`), and a command that checks it offline (`npm run verify`). New fields: `messages.envelope`, `events.messageHash`, `events.prevHash`, `events.hash` | `core/chain.ts`, `hub/proof.ts`, `src/verify` |
 | V4 | **Data permits:** sealed permits that can only be narrowed (macaroon style). Given with the work on `ACCEPT`, checked on `GET_DATA`. New reason codes: `NO_PERMIT`, `BAD_PERMIT` | `core/permit.ts`, `hub/broker.ts` |
+| W1 | **The whiteboard:** the Job screen becomes one large board to pan and zoom, with a toolbar: select, pen, eraser, sticky note, test a rule, ask, invite, stop. Built next, before V5, so later phases are drawn on it | `ui/board/` |
+| W2 | **Work with agents live:** the teacher invites an agent, sees it join and work, points at something and asks about it. The teacher can also write a rule and have the hub test it | `hub/talk.ts`, `agents/talk.ts`, `ui/board/` |
+| W3 | **More subjects:** maths, science and English behind one subject interface. Only topics where code can work out the right answer and what a mistake would give | `core/subjects/`, `agents/prompts` |
 | V5 | **Break a rule:** turn off one defence in a separate network and run the attacks again. Four switches: signatures, replay, hidden questions, owner limit. The switch is passed in as a setting, only for a network in memory. No `if (attack)` in the hub. `npm run break` | `hub/defences.ts`, `attacks/break-a-rule.ts`, `ui/break-a-rule.tsx` |
 | V6 | **Trust per skill**, a probation tier with less data and a second check, and less credit from tightly linked owners | `core/trust.ts`, `hub/settle.ts`, `hub/discovery.ts` |
 | V7 | **Ambiguity court:** the first split between Checkers freezes the penalty and goes to a person. Counts how often each Checker says "unclear" | `hub/checking.ts` |
@@ -670,6 +673,17 @@ Version 1 is frozen on `main`: its 0.70 pass mark, 17 of 20 result, saved answer
 | V11 | New screenshots, README, one-pager and video for whatever was built | docs |
 
 **Still rejected:** EigenTrust, an AI judging the maths, automatic bans on one decoy, and trust that recovers without a person.
+
+### W1 to W3 in detail (asked for by the author on 28 Dec 2026)
+- **Look:** a classroom whiteboard. This replaces the marked workbook look for version 2 only. Yellow still means only the class's mistake, and green and red still come with a word.
+- **Goal unchanged:** find the class's mistake, prove it on answers the agent never saw, and hand over checked practice. Every tool must help with that.
+- **Everything on the board can be reached by keyboard,** and on a phone the board becomes a simple list.
+- **New message type `SAY`:** an agent's reply to the teacher, signed and sent through `handleEnvelope` like any other. It never changes trust, a contract or a verdict.
+- **The teacher's own rule** is tested by the same code as an agent's. The teacher sees the result. No agent does, because it uses the hidden questions.
+- **What an agent is told** when asked: only what it could already see for that contract. Never hidden questions, real names, or the teacher's notes and drawings.
+- **Recorded mode:** a question with no saved answer says so clearly. It never shows a made-up answer.
+- **Pen marks and notes** stay in the teacher's browser.
+- **Subjects:** each one supplies its questions, the right answer, a rule language and what a rule predicts. The pass mark, hidden questions, trust and hiring are shared and do not change.
 
 ### V1 in detail
 - **Rival:** the hub tries 81 simple formulas (9 tops, 9 bottoms). A rival is one that also reaches 0.70 on the hidden questions and does not give the same answers as the passed rule everywhere. It is reported, never used to change the verdict.
