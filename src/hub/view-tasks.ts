@@ -9,6 +9,7 @@ import { findAgent, trustOf } from "./agents";
 import { contractsOfJob } from "./contracts";
 import { type Contract, events, type Hub, type Job, jobs, type TaskSkill, trustEvents } from "./db";
 import { inWords } from "./reasons";
+import { talkAbout } from "./talk";
 import { photoFor, tastes } from "./tasks";
 
 const MOST = 8;
@@ -59,25 +60,29 @@ function photo(job: Job, done: Contract | undefined) {
 
 function lesson(hub: Hub, job: Job, done: Contract | undefined) {
   const kind = job.task as LessonSkill;
-  const { lesson: made, truth, predict, title, letters, method } = openLesson(kind, job.classSeed);
+  const { lesson: made, truth, predict, title, letters, method, right } = openLesson(kind, job.classSeed);
   const output = done?.output as { rule: unknown; explanation: string } | undefined;
   const found = output && predict(output.rule);
   const every = [...made.items, ...made.spare];
   return {
-    ...{ kind, title, letters },
+    ...{ kind, title, letters, topic: made.topic },
     quiz: countWrong(made).map(({ ask, right, wrong }) => ({ ask, right, common: wrong[0] ?? null })),
     /** Maths and science are a formula the screen writes as a fraction. English is a sentence. */
     rule: output && kind !== "english" ? (output.rule as Rule) : null,
     ruleText: output && kind === "english" ? endingInWords(output.rule as EndingRule) : null,
     explanation: output?.explanation ?? null,
     method: output ? method : null,
+    right: output ? right : null,
     students: found ? studentsWith(made, found) : null,
     test: done ? (testOf(hub, done.id) ?? null) : null,
     /** Compared by the answers the two rules give, once the work has passed. */
     same: found ? every.every((item) => found(item) === truth(item)) : null,
     /** Written by code from the passed rule, so there is nothing for a Checker to read. */
     practice: found
-      ? made.spare.map((item) => ({ ask: item.ask, right: item.right, faulty: found(item) }))
+      ? made.spare.map((item) => ({
+          ...{ ask: item.ask, right: item.right, faulty: found(item) },
+          at: item.at ?? null,
+        }))
       : [],
   };
 }
@@ -89,6 +94,8 @@ function taskView(hub: Hub, job: Job) {
   return {
     id: job.id,
     status: job.status,
+    /** What the teacher asked about it, and the answers. */
+    talk: talkAbout(hub, job.id),
     tries: all.map(({ id, workerId, status, reasonCode }) => ({
       id,
       name: findAgent(hub, workerId)?.displayName ?? "",

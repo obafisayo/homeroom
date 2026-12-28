@@ -1,28 +1,24 @@
-import { setTimeout as sleep } from "node:timers/promises";
 import { MockLanguageModelV4 } from "ai/test";
 import { eq } from "drizzle-orm";
 import { expect, test } from "vitest";
-import { loadKeys } from "@/agents/keys";
 import { Llm } from "@/agents/llm";
-import { joinTeam } from "@/agents/team";
-import { TASK_SKILLS, type TaskSkill } from "@/core/schemas";
+import { TASK_SKILLS } from "@/core/schemas";
 import { ownPhoto } from "@/core/studio/own-photo";
-import {
-  applyEdit,
-  checkEdit,
-  checkSecondPhoto,
-  type Edit,
-  measureLight,
-  photoBrief,
-} from "@/core/studio/photo";
+import { checkEdit, photoBrief } from "@/core/studio/photo";
 import { checkLongerWords, checkPoster, type Look, posterBrief } from "@/core/studio/poster";
 import { englishLesson, predictEnglish } from "@/core/subjects/english";
 import { judgeLesson } from "@/core/subjects/lesson";
-import { mathsAnswer, mathsLesson, mathsSeed, predictMaths } from "@/core/subjects/maths";
-import { MATHS_TOPICS } from "@/core/subjects/maths-topics";
+import {
+  FORMULA_SKILLS,
+  FORMULA_TOPICS,
+  mathsAnswer,
+  mathsLesson,
+  mathsSeed,
+  predictMaths,
+} from "@/core/subjects/maths";
+import type { FormulaTopic } from "@/core/subjects/maths-topics";
 import { predictScience, scienceLesson } from "@/core/subjects/science";
 import { contracts, events, jobs, trustEvents } from "@/hub/db";
-import { CAST, openNetwork } from "@/hub/seed";
 import { buildTaskWork, pickTaste } from "@/hub/tasks";
 import { teacherView } from "@/hub/view";
 import { activityView } from "@/hub/view-activity";
@@ -31,43 +27,9 @@ import { networkView } from "@/hub/view-network";
 import { tasksView } from "@/hub/view-tasks";
 import { stopEverything } from "@/server/run";
 import { askForTask } from "@/server/tasks";
-import type { Visitor } from "@/server/visitor";
-import { tempFolder } from "./fake-ai";
+import { finished, good, goodEdit, model, newVisitor } from "./subject-helpers";
 
 const seeds = Array.from({ length: 60 }, (_, i) => 1000 + i * 37);
-const text = (part: Look["texts"][number]["part"], y: number, h: number, size: number, colour: string) => ({
-  ...{ part, x: 40, y, w: 520, h, size, colour, align: "left" as const },
-});
-const look = (background: string, colour: string): Look => ({
-  background,
-  shapes: [{ x: 0, y: 760, w: 600, h: 40, fill: colour, oval: false }],
-  texts: [
-    text("title", 40, 240, 60, colour),
-    text("when", 300, 100, 34, colour),
-    text("where", 420, 100, 34, colour),
-    text("call", 540, 100, 34, colour),
-  ],
-});
-const good = { looks: [look("#FFFFFF", "#14213D"), look("#14213D", "#FFFFFF")] };
-
-/** An edit found by trying crops, as a careful person would. */
-function goodEdit(seed: number): Edit {
-  const { photo, second, ratio } = photoBrief(seed);
-  const s = photo.subject;
-  for (let k = 5; k < 60; k++) {
-    const [w, h] = [ratio[0] * k, ratio[1] * k];
-    if (w < s.w + 8 || h < s.h + 8 || w > photo.width || h > photo.height) continue;
-    const x = Math.max(0, Math.min(photo.width - w, Math.round(s.x + s.w / 2 - w / 2)));
-    const y = Math.max(0, Math.min(photo.height - h, Math.round(s.y + s.h / 2 - h / 2)));
-    for (const contrast of [1, 1.4]) {
-      const { mean } = measureLight(applyEdit(photo, { crop: { x, y, w, h }, brightness: 0, contrast }));
-      const edit = { crop: { x, y, w, h }, brightness: 130 - mean, contrast };
-      if (!checkEdit(photo, ratio, edit).length && !checkSecondPhoto(second, edit).length) return edit;
-    }
-  }
-  throw new Error(`No edit works for ${seed}`);
-}
-
 test("a good poster passes, and each fault is caught by its own check", () => {
   const { shown, hidden } = posterBrief(1000);
   const codes = (change: (first: Look) => void) => {
@@ -118,19 +80,15 @@ test("the real mistake passes the hidden test, and no other mistake does", () =>
   }
 });
 
-test.each(
-  MATHS_TOPICS.map((topic, index) => ({ ...topic, index })),
-)("$level $name: 16 clear questions, and only the real mistake passes", ({
-  index,
-  ask,
-  numbers,
-  right,
-  mistakes,
-}) => {
+const everyTopic = FORMULA_SKILLS.flatMap((skill) =>
+  (FORMULA_TOPICS[skill] as FormulaTopic[]).map((topic, index) => ({ ...topic, skill, index })),
+);
+test.each(everyTopic)("$level $name: 16 clear questions, and only the real mistake passes", (topic) => {
+  const { index, skill, ask, numbers, right, mistakes } = topic;
   // Every letter in the question has numbers, and the other way round.
   expect([...new Set(ask.match(/\{[abcd]\}/g))].sort()).toEqual(Object.keys(numbers).map((n) => `{${n}}`));
   for (let i = 0; i < 25; i++) {
-    const lesson = mathsLesson(mathsSeed(index, 1000 + i * 91));
+    const lesson = mathsLesson(mathsSeed(index, 1000 + i * 91), skill);
     expect(lesson.items.length + lesson.spare.length).toBe(16);
     for (const rule of [right, ...mistakes])
       expect(judgeLesson(lesson, predictMaths(rule)).verdict === "PASSED").toBe(rule === lesson.mistake);
@@ -144,51 +102,6 @@ test("maths answers can be negative, are in lowest terms, and never divide by ze
   expect(mathsAnswer({ top: "b - b", bottom: "0 - a" }, at)).toBe("0");
   expect(mathsAnswer({ top: "b", bottom: "d" }, at)).toBeNull();
 });
-
-/** A model that answers each kind of task from its seed, or whatever `replies` says. */
-function model(hub: Visitor["hub"], replies: Partial<Record<TaskSkill, () => unknown>> = {}) {
-  const asked: string[] = [];
-  const reply = (): unknown => {
-    const job = hub.db.select().from(jobs).where(eq(jobs.status, "open")).get();
-    if (!job?.task) throw new Error("No task is open");
-    if (replies[job.task]) return replies[job.task]?.();
-    if (job.task === "design") return good;
-    if (job.task === "edit_image") return { working: "", ...goodEdit(job.classSeed) };
-    const make = { maths: mathsLesson, science: scienceLesson, english: englishLesson };
-    const { mistake } = make[job.task](job.classSeed);
-    const explanation = "They use the wrong step.";
-    return job.task !== "english"
-      ? { working: "", candidates: [{ ...mistake, explanation }] }
-      : { working: "", candidates: [{ rule: mistake, explanation }] };
-  };
-  const mock = new MockLanguageModelV4({
-    doGenerate: async ({ prompt }) => {
-      asked.push(JSON.stringify(prompt));
-      return {
-        content: [{ type: "text", text: JSON.stringify(reply()) }],
-        finishReason: { unified: "stop", raw: undefined },
-        usage: {
-          inputTokens: { total: 1, noCache: 1, cacheRead: undefined, cacheWrite: undefined },
-          outputTokens: { total: 1, text: 1, reasoning: undefined },
-        },
-        warnings: [],
-      };
-    },
-  });
-  return { llm: new Llm({ mode: "live", model: mock, requestsPerMinute: 1e9 }), asked };
-}
-
-async function newVisitor(): Promise<Visitor> {
-  const hub = openNetwork(":memory:");
-  const names = CAST.map((m) => m.displayName);
-  const keys = loadKeys("subjects", names, tempFolder());
-  const team = await joinTeam({ hub, keys, llm: new Llm({ mode: "replay" }) });
-  return { id: "subjects-test", hub, team, run: null, lab: null, problems: new Map() };
-}
-const finished = async (visitor: Visitor) => {
-  for (let i = 0; i < 600 && visitor.run?.active; i++) await sleep(5);
-  expect(visitor.run?.active).toBe(false);
-};
 
 test.each(TASK_SKILLS)("%s: a specialist joins, is hired, passes and earns trust", async (skill) => {
   const visitor = await newVisitor();
@@ -204,6 +117,7 @@ test.each(TASK_SKILLS)("%s: a specialist joins, is hired, passes and earns trust
   if (task.result.kind !== "design" && task.result.kind !== "edit_image") {
     expect(task.result.students).toBeGreaterThanOrEqual(15);
     expect(task.result.same).toBe(true);
+    expect(task.result.method).toBeTruthy();
     expect(task.result.practice).toHaveLength(4);
     for (const { right, faulty } of task.result.practice) expect(faulty).not.toBe(right);
   }
@@ -228,8 +142,8 @@ test("nothing hidden is sent to the agent or to the AI", async () => {
       for (const words of Object.values(posterBrief(job.classSeed).hidden)) expect(sent).not.toContain(words);
     if (skill === "edit_image")
       expect(sent).not.toContain(JSON.stringify(photoBrief(job.classSeed).second.light));
-    if (skill === "maths")
-      for (const { ask } of mathsLesson(job.classSeed).items.slice(8)) expect(sent).not.toContain(ask);
+    if (skill === "maths" || skill === "design_class" || skill === "photo_class")
+      for (const { ask } of mathsLesson(job.classSeed, skill).items.slice(8)) expect(sent).not.toContain(ask);
     if (skill === "science")
       for (const { ask } of scienceLesson(job.classSeed).items.slice(8)) expect(sent).not.toContain(ask);
     if (skill === "english")

@@ -2,42 +2,59 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { TASK_SKILLS, type TaskSkill } from "@/core/schemas";
+import type { TaskSkill } from "@/core/schemas";
 import { TASK_ICON } from "../board/icons";
+import { InvitePanel } from "../board/invite-panel";
 import { act, type Task, useNetwork, useTasks } from "../network";
 import { DOING } from "../words";
+import { ClassForm } from "./class-form";
 import { LessonResult } from "./lesson";
-import { MathsForm } from "./maths-form";
 import { PhotoResult } from "./photo";
 import { PosterResult } from "./poster";
+import { TaskTools } from "./task-tools";
 
 const ASK: Record<TaskSkill, { name: string; about: string; button: string }> = {
   maths: {
     name: "Harder maths",
-    about: "30 made-up students share a mistake, at any level from JSS1 to JUPEB direct entry.",
+    about: "Any level from JSS1 to JUPEB direct entry.",
     button: "Make a maths class",
   },
-  design: {
+  design_class: {
     name: "Design",
-    about: "Two posters for a school event. You pick the one you like.",
+    about: "Margins, columns, spacing, resizing and readable contrast.",
+    button: "Make a design class",
+  },
+  photo_class: {
+    name: "Photo editing",
+    about: "Brightness, contrast, cropping and printing size.",
+    button: "Make a photo class",
+  },
+  science: { name: "Science", about: "Speed, density or force.", button: "Make a science class" },
+  english: { name: "English", about: "Past tense or plurals.", button: "Make an English class" },
+  design: {
+    name: "Posters",
+    about: "An agent designs two posters for a school event. You pick the one you like.",
     button: "Ask for posters",
   },
   edit_image: {
-    name: "Image editing",
-    about: "A badly lit photo, cropped and lit for one use.",
+    name: "Photos",
+    about: "An agent crops and lights a badly lit photo for one use.",
     button: "Ask for an edit",
   },
-  science: {
-    name: "Science",
-    about: "30 made-up students share a mistake with speed, density or force.",
-    button: "Make a science class",
-  },
-  english: {
-    name: "English",
-    about: "30 made-up students share a mistake with past tense or plurals.",
-    button: "Make an English class",
-  },
 };
+const GROUPS: { title: string; about: string; skills: TaskSkill[] }[] = [
+  {
+    title: "Find what a class gets wrong",
+    about:
+      "30 made-up students share one hidden mistake. An agent finds it, and you see the right way to do it.",
+    skills: ["maths", "design_class", "photo_class", "science", "english"],
+  },
+  {
+    title: "Ask for finished work",
+    about: "An agent makes it, and code measures it.",
+    skills: ["design", "edit_image"],
+  },
+];
 
 /** What a person can also do by hand. */
 const OWN: Partial<Record<TaskSkill, { href: string; text: string }>> = {
@@ -98,6 +115,7 @@ function TaskCard({ task }: { task: Task }) {
       {result.kind === "design" && <PosterResult jobId={id} result={result} />}
       {result.kind === "edit_image" && <PhotoResult jobId={id} result={result} />}
       {result.kind !== "design" && result.kind !== "edit_image" && <LessonResult result={result} />}
+      <TaskTools task={task} />
     </li>
   );
 }
@@ -112,30 +130,39 @@ export function Subjects() {
     setProblem(await act("/api/tasks", { skill }));
     setAsking(null);
   };
+  const card = (skill: TaskSkill) => {
+    const { name, about, button } = ASK[skill];
+    const formula = data?.topics.find((topic) => topic.skill === skill)?.skill;
+    return (
+      <li key={skill} className="flex flex-col items-start">
+        {TASK_ICON[skill]}
+        <h3 className="mt-1 font-bold">{name}</h3>
+        <p className="mb-3 max-w-[24em] grow">{about}</p>
+        {formula ? (
+          <ClassForm skill={formula} button={button} off={off} />
+        ) : (
+          <button type="button" className="button" disabled={off} onClick={() => ask(skill)}>
+            {asking === skill ? "Asking" : button}
+          </button>
+        )}
+        {OWN[skill] && (
+          <Link className="link mt-2 py-1" href={OWN[skill].href}>
+            {OWN[skill].text}
+          </Link>
+        )}
+      </li>
+    );
+  };
   const off = !data?.live || Boolean(network?.stopped) || asking !== null;
   return (
     <>
-      <ul className="mt-6 grid gap-x-8 gap-y-6 sm:grid-cols-2 xl:grid-cols-3">
-        {TASK_SKILLS.map((skill) => (
-          <li key={skill} className="flex flex-col items-start">
-            {TASK_ICON[skill]}
-            <h2 className="mt-1 font-bold">{ASK[skill].name}</h2>
-            <p className="mb-3 max-w-[24em] grow">{ASK[skill].about}</p>
-            {skill === "maths" ? (
-              <MathsForm off={off} />
-            ) : (
-              <button type="button" className="button" disabled={off} onClick={() => ask(skill)}>
-                {asking === skill ? "Asking" : ASK[skill].button}
-              </button>
-            )}
-            {OWN[skill] && (
-              <Link className="link mt-2 py-1" href={OWN[skill].href}>
-                {OWN[skill].text}
-              </Link>
-            )}
-          </li>
-        ))}
-      </ul>
+      {GROUPS.map(({ title, about, skills }) => (
+        <section key={title} className="mt-8">
+          <h2 className="font-hand text-[25px] leading-8">{title}</h2>
+          <p className="max-w-[46em]">{about}</p>
+          <ul className="mt-4 grid gap-x-8 gap-y-6 sm:grid-cols-2 xl:grid-cols-3">{skills.map(card)}</ul>
+        </section>
+      ))}
       <div aria-live="polite" className="mt-4">
         {problem && <p className="text-fail">{problem}</p>}
         {error && <p className="text-fail">{error.message}</p>}
@@ -147,6 +174,12 @@ export function Subjects() {
           <p>Waiting their turn: {data.waiting.map(({ skill }) => ASK[skill].name).join(", ")}.</p>
         )}
       </div>
+      {network && (
+        <details className="mt-6 max-w-[34em]">
+          <summary className="link cursor-pointer py-2">Invite an agent</summary>
+          <InvitePanel state={network} subjects />
+        </details>
+      )}
       <ul className="mt-6">
         {data?.tasks.map((task) => (
           <TaskCard key={task.id} task={task} />

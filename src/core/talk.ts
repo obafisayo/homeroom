@@ -11,19 +11,32 @@ export const MAX_SAY = 600;
 /** The ready-made questions. Each has a saved answer for the recorded classes. */
 export function readyAsks(skill: Skill, questions: number): Ask[] {
   const one = (topic: Topic, text: string): Ask => ({ topic, item: null, text });
-  if (skill === "diagnose")
+  if (skill === "design" || skill === "edit_image")
     return [
-      one("why", "What made you think this is the mistake?"),
-      one("teach", "How can I explain this mistake to the class?"),
-      one("wrong", "What would show that you are wrong?"),
+      one("why", "Why did you do it this way?"),
+      one("teach", "How can I teach students to do this?"),
+      one("wrong", "What is the most common way to get this wrong?"),
     ];
+  if (skill === "check_practice") return [one("hardest", "Which story was hardest to read, and why?")];
   if (skill === "write_practice")
     return Array.from({ length: questions }, (_, i) => ({
       topic: "hint",
       item: i + 1,
       text: `Give a hint for question ${i + 1} without giving the answer.`,
     }));
-  return [one("hardest", "Which story was hardest to read, and why?")];
+  return [
+    one("why", "What made you think this is the mistake?"),
+    one("teach", "How can I explain this mistake to the class?"),
+    one("wrong", "What would show that you are wrong?"),
+  ];
+}
+
+/** True if the text has all the numbers of a question, or the word it asks about. */
+export function mentionsItem(text: string, ask: string): boolean {
+  const word = ask.split(": ")[1];
+  const words = new Set<string>(text.toLowerCase().match(/[a-z']+|\d+/g));
+  const numbers = ask.match(/\d+/g) ?? [];
+  return word ? words.has(word) : numbers.length > 1 && numbers.every((number) => words.has(number));
 }
 
 const fractionsIn = (text: string): Fraction[] =>

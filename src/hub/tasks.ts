@@ -35,6 +35,8 @@ export const TASK_FORMATS = {
   design: looksSchema,
   edit_image: editSchema,
   maths: mathsSchema,
+  design_class: mathsSchema,
+  photo_class: mathsSchema,
   science: scienceSchema,
   english: englishSchema,
 };

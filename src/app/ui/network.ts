@@ -4,7 +4,7 @@ import useSWR, { mutate } from "swr";
 import type { AttackResult } from "@/attacks/report";
 import type { Op } from "@/core/questions";
 import type { Skill, TaskSkill } from "@/core/schemas";
-import type { Level } from "@/core/subjects/maths-topics";
+import type { FormulaSkill } from "@/core/subjects/maths";
 import type { Lens } from "@/hub/lens";
 import type { TeacherView } from "@/hub/view";
 import type { Activity } from "@/hub/view-activity";
@@ -65,7 +65,7 @@ export const useAgents = () => useSWR<NetworkAgent[], Error>(`${STATE}?show=netw
 export const useActivity = () => useSWR<Activity, Error>(`${STATE}?show=activity`, read, showing);
 
 export type Task = TaskView & { running: boolean; problem: string | null };
-export type Topic = { level: Level; name: string; index: number };
+export type Topic = { skill: FormulaSkill; level: string; name: string; index: number };
 export type Tasks = {
   live: boolean;
   topics: Topic[];

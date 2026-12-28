@@ -1,9 +1,13 @@
 "use client";
 
+import type { Rule } from "@/core/rule";
+import type { LessonSkill } from "@/core/subjects";
 import { Fraction, RuleFraction } from "../fraction";
 import type { Task } from "../network";
+import { plainFormula } from "../words";
+import { LessonPicture } from "./lesson-picture";
 
-type Result = Extract<Task["result"], { kind: "maths" | "science" | "english" }>;
+export type LessonView = Extract<Task["result"], { kind: LessonSkill }>;
 
 /** Yellow is only for the class's mistake. */
 function Answer({ text, mistake = false }: { text: string; mistake?: boolean }) {
@@ -12,8 +16,14 @@ function Answer({ text, mistake = false }: { text: string; mistake?: boolean }) 
   return mistake ? <mark className="px-[0.2em]">{text}</mark> : <span>{text}</span>;
 }
 
-function Found({ result }: { result: Result }) {
-  const { rule, ruleText, letters, explanation, method, students, test, same } = result;
+const Formula = ({ rule, marked = false }: { rule: Rule; marked?: boolean }) => {
+  if (rule.bottom !== "1") return <RuleFraction rule={rule} marked={marked} />;
+  const text = plainFormula(rule.top);
+  return marked ? <mark className="px-[0.2em]">{text}</mark> : <span>{text}</span>;
+};
+
+function Found({ result }: { result: LessonView }) {
+  const { rule, ruleText, letters, explanation, method, right, students, test, same } = result;
   if (!explanation) return null;
   return (
     <div className="mt-4 max-w-[46em]">
@@ -22,14 +32,7 @@ function Found({ result }: { result: Result }) {
       <p className="mt-2">
         {rule && letters && (
           <>
-            {rule.bottom === "1" ? (
-              <mark className="px-[0.2em]">
-                {rule.top.replaceAll("*", "\u00d7").replaceAll("-", "\u2212")}
-              </mark>
-            ) : (
-              <RuleFraction rule={rule} />
-            )}
-            , where the letters are {letters}
+            <Formula rule={rule} marked />, where the letters are {letters}
           </>
         )}
         {ruleText && <mark className="px-[0.2em]">{ruleText}</mark>}
@@ -37,6 +40,12 @@ function Found({ result }: { result: Result }) {
       {method && (
         <p className="mt-2">
           <strong>The right way:</strong> {method}
+          {right && (
+            <>
+              {" "}
+              As a formula: <Formula rule={right} />
+            </>
+          )}
         </p>
       )}
       {students !== null && (
@@ -57,12 +66,22 @@ function Found({ result }: { result: Result }) {
   );
 }
 
-/** A maths, science or English class: what the students wrote, what was found, and what to ask next. */
-export function LessonResult({ result }: { result: Result }) {
-  const { quiz, practice } = result;
+/** A class in any subject: what the students wrote, what was found, and what to ask next. */
+export function LessonResult({ result }: { result: LessonView }) {
+  const { quiz, practice, topic } = result;
+  const shown = practice.find(({ at, faulty }) => at && faulty);
   return (
     <>
       <Found result={result} />
+      {shown?.at && shown.faulty && (
+        <LessonPicture
+          topic={topic}
+          ask={shown.ask}
+          at={shown.at}
+          right={shown.right}
+          faulty={shown.faulty}
+        />
+      )}
       <div className="mt-5 grid gap-8 lg:grid-cols-2">
         <table className="w-full self-start text-left">
           <caption className="pb-2 text-left font-bold">What the agent saw</caption>

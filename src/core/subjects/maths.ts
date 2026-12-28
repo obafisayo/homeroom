@@ -4,7 +4,8 @@ import { lowestTerms } from "../fraction";
 import { evaluateFormula, type Rule, type Vars } from "../rule";
 import { ruleSchema } from "../schemas";
 import { ITEMS, type Item, type Lesson, makeRows } from "./lesson";
-import { type Level, MATHS_TOPICS, type MathsTopic } from "./maths-topics";
+import { type FormulaTopic, MATHS_TOPICS } from "./maths-topics";
+import { DESIGN_TOPICS, PHOTO_TOPICS } from "./studio-topics";
 
 export const mathsSchema = z.strictObject({ rule: ruleSchema, explanation: z.string().min(1).max(600) });
 
@@ -23,22 +24,25 @@ export function mathsAnswer(rule: Rule, at: Vars): string | null {
 
 export const predictMaths = (rule: Rule) => (item: Item) => (item.at ? mathsAnswer(rule, item.at) : null);
 
+/** The kinds of class whose mistake is a formula in the numbers of the question. */
+export const FORMULA_TOPICS = { maths: MATHS_TOPICS, design_class: DESIGN_TOPICS, photo_class: PHOTO_TOPICS };
+export type FormulaSkill = keyof typeof FORMULA_TOPICS;
+export const FORMULA_SKILLS = ["maths", "design_class", "photo_class"] as const satisfies FormulaSkill[];
+
 /** One number says both the topic and the class, so a job needs nothing else to rebuild it. */
 const STEP = 10_000;
 export const mathsSeed = (topic: number, seed: number) => topic * STEP + seed;
-export const topicOf = (seed: number): MathsTopic =>
-  MATHS_TOPICS[Math.floor(seed / STEP) % MATHS_TOPICS.length];
 
 /** The topics of one level, with the place of each in the full list. */
-export const topicsFor = (level: Level | null) =>
-  MATHS_TOPICS.flatMap(({ level: its, name }, index) =>
-    level === null || its === level ? [{ index, name }] : [],
+export const topicsFor = (skill: FormulaSkill, level: string | null) =>
+  FORMULA_TOPICS[skill].flatMap(({ level: its, name }, index) =>
+    level === null || its === level ? [{ skill, level: its, index, name }] : [],
   );
 
 const NEEDED = ITEMS + 4;
 
 /** Questions where the right way and every mistake all give different answers. */
-function tellingItems(topic: MathsTopic, random: () => number): Item[] {
+function tellingItems(topic: FormulaTopic, random: () => number): Item[] {
   const items: Item[] = [];
   const used = new Set<string>();
   for (let tries = 0; items.length < NEEDED && tries < 5000; tries++) {
@@ -57,8 +61,12 @@ function tellingItems(topic: MathsTopic, random: () => number): Item[] {
 }
 
 /** The class. `mistake` is HUB ONLY. */
-export function mathsLesson(seed: number): Lesson & { about: MathsTopic; mistake: Rule; spare: Item[] } {
-  const about = topicOf(seed);
+export function mathsLesson(
+  seed: number,
+  skill: FormulaSkill = "maths",
+): Lesson & { about: FormulaTopic; mistake: Rule; spare: Item[] } {
+  const topics: FormulaTopic[] = FORMULA_TOPICS[skill];
+  const about = topics[Math.floor(seed / STEP) % topics.length];
   const random = seededRandom(seed);
   const mistake = about.mistakes[Math.floor(random() * about.mistakes.length)];
   const items = tellingItems(about, random);

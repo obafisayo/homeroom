@@ -27,6 +27,8 @@ const WORK: Record<Skill, string> = {
   design: "design a poster",
   edit_image: "edit a photo",
   maths: "find the mistake",
+  design_class: "find the mistake",
+  photo_class: "find the mistake",
   science: "find the mistake",
   english: "find the mistake",
 };
@@ -37,6 +39,8 @@ const MADE: Record<Skill, string> = {
   design: "two posters",
   edit_image: "its photo edit",
   maths: "the mistake it found",
+  design_class: "the mistake it found",
+  photo_class: "the mistake it found",
   science: "the mistake it found",
   english: "the mistake it found",
 };
@@ -47,6 +51,8 @@ const SOMEONE: Record<Skill, string> = {
   design: "a designer",
   edit_image: "a photo editor",
   maths: "a maths agent",
+  design_class: "a design teacher",
+  photo_class: "a photo teacher",
   science: "a science agent",
   english: "an English agent",
 };

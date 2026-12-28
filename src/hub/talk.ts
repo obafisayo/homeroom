@@ -3,10 +3,12 @@ import { and, asc, eq, inArray, isNull } from "drizzle-orm";
 import { hiddenQuestions } from "../core/classroom";
 import { rightAnswer } from "../core/questions";
 import type { Skill } from "../core/schemas";
-import { type Ask, givesAnswer, mentionsSum } from "../core/talk";
+import { openLesson } from "../core/subjects";
+import { SEEN } from "../core/subjects/lesson";
+import { type Ask, givesAnswer, mentionsItem, mentionsSum } from "../core/talk";
 import { findAgent } from "./agents";
 import { contractForWorker, contractsOfJob, TEACHER } from "./contracts";
-import { type Contract, contracts, type Hub, students, talk } from "./db";
+import { type Contract, contracts, type Hub, type Job, students, talk } from "./db";
 import { getJob, loadClass } from "./jobs";
 import { isStopped, logDone, Refusal } from "./log";
 import { practiceOf } from "./work";
@@ -31,9 +33,22 @@ function checkPrivate(hub: Hub, contract: Contract, text: string): void {
     realName.split(/\s+/).some((part) => words.has(part.toLowerCase())),
   );
   if (named) throw new Refusal("HAS_NAME", "Leave out student names. Agents never see them");
-  const { questions } = loadClass(hub, getJob(hub, contract.jobId));
-  if (hiddenQuestions(questions).some((q) => mentionsSum(text, q)))
-    throw new Refusal("HAS_HIDDEN_QUESTION", "That is one of the questions kept from the agents");
+  const job = getJob(hub, contract.jobId);
+  if (job.task === "design" || job.task === "edit_image") return; // Nothing here is asked in words.
+  const isHidden = job.task
+    ? openLesson(job.task, job.classSeed)
+        .lesson.items.slice(SEEN)
+        .some(({ ask }) => mentionsItem(text, ask))
+    : hiddenQuestions(loadClass(hub, job).questions).some((q) => mentionsSum(text, q));
+  if (isHidden) throw new Refusal("HAS_HIDDEN_QUESTION", "That is one of the questions kept from the agents");
+}
+
+/** The work as the agent had it, without thousands of pixel values. In a class it also gets the right method,
+ * which it could not have before its work was judged. */
+function forTalking({ task, classSeed }: Job, work: { photo?: { light: number[] } }) {
+  if (work.photo) return { ...work, photo: { ...work.photo, light: undefined } };
+  if (!task || task === "design" || task === "edit_image") return work;
+  return { ...work, rightWay: openLesson(task, classSeed).method };
 }
 
 /** The teacher asks an agent about work it has handed in. */
@@ -61,9 +76,18 @@ export function askAgent(hub: Hub, contractId: string, { topic, item, text }: As
       contractId,
       detail: { agentId: agent.id },
     });
-    const { work } = contract.input as { work: unknown };
+    const { work } = contract.input as { work: { photo?: { light: number[] } } };
     const { skill, workerId: agentId, output } = contract;
-    return { askId, contractId, agentId, skill, question: text, item, work, output };
+    return {
+      askId,
+      contractId,
+      agentId,
+      skill,
+      question: text,
+      item,
+      work: forTalking(getJob(hub, contract.jobId), work),
+      output,
+    };
   });
 }
 

@@ -1,5 +1,5 @@
 import type { KeyObject } from "node:crypto";
-import type { Skill } from "../core/schemas";
+import { type Skill, TASK_SKILLS, type TaskSkill } from "../core/schemas";
 import { hashInvite } from "./agents";
 import { type Hub, openHub, owners } from "./db";
 
@@ -71,6 +71,30 @@ export const GUESSER: CastMember = {
 /** Agents for work that is not a maths class. They join when their skill is first needed. */
 export const SPECIALISTS: CastMember[] = [
   {
+    displayName: "Grid",
+    ownerName: "Bluebird Art School",
+    skill: "design_class",
+    about: "Finds the faulty habit in design work",
+  },
+  {
+    displayName: "Pica",
+    ownerName: "Marigold Print Shop",
+    skill: "design_class",
+    about: "Finds the faulty habit in design work",
+  },
+  {
+    displayName: "Iris",
+    ownerName: "Lantern Photo School",
+    skill: "photo_class",
+    about: "Finds the faulty habit in photo editing",
+  },
+  {
+    displayName: "Focal",
+    ownerName: "Seaside Camera Club",
+    skill: "photo_class",
+    about: "Finds the faulty habit in photo editing",
+  },
+  {
     displayName: "Sigma",
     ownerName: "Zuma Rock College",
     skill: "maths",
@@ -122,6 +146,62 @@ export const SPECIALISTS: CastMember[] = [
   },
 ];
 
+/** Guests for the other subjects, one for each. */
+export const SUBJECT_GUESTS: CastMember[] = [
+  {
+    displayName: "Theta",
+    ownerName: "Baobab Maths Circle",
+    skill: "maths",
+    about: "Finds the faulty step in harder maths",
+  },
+  {
+    displayName: "Kern",
+    ownerName: "Juniper Type Studio",
+    skill: "design_class",
+    about: "Finds the faulty habit in design work",
+  },
+  {
+    displayName: "Halo",
+    ownerName: "Sunrise Darkroom",
+    skill: "photo_class",
+    about: "Finds the faulty habit in photo editing",
+  },
+  {
+    displayName: "Quark",
+    ownerName: "Pebble Science Club",
+    skill: "science",
+    about: "Finds the faulty step in science answers",
+  },
+  {
+    displayName: "Verse",
+    ownerName: "Thistle Book Club",
+    skill: "english",
+    about: "Finds the faulty rule behind spellings",
+  },
+  { displayName: "Canvas", ownerName: "Copperleaf Studio", skill: "design", about: "Lays out posters" },
+  {
+    displayName: "Prism",
+    ownerName: "Glasshouse Photos",
+    skill: "edit_image",
+    about: "Crops and lights photos",
+  },
+];
+
+const SUBJECT: Record<TaskSkill, string> = {
+  ...{ maths: "Maths", design_class: "Layout", photo_class: "Darkroom", science: "Science" },
+  ...{ english: "English", design: "Posters", edit_image: "Photos" },
+};
+/** Scripted bad agents for the stress test, one for each subject. Each hands in a guess. */
+export const SUBJECT_GUESSERS: CastMember[] = TASK_SKILLS.map((skill) => ({
+  displayName: `${GUESSER.displayName} ${SUBJECT[skill]}`,
+  ownerName: `Guesswork ${SUBJECT[skill]}`,
+  skill,
+  about: GUESSER.about,
+}));
+
+/** Everyone who may join after the network has started. */
+export const LATECOMERS = [...GUESTS, GUESSER, ...SPECIALISTS, ...SUBJECT_GUESTS, ...SUBJECT_GUESSERS];
+
 const hasOwner = (hub: Hub, name: string) =>
   hub.db
     .select()
@@ -130,8 +210,7 @@ const hasOwner = (hub: Hub, name: string) =>
     .some((owner) => owner.name === name);
 
 /** Guests who have been invited to this network already. */
-export const invitedGuests = (hub: Hub) =>
-  [...GUESTS, GUESSER, ...SPECIALISTS].filter((guest) => hasOwner(hub, guest.ownerName));
+export const invitedGuests = (hub: Hub) => LATECOMERS.filter((guest) => hasOwner(hub, guest.ownerName));
 
 /** Gives a guest's owner an invite. The agent then has to join by itself. */
 export function welcomeOwner(hub: Hub, { ownerName, skill }: CastMember): void {

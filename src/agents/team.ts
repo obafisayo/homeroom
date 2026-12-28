@@ -1,6 +1,7 @@
 import type { KeyObject } from "node:crypto";
 import { RULE_NAMES, type RuleName } from "../core/questions";
 import type { Skill } from "../core/schemas";
+import { START_LOOKS } from "../core/studio/starts";
 import { handleEnvelope } from "../hub/hub";
 import { postJob } from "../hub/jobs";
 import { type NextStep, nextStep } from "../hub/progress";
@@ -67,7 +68,7 @@ export async function joinTeam({
       now: hub.now,
       signal: signal ?? new AbortController().signal,
       say: (text) => say?.(name, text),
-      script: name === GUESSER.displayName ? (contractId) => guess(client, contractId) : undefined,
+      script: name.startsWith(GUESSER.displayName) ? (id) => guess(client, id, GUESS[skill]) : undefined,
     });
   }
   return { hub, members };
@@ -80,14 +81,23 @@ const WORK: Record<Skill, (tools: Tools, contractId: string) => Promise<void>> =
   design: designPoster,
   edit_image: editPhoto,
   maths: diagnoseMaths,
+  design_class: diagnoseMaths,
+  photo_class: diagnoseMaths,
   science: diagnoseScience,
   english: diagnoseEnglish,
 };
 
+const RULE_GUESS = { rule: { top: "2 * a", bottom: "b + 1" }, explanation: "Just a feeling." };
+/** What a scripted Hunch hands in without looking. Any other skill gets the formula. */
+const GUESS: Partial<Record<Skill, unknown>> = {
+  english: { rule: [{ ending: "", drop: 0, add: "zz" }], explanation: "Just a feeling." },
+  design: { looks: [START_LOOKS[0].look, START_LOOKS[0].look] },
+  edit_image: { crop: { x: 0, y: 0, w: 10, h: 10 }, brightness: 0, contrast: 1 },
+};
+
 /** All that the scripted Hunch does. It then asks for the data again, to see whether it still can. */
-async function guess(client: AgentClient, contractId: string): Promise<void> {
+async function guess(client: AgentClient, contractId: string, output: unknown = RULE_GUESS): Promise<void> {
   await client.send("ACCEPT", { contractId });
-  const output = { rule: { top: "2 * a", bottom: "b + 1" }, explanation: "Just a feeling." };
   await client.send("SUBMIT", { contractId, output });
   await client.send("GET_DATA", { contractId });
 }

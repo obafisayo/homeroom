@@ -17,12 +17,14 @@ export const englishSchema = z.strictObject({
 
 const pairs = (text: string) => text.split(" ").map((pair) => pair.split(":") as [string, string]);
 const always = (add: string): EndingRule => [{ ending: "", drop: 0, add }];
-type Topic = { name: string; ask: string; words: [string, string][]; mistakes: EndingRule[] };
+type Topic = { name: string; ask: string; words: [string, string][]; mistakes: EndingRule[]; method: string };
 
 export const ENGLISH_TOPICS: Topic[] = [
   {
     name: "past tense",
     ask: "Write the past tense",
+    method:
+      "Check whether the verb is irregular before adding -ed. Learn the common ones in groups, such as sing, swim and run.",
     words: pairs(
       "go:went run:ran make:made take:took come:came give:gave write:wrote fly:flew try:tried carry:carried buy:bought catch:caught teach:taught sing:sang swim:swam drive:drove ride:rode eat:ate see:saw know:knew grow:grew think:thought bring:brought sleep:slept keep:kept cry:cried hide:hid break:broke",
     ),
@@ -38,6 +40,8 @@ export const ENGLISH_TOPICS: Topic[] = [
   {
     name: "plurals",
     ask: "Write the plural",
+    method:
+      "Look at the ending first: -es after s, x, ch or sh, -ies in place of a consonant and y, and -ves for many words in f or fe.",
     words: pairs(
       "box:boxes city:cities leaf:leaves child:children bus:buses baby:babies wolf:wolves dish:dishes lady:ladies knife:knives fox:foxes party:parties half:halves glass:glasses story:stories shelf:shelves brush:brushes puppy:puppies loaf:loaves mouse:mice penny:pennies wife:wives lunch:lunches berry:berries calf:calves man:men",
     ),

@@ -4,8 +4,7 @@ import { type Llm, llmFromEnv } from "../agents/llm";
 import { joinTeam } from "../agents/team";
 import { FAIR_FROM } from "../core/classroom";
 import type { OwnPhoto } from "../core/studio/own-photo";
-import { mathsSeed, topicsFor } from "../core/subjects/maths";
-import type { Level } from "../core/subjects/maths-topics";
+import { FORMULA_SKILLS, mathsSeed, topicsFor } from "../core/subjects/maths";
 import type { TaskSkill } from "../hub/db";
 import { isStopped } from "../hub/log";
 import { invitedGuests, SPECIALISTS, welcomeOwner } from "../hub/seed";
@@ -29,12 +28,15 @@ async function bringIn(visitor: Visitor, skill: TaskSkill): Promise<void> {
 }
 
 /** What the person may choose: how hard the maths is, or a photo of their own. Never the numbers in a class. */
-export type Choice = { level?: Level | null; topic?: number | null; photo?: OwnPhoto };
+export type Choice = { level?: string | null; topic?: number | null; photo?: OwnPhoto };
 
-function mathsTopic({ level = null, topic = null }: Choice): number {
-  if (topic !== null) return topic;
-  const open = topicsFor(level);
-  return open[randomInt(open.length)].index;
+function seedFor(skill: TaskSkill, { level = null, topic = null }: Choice): number {
+  const seed = randomInt(FAIR_FROM, 10_000);
+  const formula = FORMULA_SKILLS.find((each) => each === skill);
+  if (!formula) return seed;
+  const open = topicsFor(formula, level).filter(({ index }) => topic === null || index === topic);
+  if (open.length === 0) throw new HttpError(400, "Choose one of the topics on the page.");
+  return mathsSeed(open[randomInt(open.length)].index, seed);
 }
 
 /** Asks for one kind of work. The number is chosen here, so the teacher cannot choose an easy task. */
@@ -45,8 +47,7 @@ export async function askForTask(
   choice: Choice = {},
 ): Promise<{ pinned: number }> {
   if (isStopped(visitor.hub)) throw new HttpError(409, "Everything is stopped. Resume first.");
+  const classNumber = seedFor(skill, choice);
   await bringIn(visitor, skill);
-  const seed = randomInt(FAIR_FROM, 10_000);
-  const classNumber = skill === "maths" ? mathsSeed(mathsTopic(choice), seed) : seed;
   return pinTask(visitor, { classNumber, task: skill, photo: choice.photo }, llm);
 }

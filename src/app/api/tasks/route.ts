@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { TASK_SKILLS } from "@/core/schemas";
 import { canBeCropped, ownPhotoSchema } from "@/core/studio/own-photo";
-import { LEVELS, MATHS_TOPICS } from "@/core/subjects/maths-topics";
+import { FORMULA_SKILLS, topicsFor } from "@/core/subjects/maths";
 import { tasksView } from "@/hub/view-tasks";
 import { HttpError, readJson, respond } from "@/server/http";
 import { takeNewClass } from "@/server/limits";
@@ -12,19 +12,14 @@ import { currentVisitor } from "@/server/visitor";
 const body = z.union([
   z.strictObject({ skill: z.enum(TASK_SKILLS) }),
   z.strictObject({
-    skill: z.literal("maths"),
-    level: z.enum(LEVELS).nullable(),
-    topic: z
-      .number()
-      .int()
-      .min(0)
-      .max(MATHS_TOPICS.length - 1)
-      .nullable(),
+    skill: z.enum(FORMULA_SKILLS),
+    level: z.string().max(20).nullable(),
+    topic: z.number().int().min(0).max(99).nullable(),
   }),
   z.strictObject({ skill: z.literal("edit_image"), photo: ownPhotoSchema }),
 ]);
 /** The names only. The mistakes that go with them stay on the server. */
-const TOPICS = MATHS_TOPICS.map(({ level, name }, index) => ({ level, name, index }));
+const TOPICS = FORMULA_SKILLS.flatMap((skill) => topicsFor(skill, null));
 
 export function GET() {
   return respond(async () => {

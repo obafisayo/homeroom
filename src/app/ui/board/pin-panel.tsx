@@ -1,8 +1,8 @@
 "use client";
 
+import Link from "next/link";
 import { useState } from "react";
 import { act, type State } from "../network";
-import { MathsForm } from "../subjects/maths-form";
 import { CLASS_TOPIC } from "../words";
 import { EditAnswers } from "./edit-answers";
 import { NewClassForm } from "./new-class";
@@ -23,9 +23,14 @@ export function PinPanel({ state }: { state: State }) {
       </p>
       <NewClassForm live={state.live} off={off} />
       <section className="mt-4 border-2 border-ink p-4">
-        <h3 className="font-hand text-[21px]">Harder maths</h3>
-        <p className="mt-1 mb-3">From JSS1 to JUPEB direct entry. A maths specialist finds the mistake.</p>
-        <MathsForm off={off || !state.live} linked />
+        <h3 className="font-hand text-[21px]">Other subjects</h3>
+        <p className="mt-1">
+          Maths from JSS1 to JUPEB, design, photo editing, science and English. They have a board of their
+          own.
+        </p>
+        <Link className="button mt-3 inline-block" href="/subjects">
+          Open Subjects
+        </Link>
       </section>
       <h3 className="mt-6 font-hand text-[21px]">Classes with saved answers</h3>
       <p className="text-note">The same class gives the same result every time, so anyone can check it.</p>

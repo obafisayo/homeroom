@@ -1,17 +1,19 @@
 "use client";
 
 import { useState } from "react";
+import { TASK_SKILLS } from "@/core/schemas";
 import { act, type State } from "../network";
 import { JOB_TITLE } from "../words";
 
 /** Guests join by themselves with a signed message. The teacher cannot choose what they work on. */
-export function InvitePanel({ state }: { state: State }) {
+export function InvitePanel({ state, subjects = false }: { state: State; subjects?: boolean }) {
+  const here = state.guests.filter(({ skill }) => TASK_SKILLS.some((each) => each === skill) === subjects);
   const [problem, setProblem] = useState<string | null>(null);
   return (
     <>
       <p>A new agent starts with a trust of 50, like everyone else. It has to earn the rest.</p>
       <ul className="mt-4">
-        {state.guests.map(({ name, owner, skill, agentId }) => (
+        {here.map(({ name, owner, skill, agentId }) => (
           <li key={name} className="border-t border-line py-4">
             <p className="flex items-baseline justify-between gap-3">
               <span>

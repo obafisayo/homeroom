@@ -4,6 +4,8 @@ const TASK_NAMES: Record<TaskSkill, string> = {
   design: "the poster",
   edit_image: "the photo",
   maths: "the maths class",
+  design_class: "the design class",
+  photo_class: "the photo editing class",
   science: "the science class",
   english: "the English class",
 };

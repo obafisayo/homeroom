@@ -319,3 +319,13 @@ I also used Claude in a separate chat to compare the problems, draft the plan an
 - It first planned to send a light map 48 squares wide. A close-up face might have been recognised from that, so it was cut to 12.
 - Turning an agent's crop into a crop of the real photo could shave the edge off the marked part. A test found it.
 - Its first run of the photo page in a browser tested nothing, because the test photo had not been uploaded.
+
+## Every subject works like the maths (28 Dec 2026)
+
+**What the AI did**
+- Added design and photo editing classes, where an agent finds the habit 30 made-up students share and the page draws the wrong and the right way. Gave every subject the right method, and made the board's tools work on each one.
+
+**What the AI got wrong**
+- It had made design and image editing work differently from every other subject: an agent did the work, and nobody learned what students get wrong.
+- Its first look-alike test could not copy the name Lumen, because it only looked for small letters. A test found it.
+- An agent asked how to teach a mistake could only repeat the mistake, because it was never given the right method.

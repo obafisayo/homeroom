@@ -86,7 +86,7 @@ const Small = ({ children }: { children: ReactNode }) => (
   </svg>
 );
 
-export const SKILL_ICON: Record<Skill, ReactNode> = {
+const SKILLS: Record<Exclude<Skill, "design_class" | "photo_class">, ReactNode> = {
   diagnose: (
     <Small>
       <circle cx="8.5" cy="8.5" r="5.5" />
@@ -130,8 +130,15 @@ export const SKILL_ICON: Record<Skill, ReactNode> = {
   ),
 };
 
-/** Larger, for the four kinds of work on the Subjects page. */
-export const TASK_ICON: Record<TaskSkill, ReactNode> = {
+/** A class about design or photos has the same picture as the work itself. */
+export const SKILL_ICON: Record<Skill, ReactNode> = {
+  ...SKILLS,
+  design_class: SKILLS.design,
+  photo_class: SKILLS.edit_image,
+};
+
+/** Larger, for the Subjects page. */
+const TASKS: Record<Exclude<TaskSkill, "design_class" | "photo_class">, ReactNode> = {
   design: (
     <Tool>
       <rect x="9" y="4" width="30" height="40" fill="#fff" />
@@ -168,6 +175,12 @@ export const TASK_ICON: Record<TaskSkill, ReactNode> = {
       <path d="M24 12v31M10 16c4 0 6 .5 9 2M10 24c4 0 6 .5 9 2M38 16c-4 0-6 .5-9 2M38 24c-4 0-6 .5-9 2" />
     </Tool>
   ),
+};
+
+export const TASK_ICON: Record<TaskSkill, ReactNode> = {
+  ...TASKS,
+  design_class: TASKS.design,
+  photo_class: TASKS.edit_image,
 };
 
 export const PAGE_ICON: Record<string, ReactNode> = {

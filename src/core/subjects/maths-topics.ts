@@ -5,8 +5,9 @@ export const LEVELS = ["JSS1", "JSS2", "JSS3", "SS1", "SS2", "SS3", "JUPEB"] as 
 export type Level = (typeof LEVELS)[number];
 type Range = [number, number];
 /** `ask` holds {a} to {d}. `mistakes` are real ones that students make, and are HUB ONLY. */
-export type MathsTopic = {
-  level: Level;
+export type FormulaTopic = {
+  /** A school level, or the skill it belongs to. */
+  level: string;
   name: string;
   ask: string;
   numbers: Partial<Record<keyof Vars, Range>>;
@@ -17,10 +18,10 @@ export type MathsTopic = {
   mistakes: Rule[];
 };
 
-const over = (top: string, bottom = "1"): Rule => ({ top, bottom });
+export const over = (top: string, bottom = "1"): Rule => ({ top, bottom });
 const small: Range = [2, 9];
 
-export const MATHS_TOPICS: MathsTopic[] = [
+export const MATHS_TOPICS: (FormulaTopic & { level: Level })[] = [
   {
     ...{ level: "JSS1", name: "Order of operations", ask: "Work out {a} + {b} \u00d7 {c}." },
     ...{ numbers: { a: [2, 15], b: small, c: small }, right: over("a + b * c") },

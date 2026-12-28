@@ -9,7 +9,7 @@ import type { NewClass } from "../core/new-class";
 import type { OwnPhoto } from "../core/studio/own-photo";
 import { type Hub, OldNetwork, type TaskSkill } from "../hub/db";
 import type { AnswerEdit } from "../hub/jobs";
-import { CAST, GUESSER, GUESTS, invitedGuests, openNetwork, SPECIALISTS } from "../hub/seed";
+import { CAST, invitedGuests, LATECOMERS, openNetwork } from "../hub/seed";
 import { HttpError, tooMany } from "./http";
 import { LIMITS } from "./limits";
 import { addressOf, isHttps } from "./proxy";
@@ -69,7 +69,7 @@ async function open(id: string): Promise<Visitor> {
   mkdirSync(FOLDER, { recursive: true });
   // Without their keys the agents can never sign again, so that network is of no use. Start a new one.
   if (!existsSync(keyFile(id))) deleteNetwork(id);
-  const names = [...CAST, ...GUESTS, GUESSER, ...SPECIALISTS].map((member) => member.displayName);
+  const names = [...CAST, ...LATECOMERS].map((member) => member.displayName);
   // The network's own signing key sits beside the agents' keys. Hub code is handed it, and never reads the file.
   const { [NETWORK_KEY]: networkKey, ...keys } = loadKeys(id, [...names, NETWORK_KEY]);
   const start = () => openNetwork(join(FOLDER, `${id}.sqlite`), undefined, networkKey);

@@ -15,6 +15,8 @@ type Topic = {
   right: Rule;
   mistakes: Rule[];
   ask: string;
+  /** For the teacher, once the mistake is found. */
+  method: string;
 };
 
 const over = (top: string, bottom = "1"): Rule => ({ top, bottom });
@@ -23,6 +25,7 @@ export const SCIENCE_TOPICS: Topic[] = [
     ...{ name: "speed", a: "distance in miles", b: "time in hours", wanted: "speed in miles per hour" },
     ...{ right: over("a", "b"), mistakes: [over("b", "a"), over("a * b"), over("a - b"), over("a + b")] },
     ask: "A bike goes {a} miles in {b} hours. What is its speed, in miles per hour?",
+    method: "Divide the distance by the time. \u201cMiles per hour\u201d means miles for each one hour.",
   },
   {
     ...{ name: "density", a: "mass in grams", b: "volume in cubic centimeters", wanted: "density" },
@@ -31,11 +34,13 @@ export const SCIENCE_TOPICS: Topic[] = [
       mistakes: [over("b", "a"), over("a * b"), over("a - b"), over("a", "2 * b")],
     },
     ask: "A block has a mass of {a} grams and a volume of {b} cubic centimeters. What is its density?",
+    method: "Divide the mass by the volume, to get the mass in each cubic centimeter.",
   },
   {
     ...{ name: "force", a: "mass in kilograms", b: "acceleration", wanted: "force in newtons" },
     ...{ right: over("a * b"), mistakes: [over("a", "b"), over("a + b"), over("a - b"), over("b", "a")] },
     ask: "A cart of {a} kilograms speeds up at {b} meters per second squared. What is the force, in newtons?",
+    method: "Multiply the mass by the acceleration. More of either one needs more force.",
   },
 ];
 

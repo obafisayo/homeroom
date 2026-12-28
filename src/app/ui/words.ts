@@ -17,6 +17,8 @@ export const DOING: Record<Skill, string> = {
   design: "is designing two posters",
   edit_image: "is editing the photo",
   maths: "is looking for the maths mistake",
+  design_class: "is looking for the design mistake",
+  photo_class: "is looking for the photo editing mistake",
   science: "is looking for the science mistake",
   english: "is looking for the English mistake",
 };
@@ -27,6 +29,8 @@ export const JOB_TITLE: Record<Skill, string> = {
   design: "Designs posters",
   edit_image: "Edits photos",
   maths: "Finds harder maths mistakes",
+  design_class: "Finds design mistakes",
+  photo_class: "Finds photo editing mistakes",
   science: "Finds science mistakes",
   english: "Finds English mistakes",
 };
@@ -37,6 +41,8 @@ export const TO_HIRE: Record<Skill, string> = {
   design: "a designer",
   edit_image: "a photo editor",
   maths: "a maths agent",
+  design_class: "a design teacher",
+  photo_class: "a photo teacher",
   science: "a science agent",
   english: "an English agent",
 };

@@ -720,6 +720,10 @@ Built in this order: design, image editing, science, English, taste and style. T
   - The person marks what must stay in the picture, and code warns when a crop cuts it.
   - Work is kept in the browser (IndexedDB) until the person removes it.
   - iPhone HEIC photos open in every browser. New dependency: `heic-to` 1.6.7 (LGPL-3.0), loaded only for such a photo, in its build that uses no `eval`.
+- **S9: every subject works like the maths** (asked for by the author on 28 Dec 2026).
+  - Two more kinds of class: `design_class` (7 topics) and `photo_class` (6 topics). 30 students share one hidden habit, an agent finds it as a formula, and the hidden test and the 0.70 pass mark are the same. Specialists: Grid, Pica, Iris and Focal.
+  - Every class now shows the right way, and 8 of the design and photo topics are drawn to scale both ways.
+  - The board's tools work on each piece of work: test a rule, ask the agent, stress test. One guest for each subject can be invited, and one scripted bad agent for each can be let in. Same hub rules, no new exceptions.
 - **Taste never touches trust.** A pick is saved as an event and changes no trust, ranking or verdict. The next designer is told what the teacher picked before, as information.
 - **Specialists join when first needed,** with their own owners, keys and a trust of 50. Two for each skill, so the network has a choice. The hub hires them, and tries the other if one fails or declines.
 - **One agent does each task.** There is no second agent to check, because code can check all of it. In science and English, code writes the follow-up questions from the passed rule.
