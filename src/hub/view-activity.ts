@@ -266,6 +266,8 @@ export function activityView(hub: Hub) {
   return {
     agents: everyone.map((agent) => agent.displayName),
     hasJob: classes.size > 0,
+    /** Changes with every entry. Anyone who saves it can later show whether history was altered. */
+    fingerprint: newest[0]?.hash ?? null,
     limit: newest.length > LIMIT ? LIMIT : null,
     entries: log.reverse().map((event) => ({
       seq: event.seq,

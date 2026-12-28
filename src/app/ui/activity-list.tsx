@@ -91,6 +91,24 @@ export function ActivityList() {
       {!data && !error && <p className="mt-6">Loading</p>}
       {data?.limit && <p className="mt-4 text-note">Showing the latest {data.limit} actions.</p>}
       {data && shown.length === 0 && <p className="mt-6">Nothing to show for this choice.</p>}
+      {data?.fingerprint && (
+        <details className="mt-6 border-y border-line py-3">
+          <summary className="link min-h-11 py-2">Check that this record was not changed</summary>
+          <p className="mt-2 max-w-[46em]">
+            Each entry includes a fingerprint of the one before it, so changing an old entry changes every
+            fingerprint after it. Save the file now. If the record is ever rewritten, your copy will show it.
+          </p>
+          <p className="mt-3">
+            Latest fingerprint: <span className="break-all">{data.fingerprint}</span>
+          </p>
+          <p className="mt-3">
+            <a className="link" href="/api/proof" download="homeroom-proof.json">
+              Download the signed record
+            </a>
+            , then check it on your own computer with <strong>npm run verify -- homeroom-proof.json</strong>
+          </p>
+        </details>
+      )}
       <ol className="mt-6">
         {shown.map((entry) => (
           <Entry key={entry.seq} entry={entry} />

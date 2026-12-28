@@ -1,3 +1,4 @@
+import { generateKeyPairSync, type KeyObject } from "node:crypto";
 import Database from "better-sqlite3";
 import { type BetterSQLite3Database, drizzle } from "drizzle-orm/better-sqlite3";
 import { integer, primaryKey, sqliteTable, text } from "drizzle-orm/sqlite-core";
@@ -71,6 +72,8 @@ export const messages = sqliteTable(
     fromId: text().notNull(),
     type: text().notNull(),
     receivedAt: integer().notNull(),
+    /** The signed message itself, once its signature has been checked. Kept for the proof file. */
+    envelope: text({ mode: "json" }).$type<unknown>(),
   },
   (table) => [primaryKey({ columns: [table.fromId, table.id] })],
 );
@@ -110,6 +113,9 @@ export const events = sqliteTable("events", {
   reasonCode: text(),
   contractId: text(),
   detail: text({ mode: "json" }).$type<unknown>(),
+  messageHash: text(),
+  prevHash: text().notNull(),
+  hash: text().notNull(),
 });
 
 export type Agent = typeof agents.$inferSelect;
@@ -126,7 +132,7 @@ create table if not exists jobs (id text primary key, teacherName text not null,
 create table if not exists students (id text primary key, jobId text not null, realName text not null, answers text not null);
 create table if not exists contracts (id text primary key, jobId text not null, requesterId text not null, workerId text not null,
   skill text not null, status text not null, input text, output text, reasonCode text, createdAt integer not null, settledAt integer);
-create table if not exists messages (id text not null, fromId text not null, type text not null, receivedAt integer not null, primary key (fromId, id));
+create table if not exists messages (id text not null, fromId text not null, type text not null, receivedAt integer not null, envelope text, primary key (fromId, id));
 create table if not exists trust_events (id integer primary key autoincrement, agentId text not null, contractId text,
   counterpartOwnerId text, points integer not null, reasonCode text not null, createdAt integer not null);
 create table if not exists reviews (id integer primary key autoincrement, contractId text not null, reviewerId text not null,
@@ -134,7 +140,8 @@ create table if not exists reviews (id integer primary key autoincrement, contra
 create table if not exists data_access (id integer primary key autoincrement, agentId text not null, contractId text not null,
   tier text not null, createdAt integer not null);
 create table if not exists events (seq integer primary key autoincrement, at integer not null, actorId text not null, action text not null,
-  reason text not null, result text not null, reasonCode text, contractId text, detail text);
+  reason text not null, result text not null, reasonCode text, contractId text, detail text,
+  messageHash text, prevHash text not null unique, hash text not null unique);
 create trigger if not exists events_no_update before update on events begin select raise(abort, 'events is append-only'); end;
 create trigger if not exists events_no_delete before delete on events begin select raise(abort, 'events is append-only'); end;
 create trigger if not exists trust_no_update before update on trust_events begin select raise(abort, 'trust_events is append-only'); end;
@@ -145,12 +152,26 @@ create trigger if not exists trust_no_delete before delete on trust_events begin
 export type Hub = {
   db: BetterSQLite3Database & { $client: Database.Database };
   now: () => number;
+  /** Signs receipts and seals. Passed in, and never saved in the database. */
+  key: KeyObject;
 };
 
+/** Thrown for a file made before entries were chained. Its history cannot be proved, so it is not used. */
+export class OldNetwork extends Error {}
+
 /** Opens a hub on a file, or in memory with ":memory:". */
-export function openHub(file: string, now: () => number = Date.now): Hub {
+export function openHub(
+  file: string,
+  now: () => number = Date.now,
+  key: KeyObject = generateKeyPairSync("ed25519").privateKey,
+): Hub {
   const client = new Database(file);
   client.pragma("journal_mode = WAL");
+  const columns = client.pragma("table_info(events)") as { name: string }[];
+  if (columns.length > 0 && !columns.some((column) => column.name === "hash")) {
+    client.close();
+    throw new OldNetwork("This network was made by an older version");
+  }
   client.exec(CREATE);
-  return { db: drizzle(client), now };
+  return { db: drizzle(client), now, key };
 }

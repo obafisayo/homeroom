@@ -1,3 +1,4 @@
+import type { KeyObject } from "node:crypto";
 import type { Skill } from "../core/schemas";
 import { hashInvite } from "./agents";
 import { type Hub, openHub, owners } from "./db";
@@ -65,8 +66,8 @@ export function seedOwners(hub: Hub): void {
 }
 
 /** Opens a hub and adds the owners the first time. Lets agent code start one without touching the database. */
-export function openNetwork(file: string, now?: () => number): Hub {
-  const hub = openHub(file, now);
+export function openNetwork(file: string, now?: () => number, key?: KeyObject): Hub {
+  const hub = openHub(file, now, key);
   if (hub.db.select().from(owners).all().length === 0) seedOwners(hub);
   return hub;
 }

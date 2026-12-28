@@ -1,4 +1,12 @@
-import { agentIdFor, isFresh, type MessageType, parseEnvelope, verifyEnvelope } from "../core/envelope";
+import { hashMessage } from "../core/chain";
+import {
+  agentIdFor,
+  type Envelope,
+  isFresh,
+  type MessageType,
+  parseEnvelope,
+  verifyEnvelope,
+} from "../core/envelope";
 import { runAction } from "./actions";
 import { findAgent } from "./agents";
 import { type Hub, messages, type Permission } from "./db";
@@ -19,12 +27,13 @@ const NEEDS: Record<MessageType, Permission | null> = {
 };
 
 /** Saves the message ID. Returns false if this sender has used it before. */
-function claimMessageId(hub: Hub, message: { id: string; keyId: string; type: string }): boolean {
+function claimMessageId(hub: Hub, message: Envelope): boolean {
   const row = {
     id: message.id,
     fromId: message.keyId,
     type: message.type,
     receivedAt: hub.now(),
+    envelope: message,
   };
   return hub.db.insert(messages).values(row).onConflictDoNothing().run().changes === 1;
 }
@@ -48,8 +57,16 @@ export function handleEnvelope(hub: Hub, raw: unknown): Reply {
       }
       const { type, body, from, keyId } = message;
       const contractId = "contractId" in body ? body.contractId : null;
+      // Set once the message is saved. Until then the log does not claim to hold it.
+      let messageHash: string | null = null;
+      const claim = () => {
+        const isNew = claimMessageId(hub, message);
+        if (isNew) messageHash = hashMessage(message);
+        return isNew;
+      };
       const no = (actorId: string, reasonCode: string, reason: string) =>
         refuse(hub, {
+          messageHash,
           actorId,
           action: type,
           reasonCode,
@@ -73,14 +90,14 @@ export function handleEnvelope(hub: Hub, raw: unknown): Reply {
 
       // 5. Identity. The sender is proven now, so a false name is fair to punish, once per message.
       if (from !== keyId) {
-        if (agent && claimMessageId(hub, message)) punishImpersonation(hub, keyId);
+        if (agent && claim()) punishImpersonation(hub, keyId);
         return no(keyId, "IDENTITY_MISMATCH", "Signed by one agent while claiming to be another");
       }
 
       // 6. Age, and 7. replay.
       if (!isFresh(message.at, hub.now()))
         return no(keyId, "STALE", "The message is too old or from the future");
-      if (!claimMessageId(hub, message)) return no(keyId, "REPLAY", "This message was already used");
+      if (!claim()) return no(keyId, "REPLAY", "This message was already used");
 
       // Close anything overdue first, so the checks below see the agent as it is now.
       expireOverdue(hub);
@@ -99,6 +116,7 @@ export function handleEnvelope(hub: Hub, raw: unknown): Reply {
       try {
         const { data, why, detail } = hub.db.transaction(() => runAction(hub, message));
         logDone(hub, {
+          messageHash,
           actorId: keyId,
           action: type,
           reason: why,

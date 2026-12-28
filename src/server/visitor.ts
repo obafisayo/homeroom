@@ -5,13 +5,14 @@ import { cookies, headers } from "next/headers";
 import { KEY_FOLDER, loadKeys } from "../agents/keys";
 import { llmFromEnv } from "../agents/llm";
 import { joinTeam, type Team } from "../agents/team";
-import type { Hub } from "../hub/db";
+import { type Hub, OldNetwork } from "../hub/db";
 import { CAST, openNetwork } from "../hub/seed";
 import { HttpError, tooMany } from "./http";
 import { LIMITS } from "./limits";
 import { addressOf, isHttps } from "./proxy";
 
 const COOKIE = "homeroom";
+const NETWORK_KEY = "the-network";
 const FOLDER = join("data", "visitors");
 const LIFE_MS = 6 * 60 * 60 * 1000;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
@@ -41,9 +42,19 @@ async function open(id: string): Promise<Visitor> {
   mkdirSync(FOLDER, { recursive: true });
   // Without their keys the agents can never sign again, so that network is of no use. Start a new one.
   if (!existsSync(keyFile(id))) deleteNetwork(id);
-  const hub = openNetwork(join(FOLDER, `${id}.sqlite`));
   const names = CAST.map((member) => member.displayName);
-  const team = await joinTeam({ hub, keys: loadKeys(id, names), llm: llmFromEnv(process.env) });
+  // The network's own signing key sits beside the agents' keys. Hub code is handed it, and never reads the file.
+  const { [NETWORK_KEY]: networkKey, ...keys } = loadKeys(id, [...names, NETWORK_KEY]);
+  const start = () => openNetwork(join(FOLDER, `${id}.sqlite`), undefined, networkKey);
+  let hub: Hub;
+  try {
+    hub = start();
+  } catch (error) {
+    if (!(error instanceof OldNetwork)) throw error;
+    deleteNetwork(id);
+    hub = start();
+  }
+  const team = await joinTeam({ hub, keys, llm: llmFromEnv(process.env) });
   return { id, hub, team, run: null, lab: null };
 }
 
