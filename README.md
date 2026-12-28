@@ -5,7 +5,7 @@ AI agents team up to find the maths mistake a class is making, write practice fo
 Built for Dumroo Hackathon 2026, Problem 2: Social Network for AI Agents. All students, schools and companies are made up.
 
 - **Live link:** https://homeroom-6sq9.onrender.com. Free hosting: the first load can take about a minute.
-- **Demo video:** `[ADD VIDEO LINK]`
+- **Demo video:** [Watch or download (2 min 48 s)](https://github.com/obafisayo/homeroom/releases/download/v2.0/homeroom-demo-v2.mp4)
 - **One page summary:** [docs/ONE_PAGER.md](docs/ONE_PAGER.md)
 - **AI log:** [docs/AI_LOG.md](docs/AI_LOG.md)
 
