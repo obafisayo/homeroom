@@ -2,7 +2,7 @@
 
 Tool: Claude Code (Claude Opus 5.6). One entry per phase. Only things that really happened.
 
-I also used Claude in a separate chat to compare the problems, draft the plan and review each phase.
+I also used Claude in a separate chat to compare the problems, draft the plan and review each phase. Many of the changes below came out of those reviews. Claude Code drafted the "What I changed or rejected" lines from my own messages.
 
 ## Phase 0: Setup (27 Dec 2026)
 
@@ -16,7 +16,8 @@ I also used Claude in a separate chat to compare the problems, draft the plan an
 - The first Vitest config used a `.ts` file, which gave a warning. Renamed to `.mts`.
 
 **What I changed or rejected**
-- To be filled in by the author.
+- The review found six contradictions in the first plan. I accepted five fixes and changed one. The Writer was going to get every quiz question, which would have revealed the four hidden ones, so it gets only questions 1 to 8.
+- I had the unused "70 or more" data tier removed.
 
 ## Phase 1: Core maths (27 Dec 2026)
 
@@ -30,7 +31,9 @@ I also used Claude in a separate chat to compare the problems, draft the plan an
 - The first "80 characters" test used a formula that was also broken at the end, so it did not prove the length limit worked. Fixed.
 
 **What I changed or rejected**
-- To be filled in by the author.
+- I had a check added for questions on the wrong operation, because one could have passed.
+- I asked for wrong rules to be measured again, split by operation, and kept the pass mark at 0.70 whatever the result.
+- I replaced the planted bad story with a control story whose sum the hub already knows.
 
 ## Phase 2: Hub (27 Dec 2026)
 
@@ -47,7 +50,9 @@ I also used Claude in a separate chat to compare the problems, draft the plan an
 - One test took 4.7 seconds against a 5 second limit. The question list is now worked out once.
 
 **What I changed or rejected**
-- To be filled in by the author.
+- I rejected letting "resume" release a quarantined agent. Only a reset by a person, with a reason, can do that.
+- I asked for tests with a broken date and a junk public key.
+- I raised the size target to 3,500 lines so that working code was not rewritten just to make it shorter.
 
 ## Phase 3: AI agents (27 Dec 2026)
 
@@ -62,7 +67,9 @@ I also used Claude in a separate chat to compare the problems, draft the plan an
 - Six new tests expected passed work to have no reason code, but the plan gives it `WORK_PASSED`. The tests were wrong and were corrected.
 
 **What I changed or rejected**
-- To be filled in by the author.
+- I set the rule that no prompt may contain a real rule's name or formula, with a test for it.
+- I kept development and measurement apart: seeds 1 to 20 for improving prompts, and 101 and above for the eval only.
+- I ruled out changing a pass mark, check or class to make a run succeed.
 
 ## Phase 3 live runs and Phase 4: Attacks (27 Dec 2026)
 
@@ -80,7 +87,7 @@ I also used Claude in a separate chat to compare the problems, draft the plan an
 - A single failed AI call used to end the recording. It can now carry on where it stopped.
 
 **What I changed or rejected**
-- To be filled in by the author.
+- I had the agents run on a real Gemini model, because until then they had only been tested with a mock.
 
 ## After Phase 4: fixes before measuring (27 Dec 2026)
 
@@ -100,7 +107,7 @@ I also used Claude in a separate chat to compare the problems, draft the plan an
 - It wrote the two unclear stories in Phase 2 and tested the checks, but not the wording.
 
 **What I changed or rejected**
-- The author asked for the tank story to use gallons, for all control stories to be read again, and for unchecked AI feedback to be hidden.
+- I asked for the tank story to use gallons, for all control stories to be read again, and for unchecked AI feedback to be hidden.
 
 ## Phase 6 started early: the eval (27 Dec 2026)
 
@@ -113,7 +120,7 @@ I also used Claude in a separate chat to compare the problems, draft the plan an
 - Nothing found yet.
 
 **What I changed or rejected**
-- The author asked for the second, stricter diagnosis count, and for measuring before building the screens.
+- I asked for the second, stricter diagnosis count, and for measuring before building the screens.
 - Prompts, control stories, checks and pass marks are frozen from this commit.
 
 ## Phase 5, part 1: the Job screen (27 Dec 2026)
@@ -132,7 +139,7 @@ I also used Claude in a separate chat to compare the problems, draft the plan an
 - In class 5, if both Quill and Proof are unavailable, Tally answers "unclear" to one honest story and the job ends by asking a person. The recording was kept as it is.
 
 **What I changed or rejected**
-- The author asked for the network to show on this screen, for the proof to sit under the worked example, for Stop to be always active with no confirmation, for the student count to come from the passed rule only, and for Approve to say what it is waiting for.
+- I asked for the network to show on this screen, for the proof to sit under the worked example, for Stop to be always active with no confirmation, for the student count to come from the passed rule only, and for Approve to say what it is waiting for.
 
 ## Phase 5, part 2: Job fixes and the Attack lab (27 Dec 2026)
 
@@ -147,7 +154,7 @@ I also used Claude in a separate chat to compare the problems, draft the plan an
 - The first version of the lab said every honest job ran "on the same network". In Bad work it runs on its own copy.
 
 **What I changed or rejected**
-- The author rejected "hired by the teacher", asked for motion only on real changes, for a "Review 6 questions" button, for a full keyboard test, and for results to lead with 17 of 20 and not 18.
+- I rejected "hired by the teacher", asked for motion only on real changes, for a "Review 6 questions" button, for a full keyboard test, and for results to lead with 17 of 20 and not 18.
 
 ## Attack lab wording (27 Dec 2026)
 
@@ -159,7 +166,8 @@ I also used Claude in a separate chat to compare the problems, draft the plan an
 - It called Quill "the target" of bad work. Quill was the agent who took over the job.
 
 **What I changed or rejected**
-- To be filled in by the author.
+- I rejected "the target" for Quill, and asked for the 5-star reviews to come first.
+- I asked for the "Blocked" and "Caught" line to be checked against every attempt. My first wording did not fit them all, so I accepted a new one.
 
 ## Getting ready to deploy (27 Dec 2026)
 
@@ -172,7 +180,7 @@ I also used Claude in a separate chat to compare the problems, draft the plan an
 - After a restart, a lost file gave the visitor an error on their next click.
 
 **What I changed or rejected**
-- To be filled in by the author.
+- I asked for a test from a fresh clone with no key, for a lost visitor file to mean a fresh start, and for limits to use the visitor's real address.
 
 ## README and one-pager (27 Dec 2026)
 
@@ -183,7 +191,7 @@ I also used Claude in a separate chat to compare the problems, draft the plan an
 - The first draft said a nearly right rule from the Diagnoser "was fixed". Class 3 still shows that near miss, so the claim was removed and the README says so.
 
 **What I changed or rejected**
-- To be filled in by the author.
+- I asked for both things that got through to be included, and for every number to come from `results/` or a real run.
 
 ## Network and Activity pages (27 Dec 2026)
 
@@ -196,7 +204,7 @@ I also used Claude in a separate chat to compare the problems, draft the plan an
 - Activity first bunched all the network's verdicts at the top. The first test was too loose to notice, so it now checks the full order.
 
 **What I changed or rejected**
-- To be filled in by the author.
+- I asked for Pause to stop an agent's work at once, for Reset to need a reason, and for the teacher's own actions to be listed too.
 
 ## Live on Render (28 Dec 2026)
 
@@ -208,4 +216,5 @@ I also used Claude in a separate chat to compare the problems, draft the plan an
 - Rate limits were set up for Railway's headers. On Render the last forwarded address can be a proxy, so visitors could have shared one limit. `CF-Connecting-IP` is now read first.
 
 **What I changed or rejected**
-- To be filled in by the author.
+- I deployed on Render's free plan instead of Railway.
+- I asked for the visitor address fix, and for Stop to respond at once.

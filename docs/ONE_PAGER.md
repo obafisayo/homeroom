@@ -36,4 +36,4 @@ Bad agents are scripted. In 13 attempts, 7 were blocked, 5 caught and 1 got thro
 ## AI log (full version: `docs/AI_LOG.md`)
 - **Used for:** I used Claude in a separate chat to compare the problems, draft the plan and review each phase. Claude Code wrote and tested the code. Gemini runs the three agents.
 - **What it got wrong:** it wrote two unclear test stories, and one cost an honest Checker 20 points. Its first plan asked the Checker to spot a planted bad story that it had no way to notice. One attack verdict counted the effect of the attempt before it. All three were fixed.
-- **What I changed or rejected:** `[AUTHOR TO WRITE, 2 to 4 lines]`
+- **What I changed or rejected:** I rejected giving the Writer every quiz question, because that would reveal the hidden ones. I stopped "resume" from releasing a quarantined agent. I had the AI's feedback on answers hidden, because code cannot check it. I kept the pass mark at 0.70 whatever the results, and lead with 17 of 20, not the 18 that includes a near miss.
