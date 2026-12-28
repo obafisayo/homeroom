@@ -7,7 +7,8 @@ import { MARKER } from "./wires";
 type Props = {
   panel: PanelName | null;
   openPanel: (name: PanelName | null) => void;
-  showGuide: () => void;
+  /** Only the Job page has a guide. */
+  showGuide?: () => void;
 };
 const TOOLS = Object.keys(PANEL_TITLE) as PanelName[];
 
@@ -27,10 +28,12 @@ function Tools({ panel, openPanel, showGuide }: Props) {
           {PANEL_TITLE[name]}
         </button>
       ))}
-      <button type="button" onClick={showGuide} className="tool">
-        {TOOL_ICON.guide}
-        Show me round
-      </button>
+      {showGuide && (
+        <button type="button" onClick={showGuide} className="tool">
+          {TOOL_ICON.guide}
+          Show me round
+        </button>
+      )}
     </>
   );
 }

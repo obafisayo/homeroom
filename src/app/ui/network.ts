@@ -4,6 +4,7 @@ import useSWR, { mutate } from "swr";
 import type { AttackResult } from "@/attacks/report";
 import type { Op } from "@/core/questions";
 import type { Skill, TaskSkill } from "@/core/schemas";
+import type { Subject } from "@/core/subjects/boards";
 import type { FormulaSkill } from "@/core/subjects/maths";
 import type { Lens } from "@/hub/lens";
 import type { TeacherView } from "@/hub/view";
@@ -71,8 +72,10 @@ export type Tasks = {
   topics: Topic[];
   waiting: { id: string; skill: TaskSkill }[];
   tasks: Task[];
+  board: BoardView;
 };
-export const useTasks = () => useSWR<Tasks, Error>(TASKS, read, showing);
+export const useTasks = (subject: Subject | null = null) =>
+  useSWR<Tasks, Error>(subject ? `${TASKS}?subject=${subject}` : TASKS, read, showing);
 
 /** Runs one attack for real and waits for its result. */
 export async function runAttack(name: string): Promise<AttackResult> {
@@ -96,7 +99,7 @@ export async function send<T>(path: Path, body: object): Promise<Sent<T>> {
   try {
     const headers = { "content-type": "application/json" };
     const data = await read<T>(path, { method: "POST", headers, body: JSON.stringify(body) });
-    await mutate((key) => typeof key === "string" && (key.startsWith(STATE) || key === TASKS));
+    await mutate((key) => typeof key === "string" && (key.startsWith(STATE) || key.startsWith(TASKS)));
     return { data, problem: null };
   } catch (error) {
     return { data: null, problem: error instanceof Error ? error.message : UNREACHABLE };

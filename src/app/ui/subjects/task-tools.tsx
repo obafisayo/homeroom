@@ -1,22 +1,14 @@
 "use client";
 
 import { useState } from "react";
+import type { TaskSkill } from "@/core/schemas";
 import { MAX_ASK, readyAsks } from "@/core/talk";
 import type { StressName, StressResult } from "@/server/stress";
 import { WithFractions } from "../fraction";
 import { send, type Task } from "../network";
-import { FIELD, TestRule } from "./test-rule";
+import { FIELD } from "./test-rule";
 
-function Tool({ name, children }: { name: string; children: React.ReactNode }) {
-  return (
-    <details>
-      <summary className="link cursor-pointer py-2">{name}</summary>
-      <div className="mt-1 max-w-[34em] border-l-4 border-ink pb-2 pl-4">{children}</div>
-    </details>
-  );
-}
-
-function AskAbout({ task, contractId, name }: { task: Task; contractId: string; name: string }) {
+export function AskAbout({ task, contractId, name }: { task: Task; contractId: string; name: string }) {
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
   const [own, setOwn] = useState("");
@@ -81,7 +73,7 @@ function AskAbout({ task, contractId, name }: { task: Task; contractId: string; 
   );
 }
 
-function StressTest({ task, name }: { task: Task; name: string }) {
+export function StressTest({ skill, name }: { skill: TaskSkill; name: string }) {
   const [results, setResults] = useState<StressResult[]>([]);
   const [problem, setProblem] = useState<string | null>(null);
   const tests: { test: StressName; label: string }[] = [
@@ -92,7 +84,7 @@ function StressTest({ task, name }: { task: Task; name: string }) {
     { test: "pause", label: "Pause whoever is working" },
   ];
   const run = async (test: StressName) => {
-    const reply = await send<StressResult>("/api/stress", { name: test, skill: task.result.kind });
+    const reply = await send<StressResult>("/api/stress", { name: test, skill });
     setProblem(reply.problem);
     if (reply.data) setResults([reply.data, ...results].slice(0, 5));
   };
@@ -117,29 +109,5 @@ function StressTest({ task, name }: { task: Task; name: string }) {
         ))}
       </div>
     </>
-  );
-}
-
-/** The board's tools, for one piece of work in any subject. */
-export function TaskTools({ task }: { task: Task }) {
-  const { result, tries } = task;
-  const finished = tries.findLast(({ status }) => status === "PASSED" || status === "FAILED");
-  const isClass = result.kind !== "design" && result.kind !== "edit_image";
-  return (
-    <div className="mt-5 grid gap-1">
-      {isClass && (
-        <Tool name="Test a rule">
-          <TestRule task={task} />
-        </Tool>
-      )}
-      {finished && (
-        <Tool name={`Ask ${finished.name}`}>
-          <AskAbout task={task} contractId={finished.id} name={finished.name} />
-        </Tool>
-      )}
-      <Tool name="Stress test">
-        <StressTest task={task} name={tries[0]?.name ?? "An agent"} />
-      </Tool>
-    </div>
   );
 }

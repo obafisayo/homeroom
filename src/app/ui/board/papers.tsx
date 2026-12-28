@@ -25,7 +25,7 @@ function statusOf({ status, id }: Card, running: string | null): { text: string;
   }
 }
 
-const Clip = () => (
+export const Clip = () => (
   <span aria-hidden="true" className="clip">
     <span />
   </span>
@@ -97,6 +97,6 @@ export const EmptyPlace = ({ open }: { open: () => void }) => (
     <span aria-hidden="true" className="text-[30px] leading-8">
       +
     </span>
-    Pin a class
+    Pin a task
   </button>
 );

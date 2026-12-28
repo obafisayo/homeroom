@@ -1,7 +1,6 @@
-"use client";
-
 import type { ReactNode } from "react";
 import type { Vars } from "@/core/rule";
+import { Answer } from "./lesson-parts";
 
 const BLUE = "#35669C";
 const INK = "#14213D";
@@ -82,36 +81,36 @@ const numberOf = (text: string) => {
   return n / d;
 };
 
-type Props = { topic: string; ask: string; at: Vars; right: string; faulty: string };
+export const hasPicture = (topic: string) => topic in DRAWINGS;
+
+type Props = { topic: string; at: Vars; right: string; faulty: string };
 
 /** The same question done the class's way and the right way, drawn to scale by code. */
-export function LessonPicture({ topic, ask, at, right, faulty }: Props) {
+export function LessonPicture({ topic, at, right, faulty }: Props) {
   const make = DRAWINGS[topic];
   if (!make) return null;
   const { width, height, draw } = make(at, Math.max(numberOf(right), numberOf(faulty)));
+  const ratio = width / height;
   const one = (title: string, answer: string, fill: string) => (
     <figure>
       <svg
         viewBox={`0 0 ${width} ${height}`}
         role="img"
         aria-label={`${title}: ${answer}`}
-        className="block max-h-[190px] w-[260px] max-w-full border-2 border-ink bg-white"
+        style={{ width: `min(100%, 340px, ${Math.round(210 * ratio)}px)` }}
+        className="block border-2 border-ink bg-white"
       >
         {draw(numberOf(answer), fill)}
       </svg>
-      <figcaption className="mt-1">
-        <strong>{title}</strong>
+      <figcaption className="mt-2 w-fit bg-paper px-1">
+        <strong>{title}:</strong> <Answer text={answer} mistake={fill === YELLOW} />
       </figcaption>
     </figure>
   );
   return (
-    <div className="mt-6">
-      <h3 className="font-bold">What it looks like</h3>
-      <p className="mt-1 max-w-[46em]">{ask}</p>
-      <div className="mt-3 flex flex-wrap items-start gap-8">
-        {one("The class's way", faulty, YELLOW)}
-        {one("The right way", right, BLUE)}
-      </div>
+    <div className="grid gap-x-10 gap-y-6 sm:grid-cols-2">
+      {one("The class's way", faulty, YELLOW)}
+      {one("The right way", right, BLUE)}
     </div>
   );
 }

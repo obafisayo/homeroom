@@ -6,10 +6,10 @@ import { act, useTasks } from "../network";
 
 const FIELD = "mt-1 min-h-11 w-full rounded border border-[#7C8AA5] bg-white px-3";
 
-type Props = { skill: FormulaSkill; button: string; off: boolean };
+type Props = { skill: FormulaSkill; button: string; off: boolean; made: () => void };
 
 /** A person chooses the topic if they like, and how hard the maths is. The network chooses the mistake and the agent. */
-export function ClassForm({ skill, button, off }: Props) {
+export function ClassForm({ skill, button, off, made }: Props) {
   const { data } = useTasks();
   const [level, setLevel] = useState("");
   const [topic, setTopic] = useState("");
@@ -24,6 +24,7 @@ export function ClassForm({ skill, button, off }: Props) {
     const failed = await act("/api/tasks", { skill, ...wanted });
     setNote({ text: failed ?? "Made. The agents are not told the mistake.", bad: failed !== null });
     setBusy(false);
+    if (!failed) made();
   };
   return (
     <div className="w-full max-w-[24em]">

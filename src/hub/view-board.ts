@@ -1,5 +1,6 @@
-import { asc, isNull } from "drizzle-orm";
+import { asc, inArray, isNull } from "drizzle-orm";
 import { TABLE_RULES } from "../core/questions";
+import { TASK_SKILLS, type TaskSkill } from "../core/schemas";
 import { trustOf } from "./agents";
 import { agents, type Hub, jobs } from "./db";
 import { teamOf } from "./view-team";
@@ -7,12 +8,15 @@ import { teamOf } from "./view-team";
 /** The most cards kept on the board. Older jobs stay in Activity. */
 const CARDS = 8;
 
-/** Every task on the board, oldest first, with who was hired and who was passed over. */
-export function boardView(hub: Hub) {
+/**
+ * Every task on one board, oldest first, with who was hired and who was passed over.
+ * `tasks` names a subject's kinds of work. Without it, this is the fractions board on the Job page.
+ */
+export function boardView(hub: Hub, tasks: readonly TaskSkill[] | null = null) {
   const all = hub.db
     .select()
     .from(jobs)
-    .where(isNull(jobs.task))
+    .where(tasks ? inArray(jobs.task, [...tasks]) : isNull(jobs.task))
     .orderBy(asc(jobs.createdAt), asc(jobs.id))
     .all();
   const cards = all.slice(-CARDS).map((job) => {
@@ -39,9 +43,13 @@ export function boardView(hub: Hub) {
     };
   });
   const everyone = hub.db.select().from(agents).orderBy(asc(agents.joinOrder)).all();
+  // Each board has only its own agents. The Network page has everyone.
+  const belongs = (skill: string) =>
+    tasks ? tasks.some((task) => task === skill) : !TASK_SKILLS.some((task) => task === skill);
+  const here = everyone.filter(({ skills }) => skills.some(belongs));
   return {
     cards,
-    agents: everyone.map(({ id, displayName: name, skills, status }) => ({
+    agents: here.map(({ id, displayName: name, skills, status }) => ({
       ...{ id, name, skills, status },
       trust: trustOf(hub, id),
     })),

@@ -1,4 +1,4 @@
-import { and, desc, eq, isNotNull } from "drizzle-orm";
+import { and, desc, eq, inArray, isNotNull } from "drizzle-orm";
 import type { Rule } from "../core/rule";
 import { applyEdit, type Edit, measureLight } from "../core/studio/photo";
 import { type Look, posterBrief } from "../core/studio/poster";
@@ -113,9 +113,10 @@ function taskView(hub: Hub, job: Job) {
   };
 }
 
-/** The newest tasks. Old ones stay in Activity. */
-export function tasksView(hub: Hub) {
-  const newest = hub.db.select().from(jobs).where(isNotNull(jobs.task));
+/** The newest tasks, of one subject or of all. Old ones stay in Activity. */
+export function tasksView(hub: Hub, skills: readonly TaskSkill[] | null = null) {
+  const wanted = skills ? inArray(jobs.task, [...skills]) : isNotNull(jobs.task);
+  const newest = hub.db.select().from(jobs).where(wanted);
   return newest
     .orderBy(desc(jobs.createdAt), desc(jobs.id))
     .limit(MOST)

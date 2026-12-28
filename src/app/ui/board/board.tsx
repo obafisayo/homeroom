@@ -7,7 +7,7 @@ import { Tray } from "./tray";
 type Props = {
   panel: PanelName | null;
   openPanel: (name: PanelName | null) => void;
-  showGuide: () => void;
+  showGuide?: () => void;
   /** What each panel shows. */
   sides: Record<PanelName, ReactNode>;
   children: ReactNode;

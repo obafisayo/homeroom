@@ -282,7 +282,8 @@
   }
   @media (min-width: 768px) {
     .side {
-      @apply static max-h-none shrink-0 overflow-x-hidden border-0;
+      /* Positioned, so hidden labels inside it cannot stretch the page. */
+      @apply relative inset-auto z-0 max-h-none shrink-0 overflow-x-hidden border-0;
       width: 384px;
       box-shadow: -8px 0 14px -8px rgb(20 33 61 / 0.35);
       animation-name: open-side;
@@ -295,6 +296,63 @@
     .side-sheet {
       width: 384px;
     }
+  }
+
+  /* What is printed on each subject's board, as on the real ones sold to schools. */
+  .print {
+    @apply border-2 border-ink bg-white p-6;
+  }
+  .print-maths,
+  .print-science {
+    background:
+      linear-gradient(#cfddf0 1px, transparent 1px) 0 0 / 24px 24px,
+      linear-gradient(90deg, #cfddf0 1px, transparent 1px) 0 0 / 24px 24px,
+      #fff;
+  }
+  .print-science {
+    background:
+      radial-gradient(#9db2cd 1.3px, transparent 1.6px) 0 0 / 20px 20px,
+      #fff;
+  }
+  /* A ruler along the top, and the guides of a twelve column page. */
+  .print-design {
+    @apply pt-10;
+    background:
+      repeating-linear-gradient(90deg, #14213d 0 1px, transparent 1px 10px) 0 0 / 100% 9px no-repeat,
+      repeating-linear-gradient(90deg, #14213d 0 1.5px, transparent 1.5px 50px) 0 0 / 100% 18px no-repeat,
+      repeating-linear-gradient(90deg, #e4ecf8 0 6.6%, transparent 6.6% 8.45%),
+      #fff;
+  }
+  /* The grey step wedge that photographers print to judge light. */
+  .print-photo-editing {
+    @apply pt-12;
+    background:
+      linear-gradient(
+        90deg,
+        #111 10%,
+        #2b2b2b 10% 20%,
+        #444 20% 30%,
+        #5e5e5e 30% 40%,
+        #777 40% 50%,
+        #919191 50% 60%,
+        #aaa 60% 70%,
+        #c4c4c4 70% 80%,
+        #ddd 80% 90%,
+        #f7f7f7 90%
+      )
+      0 0 / 100% 24px no-repeat,
+      #eef1f3;
+  }
+  /* Handwriting lines. The words sit on them, so the two share one height. */
+  .print-english {
+    @apply py-0;
+    background:
+      linear-gradient(90deg, transparent 13px, #d98a86 13px 15px, transparent 15px),
+      linear-gradient(transparent 53px, #7f9dc4 53px 55px, transparent 55px) 0 26px / 100% 84px,
+      #fff;
+  }
+  .print-english .text-example {
+    line-height: 84px;
   }
 
   /* Changing what the board shows wipes it, and the new view appears behind the eraser. */

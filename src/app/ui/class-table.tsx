@@ -37,7 +37,7 @@ export function ClassTable({ table, found }: { table: Table; found: boolean }) {
         tabIndex={0}
         aria-label="Class answers table"
       >
-        <table className="w-full min-w-[980px] border-collapse text-center text-note">
+        <table className="w-full min-w-[800px] border-collapse text-center text-note">
           <thead>
             <tr className="border-b border-line">
               <td className={label} />
@@ -53,7 +53,7 @@ export function ClassTable({ table, found }: { table: Table; found: boolean }) {
                 Student
               </th>
               {questions.map((q, index) => (
-                <th key={q.id} scope="col" className={`px-2 py-2 font-normal ${edge(index)}`}>
+                <th key={q.id} scope="col" className={`px-0.5 py-2 font-normal ${edge(index)}`}>
                   <span className="block font-bold">Q{index + 1}</span>
                   <Sum {...q} />
                 </th>
@@ -69,7 +69,7 @@ export function ClassTable({ table, found }: { table: Table; found: boolean }) {
                 {row.answers.map(({ n, d, kind }, index) => (
                   <td
                     key={questions[index].id}
-                    className={`px-2 py-1 ${edge(index)} ${kind === "right" ? "text-quiet" : ""}`}
+                    className={`px-0.5 py-1 ${edge(index)} ${kind === "right" ? "text-quiet" : ""}`}
                   >
                     <Fraction n={n} d={d} marked={kind === "mistake"} />
                     <span className="sr-only">, {SPOKEN[kind]}</span>

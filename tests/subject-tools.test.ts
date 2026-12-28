@@ -2,9 +2,12 @@ import { eq } from "drizzle-orm";
 import { expect, test } from "vitest";
 import { TASK_SKILLS } from "@/core/schemas";
 import { openLesson } from "@/core/subjects";
+import { BOARDS, isSubject, SUBJECTS, type Subject } from "@/core/subjects/boards";
 import { jobs, trustEvents } from "@/hub/db";
+import { CAST } from "@/hub/seed";
 import { askAgent } from "@/hub/talk";
 import { tryLessonRule } from "@/hub/try-rule";
+import { boardView } from "@/hub/view-board";
 import { tasksView } from "@/hub/view-tasks";
 import { stressTest } from "@/server/stress";
 import { guestList, inviteGuest } from "@/server/talk";
@@ -96,4 +99,32 @@ test("every subject has a guest to invite, who joins with a trust of 50 and take
   await askForTask(visitor, "design_class", model(visitor.hub).llm);
   await finished(visitor);
   expect(tasksView(visitor.hub)[0].tries).toMatchObject([{ name: "Kern", status: "PASSED", trust: 54 }]);
+});
+
+test("each subject's board has only its own work and agents, and the Job board has none of them", async () => {
+  const visitor = await newVisitor();
+  for (const skill of ["design_class", "science"] as const) {
+    await askForTask(visitor, skill, model(visitor.hub).llm);
+    await finished(visitor);
+  }
+  const names = (subject: Subject) => boardView(visitor.hub, BOARDS[subject]).agents.map(({ name }) => name);
+  expect(names("design")).toEqual(["Grid", "Pica"]);
+  expect(names("english")).toEqual([]);
+  for (const subject of ["design", "science"] as const) {
+    const { cards } = boardView(visitor.hub, BOARDS[subject]);
+    const tasks = tasksView(visitor.hub, BOARDS[subject]);
+    expect(cards.map(({ id }) => id)).toEqual(tasks.map(({ id }) => id));
+    expect(cards).toHaveLength(1);
+    expect(cards[0].hires.at(-1)).toMatchObject({ status: "PASSED", trust: { before: 50, after: 54 } });
+  }
+  const job = boardView(visitor.hub);
+  expect(job.cards).toEqual([]);
+  expect(job.agents.map(({ name }) => name)).toEqual(CAST.map(({ displayName }) => displayName));
+});
+
+test("every kind of work has a place on exactly one board", () => {
+  expect(SUBJECTS.flatMap((subject) => [...BOARDS[subject]] as string[]).sort()).toEqual(
+    [...TASK_SKILLS].sort(),
+  );
+  expect(isSubject("toString")).toBe(false);
 });

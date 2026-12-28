@@ -1,13 +1,15 @@
 "use client";
 
 import { useState } from "react";
-import { TASK_SKILLS } from "@/core/schemas";
+import { TASK_SKILLS, type TaskSkill } from "@/core/schemas";
 import { act, type State } from "../network";
 import { JOB_TITLE } from "../words";
 
 /** Guests join by themselves with a signed message. The teacher cannot choose what they work on. */
-export function InvitePanel({ state, subjects = false }: { state: State; subjects?: boolean }) {
-  const here = state.guests.filter(({ skill }) => TASK_SKILLS.some((each) => each === skill) === subjects);
+export function InvitePanel({ state, skills }: { state: State; skills?: readonly TaskSkill[] }) {
+  const here = state.guests.filter(({ skill }) =>
+    skills ? skills.some((each) => each === skill) : !TASK_SKILLS.some((each) => each === skill),
+  );
   const [problem, setProblem] = useState<string | null>(null);
   return (
     <>

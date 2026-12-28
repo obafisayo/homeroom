@@ -329,3 +329,13 @@ I also used Claude in a separate chat to compare the problems, draft the plan an
 - It had made design and image editing work differently from every other subject: an agent did the work, and nobody learned what students get wrong.
 - Its first look-alike test could not copy the name Lumen, because it only looked for small letters. A test found it.
 - An agent asked how to teach a mistake could only repeat the mistake, because it was never given the right method.
+
+## A whiteboard for each subject (28 Dec 2026)
+
+**What the AI did**
+- Gave each of the five subjects its own board, which works like the Job page and shows the wrong and the right way on a surface made for that subject.
+
+**What the AI got wrong**
+- Opening a tool on the Job page made the page twice as tall as the window, with empty space under the board. The author found it and sent screenshots. Hidden labels in the side panel were stretching the page.
+- Agents from every subject had crowded onto the Job board.
+- The five printed surfaces did not show at first, because the build dropped style names that were put together in code.
