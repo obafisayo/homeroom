@@ -33,17 +33,27 @@ afterEach(async () => {
 });
 
 test("rate limits use the visitor's address, and the cookie is Secure only over https", async () => {
-  const railway = new Headers({
+  const proxied = new Headers({
     "x-real-ip": "203.0.113.9",
     "x-forwarded-for": "10.0.0.1, 100.64.0.2",
     "x-forwarded-proto": "https",
   });
-  expect(addressOf(railway)).toBe("203.0.113.9");
+  expect(addressOf(proxied)).toBe("203.0.113.9");
   expect(addressOf(new Headers({ "x-forwarded-for": "6.6.6.6, 198.51.100.4" }))).toBe("198.51.100.4");
   expect(addressOf(new Headers())).toBe("local");
+  // On Render every visitor can share the last forwarded address, so Cloudflare's header comes first.
+  const onRender = (visitor: string) =>
+    new Headers({
+      "cf-connecting-ip": visitor,
+      "x-real-ip": "10.0.0.7",
+      "x-forwarded-for": `${visitor}, 172.68.0.1, 10.0.0.7`,
+    });
+  expect(addressOf(onRender("203.0.113.20"))).toBe("203.0.113.20");
+  expect(addressOf(onRender("2001:db8::5"))).toBe("2001:db8::5");
+  expect(addressOf(new Headers({ "cf-connecting-ip": " ", "x-real-ip": "203.0.113.9" }))).toBe("203.0.113.9");
 
   for (const [headers, secure] of [
-    [railway, true],
+    [proxied, true],
     [new Headers(), false],
   ] as const) {
     sent.cookie = undefined;
@@ -82,4 +92,14 @@ test("a visitor whose file was lost in a restart gets a fresh network, not an er
   expect((await open()).id).toBe(id);
   sent.cookie = "../../etc/passwd";
   await expect(open()).rejects.toMatchObject({ status: 400 });
+});
+
+test("behind Render's proxies, one busy visitor does not use up another's limit", async () => {
+  const from = (visitor: string) =>
+    new Headers({ "cf-connecting-ip": visitor, "x-forwarded-for": `${visitor}, 172.68.0.1` });
+  const { RateLimit } = await import("@/server/limits");
+  const limit = new RateLimit(1, 60_000);
+  expect(limit.take(addressOf(from("203.0.113.30")))).toBe(true);
+  expect(limit.take(addressOf(from("203.0.113.30")))).toBe(false);
+  expect(limit.take(addressOf(from("203.0.113.31")))).toBe(true);
 });

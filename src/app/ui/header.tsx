@@ -20,16 +20,22 @@ export function workingNow({ stopped, job, running }: State): string {
 function StopButton() {
   const { data } = useNetwork();
   const [problem, setProblem] = useState<string | null>(null);
+  const [stopping, setStopping] = useState(false);
   // Resume is not put in this spot, or a double click would stop and start again.
   if (data?.stopped) return <p className="font-bold">Everything is stopped</p>;
   const stop = async () => {
+    if (stopping) return;
+    // Shown at once, because a slow connection would otherwise look like nothing happened.
+    setStopping(true);
+    setProblem(null);
     setProblem(await act("/api/control", { action: "stopAll" }));
+    setStopping(false);
     document.getElementById("stopped")?.focus();
   };
   return (
     <div className="text-right">
       <button type="button" className="button button-stop whitespace-nowrap" onClick={stop}>
-        Stop everything
+        <span aria-live="polite">{stopping ? "Stopping..." : "Stop everything"}</span>
       </button>
       {problem && (
         <p role="alert" className="mt-1 text-note text-fail">

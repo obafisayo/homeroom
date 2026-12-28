@@ -599,7 +599,7 @@ Start `npm run eval` before bed. Save after every call so a crash loses nothing,
 - [ ] `results/summary.md` exists and its numbers match the JSON
 
 ### Phase 7: Ship (06:30 to 08:30)
-- Deploy as **one** Node server with Railway or Render, in replay mode with no key. Do not use serverless hosting, because SQLite files need a disk and a single server.
+- Deploy as **one** Node server on Render's free plan: Node 22, build `npm ci --include=dev && npm run build`, start `npm start`, health check `/api/health`, and `LLM_MODE=replay` with no key. Do not use serverless hosting, because SQLite files need a disk and a single server.
 - Clone the repo into a new folder and follow the README exactly, on Node 22. Pin the host to Node 22.
 
 **README order:** what it is, live link, video, run it in 3 commands, run each attack, results table, how it works, limits.

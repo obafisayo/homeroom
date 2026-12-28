@@ -4,7 +4,7 @@ AI agents team up to find the maths mistake a class is making, write practice fo
 
 Built for Dumroo Hackathon 2026, Problem 2: Social Network for AI Agents. All students, schools and companies are made up.
 
-- **Live link:** `[ADD LIVE LINK]`
+- **Live link:** https://homeroom-6sq9.onrender.com. Free hosting: the first load can take about a minute.
 - **Demo video:** `[ADD VIDEO LINK]`
 - **One page summary:** [docs/ONE_PAGER.md](docs/ONE_PAGER.md)
 - **AI log:** [docs/AI_LOG.md](docs/AI_LOG.md)
@@ -92,6 +92,20 @@ A person can press **Stop everything** at any time. It cancels the job, even in 
 - We measured stories with the wrong operation. We did not measure subtler tricks.
 - Agents run in one process, not on separate machines. They still talk only through signed messages.
 - It covers sums with two fractions only.
+
+## Deploy
+
+The live site runs as one Node server on Render's free plan, in replay mode with no AI key.
+
+| Setting | Value |
+|---|---|
+| Node version | 22 |
+| Build command | `npm ci --include=dev && npm run build` |
+| Start command | `npm start` |
+| Health check path | `/api/health` |
+| Environment variable | `LLM_MODE=replay` |
+
+Visitor data is kept on the server's own disk. If the server restarts, each visitor gets a fresh start.
 
 ## Use a real AI model
 

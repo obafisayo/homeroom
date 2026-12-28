@@ -34,6 +34,6 @@ Bad agents are scripted. In 13 attempts, 7 were blocked, 5 caught and 1 got thro
 - **Other topics and reading level:** we wanted one topic with maths that code can prove.
 
 ## AI log (full version: `docs/AI_LOG.md`)
-- **Used for:** Claude Code helped plan, write and test the code. Gemini runs the three agents.
+- **Used for:** I used Claude in a separate chat to compare the problems, draft the plan and review each phase. Claude Code wrote and tested the code. Gemini runs the three agents.
 - **What it got wrong:** it wrote two unclear test stories, and one cost an honest Checker 20 points. Its first plan asked the Checker to spot a planted bad story that it had no way to notice. One attack verdict counted the effect of the attempt before it. All three were fixed.
 - **What I changed or rejected:** `[AUTHOR TO WRITE, 2 to 4 lines]`

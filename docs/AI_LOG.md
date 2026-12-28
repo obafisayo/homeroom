@@ -2,6 +2,8 @@
 
 Tool: Claude Code (Claude Opus 5.6). One entry per phase. Only things that really happened.
 
+I also used Claude in a separate chat to compare the problems, draft the plan and review each phase.
+
 ## Phase 0: Setup (27 Dec 2026)
 
 **What the AI did**
@@ -192,6 +194,18 @@ Tool: Claude Code (Claude Opus 5.6). One entry per phase. Only things that reall
 **What the AI got wrong**
 - After a pause, four of the five classes stopped with "no recorded AI response". The stopped contract had shifted the numbering that picks the Checker's test story. Work stopped by a person is no longer counted.
 - Activity first bunched all the network's verdicts at the top. The first test was too loose to notice, so it now checks the full order.
+
+**What I changed or rejected**
+- To be filled in by the author.
+
+## Live on Render (28 Dec 2026)
+
+**What the AI did**
+- Moved the deploy notes from Railway to Render, where the author deployed the site, and removed `railway.json`.
+- Made the Stop button say "Stopping..." until the server confirms.
+
+**What the AI got wrong**
+- Rate limits were set up for Railway's headers. On Render the last forwarded address can be a proxy, so visitors could have shared one limit. `CF-Connecting-IP` is now read first.
 
 **What I changed or rejected**
 - To be filled in by the author.
