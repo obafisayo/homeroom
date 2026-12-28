@@ -16,7 +16,7 @@ const time = (at: number) =>
 function Entry({ entry }: { entry: ActivityEntry }) {
   const bad = entry.refused || entry.failed;
   return (
-    <li className="grid gap-x-6 border-t border-line py-3 md:grid-cols-[5rem_8rem_1fr_17rem]">
+    <li data-tour="log" className="grid gap-x-6 border-t border-line py-3 md:grid-cols-[5rem_8rem_1fr_17rem]">
       <time dateTime={new Date(entry.at).toISOString()} className="text-note text-quiet md:leading-[26px]">
         {time(entry.at)}
       </time>
@@ -51,7 +51,7 @@ export function ActivityList() {
           , then come back to see what each agent did.
         </p>
       )}
-      <div className="mt-6 flex flex-wrap items-end gap-x-8 gap-y-4">
+      <div data-tour="filters" className="mt-6 flex flex-wrap items-end gap-x-8 gap-y-4">
         <fieldset>
           <legend className="text-note">Show</legend>
           <div className="mt-1 flex">
@@ -92,7 +92,7 @@ export function ActivityList() {
       {data?.limit && <p className="mt-4 text-note">Showing the latest {data.limit} actions.</p>}
       {data && shown.length === 0 && <p className="mt-6">Nothing to show for this choice.</p>}
       {data?.fingerprint && (
-        <details className="mt-6 border-y border-line py-3">
+        <details data-tour="proof" className="mt-6 border-y border-line py-3">
           <summary className="link min-h-11 py-2">Check that this record was not changed</summary>
           <p className="mt-2 max-w-[46em]">
             Each entry includes a fingerprint of the one before it, so changing an old entry changes every

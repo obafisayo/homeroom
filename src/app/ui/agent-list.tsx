@@ -41,7 +41,7 @@ function Change({ change }: { change: NetworkAgent["history"][number] }) {
 function TrustHistory({ agent: { name, history, startTrust } }: { agent: NetworkAgent }) {
   const older = history.slice(0, -SHOWN);
   return (
-    <div>
+    <div data-tour="history">
       <h3 className="font-bold">Trust history</h3>
       <ol className="mt-1 text-note">
         <li className="flex justify-between py-1.5">
@@ -125,7 +125,7 @@ function AgentRow({ agent }: { agent: NetworkAgent }) {
     : "Not working";
   return (
     <li className="grid gap-x-10 gap-y-5 border-t border-ink py-6 md:grid-cols-3">
-      <div>
+      <div data-tour="agent">
         <h2 className="font-hand text-[25px] leading-8">{name}</h2>
         <p>{owner}</p>
         <p>{skills.map((skill) => JOB_TITLE[skill]).join(", ")}</p>
@@ -138,7 +138,7 @@ function AgentRow({ agent }: { agent: NetworkAgent }) {
         {status === "active" && !canBeHired && <p>Cannot be hired, because its trust is below 40.</p>}
         <Controls agent={agent} />
       </div>
-      <dl className="space-y-3">
+      <dl data-tour="allowed" className="space-y-3">
         <div>
           <dt className="font-bold">Allowed to</dt>
           <dd>{permissions(agent, true).join(", ") || "nothing"}</dd>

@@ -339,3 +339,11 @@ I also used Claude in a separate chat to compare the problems, draft the plan an
 - Opening a tool on the Job page made the page twice as tall as the window, with empty space under the board. The author found it and sent screenshots. Hidden labels in the side panel were stretching the page.
 - Agents from every subject had crowded onto the Job board.
 - The five printed surfaces did not show at first, because the build dropped style names that were put together in code.
+
+## A guide on every page (28 Dec 2026)
+
+**What the AI did**
+- Made the guide work with any page's steps, and wrote steps for the subject boards and the other pages. Only the Job page's guide opens by itself.
+
+**What the AI got wrong**
+- It had built the subject boards without a guide, and hid the button there. The author asked for it on every page.

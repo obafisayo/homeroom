@@ -54,7 +54,7 @@ export function Demo({ subject, example }: { subject: Subject; example: Example 
   return (
     <figure>
       <figcaption className="max-w-[46em] pb-3">{ask}</figcaption>
-      <div className={`print ${PRINTED[subject]}`}>
+      <div data-tour="work" className={`print ${PRINTED[subject]}`}>
         {subject === "science" && <SciencePicture topic={topic} ask={ask} />}
         {drawn ? (
           <LessonPicture topic={topic} at={at} right={right} faulty={faulty} />

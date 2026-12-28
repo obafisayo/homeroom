@@ -6,6 +6,7 @@ import type { JobView } from "@/hub/view";
 import { AskPanel, canAnswer } from "./board/ask-panel";
 import { Board } from "./board/board";
 import { Evidence } from "./board/evidence";
+import { JOB_GUIDE } from "./board/guides";
 import { InvitePanel } from "./board/invite-panel";
 import { LensPicker, LensView } from "./board/lens";
 import type { PanelName } from "./board/panel";
@@ -20,7 +21,7 @@ import { Wipe } from "./board/wipe";
 import { ClassTable } from "./class-table";
 import { Leftovers } from "./leftovers";
 import { Mistake } from "./mistake";
-import { useNetwork } from "./network";
+import { act, useNetwork } from "./network";
 import { Practice } from "./practice";
 import { Team } from "./team";
 import { TieBreaker } from "./tie-breaker";
@@ -89,7 +90,17 @@ export function JobScreen() {
           {error.message} This page may be out of date.
         </p>
       )}
-      {tour.open && <Tour state={state} close={tour.close} />}
+      {tour.open && (
+        <Tour
+          steps={JOB_GUIDE}
+          close={tour.close}
+          pinForYou={
+            state.board.cards.length + state.queue.length === 0 && !state.stopped
+              ? () => act("/api/jobs", { classNumbers: [1] })
+              : null
+          }
+        />
+      )}
       <Board panel={panel} openPanel={setPanel} showGuide={tour.show} sides={sides}>
         <PhoneTools panel={panel} openPanel={setPanel} showGuide={tour.show} />
         <Evidence

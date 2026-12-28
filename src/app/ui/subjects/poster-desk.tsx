@@ -98,7 +98,7 @@ export function Maker({ start, place, remove }: { start: Work; place: Place; rem
   ));
   return (
     <div className="mt-6 grid gap-8 lg:grid-cols-[minmax(0,460px)_minmax(0,420px)]">
-      <div>
+      <div data-tour="picture">
         <PosterArt
           ref={art}
           look={look}
@@ -110,7 +110,7 @@ export function Maker({ start, place, remove }: { start: Work; place: Place; rem
         />
         <p className="mt-2 text-note">Drag any words, shape or photo to move it.</p>
       </div>
-      <div>
+      <div data-tour="controls">
         <fieldset>
           <legend className="font-bold">Start from</legend>
           <div className="mt-2 flex flex-wrap gap-2">

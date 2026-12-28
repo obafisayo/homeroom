@@ -111,7 +111,7 @@ export function PhotoDesk({ canvas: source, squares, settings, kept, remove, fai
   return (
     <div className="mt-6 grid gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,380px)]">
       <div>
-        <div className="relative inline-block max-w-full align-top">
+        <div data-tour="picture" className="relative inline-block max-w-full align-top">
           <canvas
             ref={screen}
             role="img"
@@ -143,7 +143,7 @@ export function PhotoDesk({ canvas: source, squares, settings, kept, remove, fai
           <MarkControls keep={box} setKeep={setKeep} done={() => setMarking(false)} />
         </div>
       ) : (
-        <div>
+        <div data-tour="controls">
           <PhotoControls {...{ frame, tone, setFrame, setTone }} />
           <Checks
             problems={problems}

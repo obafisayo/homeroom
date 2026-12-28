@@ -19,7 +19,7 @@ export function MeasuredResults({ results: r }: { results: Measured }) {
         One run proves little, so we repeated the work on classes that were never used while building. Model:{" "}
         {r.model}. Measured on {day(r.started)}.
       </p>
-      <dl className="mt-5 grid gap-x-12 gap-y-6 md:grid-cols-3">
+      <dl data-tour="measured" className="mt-5 grid gap-x-12 gap-y-6 md:grid-cols-3">
         <div>
           <dt>Found exactly the right rule</dt>
           <dd className="text-example font-bold">

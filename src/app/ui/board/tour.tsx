@@ -1,51 +1,10 @@
 "use client";
 
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
-import { act, type State } from "../network";
+import type { Step } from "./guides";
 import { type Box, placeCard } from "./tour-place";
 
 const SEEN = "homeroom-guide-seen";
-type Step = { target: string | null; title: string; text: string; next: string };
-
-const STEPS: Step[] = [
-  {
-    target: null,
-    title: "Welcome to Homeroom",
-    text: "AI agents find the mistake a class shares, and have to prove it. This guide takes about a minute. You can leave it at any point.",
-    next: "Show me round",
-  },
-  {
-    target: "pin",
-    title: "You pin the task",
-    text: "Pick a class quiz and it goes up on the board. That is your part. You never choose the agent.",
-    next: "Pin class 1 for me",
-  },
-  {
-    target: "rail",
-    title: "The network chooses the agents",
-    text: "Each line shows who was hired, in order. The number on a magnet is its trust. Only work that passes our checks raises it.",
-    next: "Next",
-  },
-  {
-    target: "lens",
-    title: "See what an agent sees",
-    text: "Choose an agent here, or press its magnet. Tape covers everything it is never sent.",
-    next: "Next",
-  },
-  {
-    target: "stress",
-    title: "Try to break it",
-    text: "Forge a message or let in an agent that guesses. Each stamp is the network's real answer.",
-    next: "Next",
-  },
-  {
-    target: "stop",
-    title: "You can always stop it",
-    text: "One press stops every agent, even in the middle of its work. Nothing reaches students until you approve it.",
-    next: "Start using the board",
-  },
-];
-
 /** Opens by itself on the first visit only. */
 export function useTour() {
   const [open, setOpen] = useState(false);
@@ -66,18 +25,36 @@ export function useTour() {
 }
 
 /** The same thing can be on the page twice, once for phones. This finds the one that shows. */
-const find = (name: string | null) =>
+export const find = (name: string | null) =>
   [...document.querySelectorAll<HTMLElement>(`[data-tour="${name}"]`)].find((el) => el.offsetWidth > 0) ??
   null;
 
-export function Tour({ state, close }: { state: State; close: () => void }) {
+type Props = {
+  steps: Step[];
+  close: () => void;
+  /** Does the pinning for a visitor whose board is empty. Gives back a problem, if there was one. */
+  pinForYou?: (() => Promise<string | null>) | null;
+};
+
+/** Points at one thing at a time. A first step without a target is a welcome, and is not counted. */
+export function Tour({ steps, close, pinForYou = null }: Props) {
   const [at, setAt] = useState(0);
   const [target, setTarget] = useState<Box | null>(null);
   const [spot, setSpot] = useState<{ top: number; left: number } | null>(null);
   const [problem, setProblem] = useState<string | null>(null);
   const card = useRef<HTMLDivElement>(null);
   const title = useRef<HTMLHeadingElement>(null);
-  const step = STEPS[at];
+  const step = steps[at];
+  const pins = step.target === "pin" ? pinForYou : null;
+  const welcome = steps[0].target === null ? 1 : 0;
+
+  // Closing puts the keyboard back where it was.
+  useEffect(() => {
+    const before = document.activeElement;
+    return () => {
+      if (before instanceof HTMLElement) before.focus({ preventScroll: true });
+    };
+  }, []);
 
   useEffect(() => {
     find(step.target)?.scrollIntoView({ block: "nearest", inline: "nearest" });
@@ -123,15 +100,13 @@ export function Tour({ state, close }: { state: State; close: () => void }) {
     return () => removeEventListener("keydown", leave);
   }, [close]);
 
-  const hasTask = state.board.cards.length + state.queue.length > 0;
-  const pinsForYou = step.target === "pin" && !hasTask && !state.stopped;
   const next = async () => {
-    if (pinsForYou) {
-      const failed = await act("/api/jobs", { classNumbers: [1] });
+    if (pins) {
+      const failed = await pins();
       if (failed) return setProblem(failed);
     }
     setProblem(null);
-    if (at === STEPS.length - 1) close();
+    if (at === steps.length - 1) close();
     else setAt(at + 1);
   };
   const PAD = 6;
@@ -182,12 +157,12 @@ export function Tour({ state, close }: { state: State; close: () => void }) {
             {at === 0 ? "Skip the guide" : "Skip the rest"}
           </button>
           <button type="button" className="button" onClick={next}>
-            {step.target === "pin" && !pinsForYou ? "Next" : step.next}
+            {pins ? "Pin class 1 for me" : (step.next ?? (at === steps.length - 1 ? "Done" : "Next"))}
           </button>
         </div>
-        {at > 0 && (
+        {at >= welcome && (
           <p className="mt-3 text-note text-quiet">
-            Step {at} of {STEPS.length - 1}
+            Step {at + 1 - welcome} of {steps.length - welcome}
           </p>
         )}
       </div>

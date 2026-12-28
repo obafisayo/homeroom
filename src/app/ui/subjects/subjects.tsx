@@ -10,7 +10,11 @@ export const Subjects = () => (
     {SUBJECTS.map((subject) => (
       <li key={subject} className="border-t-2 border-ink pt-4">
         <h2 className="font-hand text-[27px] leading-9">
-          <Link href={`/subjects/${subject}`} className="flex w-fit items-center gap-3 text-action underline">
+          <Link
+            data-tour="subject"
+            href={`/subjects/${subject}`}
+            className="flex w-fit items-center gap-3 text-action underline"
+          >
             {TASK_ICON[BOARDS[subject][0]]}
             {SUBJECT[subject].name}
           </Link>

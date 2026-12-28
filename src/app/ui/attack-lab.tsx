@@ -82,7 +82,7 @@ function AttackSection({ id, title, about }: (typeof ATTACKS)[number]) {
   const stopped = Boolean(state?.stopped);
   return (
     <section aria-labelledby={id} className="mt-10 border-t border-ink pt-6">
-      <div className="flex flex-wrap items-center justify-between gap-x-8 gap-y-3">
+      <div data-tour="attack" className="flex flex-wrap items-center justify-between gap-x-8 gap-y-3">
         <div>
           <h2 id={id} className="font-hand text-[25px] leading-8">
             {title}

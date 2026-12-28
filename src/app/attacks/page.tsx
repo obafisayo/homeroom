@@ -2,6 +2,7 @@ import { connection } from "next/server";
 import { measuredResults } from "@/server/results";
 import { AttackLab } from "../ui/attack-lab";
 import { MeasuredResults } from "../ui/measured-results";
+import { PageTitle } from "../ui/page-title";
 
 export const metadata = { title: "Attack lab, Homeroom" };
 
@@ -9,7 +10,7 @@ export default async function AttackPage() {
   await connection(); // Read the results files on every visit, not once when the app is built.
   return (
     <>
-      <h1 className="font-hand text-[34px] leading-10">Attack lab</h1>
+      <PageTitle guide="attacks">Attack lab</PageTitle>
       <p className="mt-3 max-w-[42em]">
         Try to cheat the network and see what happens. Each run starts a fresh copy of the network, so your
         own agents and their trust are never touched.

@@ -78,7 +78,7 @@ export function PhotoEditor() {
   };
   return (
     <>
-      <div className="mt-5 flex flex-wrap items-center gap-3">
+      <div data-tour="open" className="mt-5 flex flex-wrap items-center gap-3">
         <UploadPhoto longest={LONGEST} open={start} fail={setProblem} />
         <button type="button" className="button button-plain" onClick={() => start(sample())}>
           Use a sample
