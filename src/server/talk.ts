@@ -4,12 +4,15 @@ import { answerTeacher } from "../agents/talk";
 import { joinTeam } from "../agents/team";
 import type { Ask } from "../core/talk";
 import { readyAsks } from "../core/talk";
+import { getJob } from "../hub/jobs";
 import { isStopped } from "../hub/log";
 import { agentsOf, contractNow } from "../hub/progress";
 import { GUESTS, invitedGuests, welcomeOwner } from "../hub/seed";
 import { askAgent, closeAsk } from "../hub/talk";
 import { practiceOf } from "../hub/work";
-import { HttpError } from "./http";
+import { HttpError, tooMany } from "./http";
+import { LIMITS } from "./limits";
+import { liveAi, needLive } from "./live";
 import { usesRecordings } from "./run";
 import type { Visitor } from "./visitor";
 
@@ -32,15 +35,19 @@ function askFrom({ hub }: Visitor, { contractId, ready, text }: Wanted, live: bo
 /** Asks one agent and waits for its answer, which reaches the hub as a signed message. */
 export async function ask(visitor: Visitor, wanted: Wanted, llm?: Llm): Promise<{ answered: true }> {
   const { hub, team } = visitor;
-  const live = llm ? llm.mode !== "replay" : !usesRecordings();
+  const live = llm ? llm.mode !== "replay" : !usesRecordings() || liveAi() !== null;
   if (visitor.asking) throw new HttpError(409, "An agent is still answering your last question.");
+  const contract = contractNow(hub, wanted.contractId);
+  // Saved answers exist only for the ready-made questions about classes 1 to 5.
+  const needsLive = wanted.text !== undefined || (contract && getJob(hub, contract.jobId).mistake !== null);
+  if (!llm && needsLive && live && !LIMITS.liveAsksForAll.take("everyone")) throw tooMany();
   const open = askAgent(hub, wanted.contractId, askFrom(visitor, wanted, live));
   const member = team.members.get(open.agentId);
   if (!member) throw new HttpError(409, "That agent is not running here.");
   const stop = new AbortController();
   visitor.asking = stop;
   try {
-    const brain = llm ?? llmFromEnv(process.env);
+    const brain = llm ?? (needsLive ? needLive() : llmFromEnv(process.env));
     await answerTeacher({ ...member, llm: brain, signal: stop.signal }, open);
     return { answered: true };
   } catch (error) {

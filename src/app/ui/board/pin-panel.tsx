@@ -4,8 +4,9 @@ import { useState } from "react";
 import { act, type State } from "../network";
 import { CLASS_TOPIC } from "../words";
 import { EditAnswers } from "./edit-answers";
+import { NewClassForm } from "./new-class";
 
-/** Only classes whose answers code can check. There is nowhere to type a task or to choose an agent. */
+/** Only classes whose answers code can check. A mistake can be typed, never a task, and nobody can choose an agent. */
 export function PinPanel({ state }: { state: State }) {
   const [problem, setProblem] = useState<string | null>(null);
   const [editing, setEditing] = useState<State["classes"][number] | null>(null);
@@ -19,7 +20,10 @@ export function PinPanel({ state }: { state: State }) {
         Pin a class quiz. The network chooses the agents, finds the mistake the class shares and writes
         practice for it.
       </p>
-      <ul className="mt-4">
+      <NewClassForm live={state.live} off={off} />
+      <h3 className="mt-6 font-hand text-[21px]">Classes with saved answers</h3>
+      <p className="text-note">The same class gives the same result every time, so anyone can check it.</p>
+      <ul className="mt-2">
         {state.classes.map(({ number, op }) => (
           <li key={number} className="flex min-h-12 items-center justify-between gap-3 border-t border-line">
             <span>

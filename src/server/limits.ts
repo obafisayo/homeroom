@@ -36,6 +36,10 @@ export const LIMITS = {
   jobs: new RateLimit(12, MINUTE),
   control: new RateLimit(30, MINUTE),
   asks: new RateLimit(15, MINUTE),
+  /** Each new class asks real AI several times, and the author pays for it. */
+  newClasses: new RateLimit(5, 10 * MINUTE),
+  newClassesForAll: new RateLimit(40, 60 * MINUTE),
+  liveAsksForAll: new RateLimit(60, 60 * MINUTE),
   hub: new RateLimit(120, MINUTE),
   /** Refused messages are logged, so they get their own small limit. Junk cannot fill the log. */
   hubRefusals: new RateLimit(20, 10 * MINUTE),

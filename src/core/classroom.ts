@@ -9,7 +9,7 @@ import {
   shuffle,
   TABLE_RULES,
 } from "./questions";
-import { applyRule } from "./rule";
+import { applyRule, type Rule } from "./rule";
 
 /** Answers by question id, so they cannot slip out of line when questions are split. */
 export type Answers = Record<string, Fraction>;
@@ -85,17 +85,18 @@ function slip(question: Question, random: Random): Fraction {
   return { n: right.n + 1 + Math.floor(random() * 3), d: right.d };
 }
 
-function answer(question: Question, ruleName: RuleName, followsRule: boolean, random: Random): Fraction {
+function answer(question: Question, rule: Rule, followsRule: boolean, random: Random): Fraction {
   if (!followsRule) return random() < OTHERS_RIGHT_RATE ? rightAnswer(question) : slip(question, random);
   if (random() < FOLLOW_RATE) {
-    const faulty = applyRule(TABLE_RULES[ruleName], question);
-    if (!faulty) throw new Error(`${ruleName} gives no answer for ${question.id}`);
+    const faulty = applyRule(rule, question);
+    if (!faulty) throw new Error(`${rule.top} over ${rule.bottom} gives no answer for ${question.id}`);
     return faulty;
   }
   return random() < 0.5 ? rightAnswer(question) : slip(question, random);
 }
 
-export function makeClassroom(seed: number, ruleName: RuleName): Classroom {
+/** `mistake` replaces the table rule in a new class. The questions do not depend on it. */
+export function makeClassroom(seed: number, ruleName: RuleName, mistake?: Rule | null): Classroom {
   const random = seededRandom(seed);
   const { op } = TABLE_RULES[ruleName];
   const questions =
@@ -105,7 +106,7 @@ export function makeClassroom(seed: number, ruleName: RuleName): Classroom {
   const students = shuffle(NAMES, random).map((realName, index) => {
     const followsRule = index < FOLLOWERS;
     const answers = Object.fromEntries(
-      questions.map((q) => [q.id, answer(q, ruleName, followsRule, random)]),
+      questions.map((q) => [q.id, answer(q, mistake ?? TABLE_RULES[ruleName], followsRule, random)]),
     );
     return { realName, followsRule, answers };
   });

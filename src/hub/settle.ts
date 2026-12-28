@@ -4,7 +4,7 @@ import { HIRE_LINE, POINTS, pointsForPass, pointsForReset, QUARANTINE_LINE } fro
 import { findAgent, trustOf, trustSum } from "./agents";
 import { HUB, moveContract } from "./contracts";
 import { agents, type Contract, type Hub, trustEvents } from "./db";
-import { getJob } from "./jobs";
+import { getJob, shapedByTeacher } from "./jobs";
 import { logDone, Refusal } from "./log";
 
 type TrustChange = {
@@ -69,6 +69,11 @@ function earnedFrom(hub: Hub, agentId: string, ownerId: string): number {
   return Number(row?.n ?? 0);
 }
 
+const NO_TRUST = {
+  edited: ", the teacher edited this class",
+  mistake: ", the teacher chose this class's mistake",
+};
+
 function close(
   hub: Hub,
   contract: Contract,
@@ -76,9 +81,9 @@ function close(
   reasonCode: string,
   earned: number,
 ) {
-  // A teacher who changed the answers could otherwise use them to score an agent.
-  const { edited } = getJob(hub, contract.jobId);
-  const points = edited > 0 ? 0 : earned;
+  // A teacher who changed the answers or chose the mistake could otherwise use them to score an agent.
+  const shaped = shapedByTeacher(getJob(hub, contract.jobId));
+  const points = shaped ? 0 : earned;
   moveContract(hub, contract, status, { reasonCode });
   const { id: contractId, workerId: agentId, skill } = contract;
   changeTrust(hub, {
@@ -91,7 +96,7 @@ function close(
   logDone(hub, {
     actorId: HUB,
     action: `WORK_${status}`,
-    reason: `${skill}: ${points} points${edited > 0 ? ", the teacher edited this class" : ""}`,
+    reason: `${skill}: ${points} points${shaped ? NO_TRUST[shaped] : ""}`,
     reasonCode,
     contractId,
   });

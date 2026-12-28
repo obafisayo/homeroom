@@ -6,6 +6,7 @@ import { activityView } from "@/hub/view-activity";
 import { boardView } from "@/hub/view-board";
 import { networkView } from "@/hub/view-network";
 import { HttpError, respond } from "@/server/http";
+import { liveAi } from "@/server/live";
 import { usesRecordings } from "@/server/run";
 import { guestList } from "@/server/talk";
 import { currentVisitor } from "@/server/visitor";
@@ -45,14 +46,16 @@ export function GET(request: Request) {
       ...view,
       job: view.job && { ...view.job, problem: problemWith(view.job) },
       board: boardView(hub),
-      queue: (visitor.queue ?? []).map(({ id, classNumber }) => ({
+      queue: (visitor.queue ?? []).map(({ id, classNumber, made }) => ({
         id,
         number: classNumber,
-        op: opOf(classNumber),
+        op: made?.mistake.op ?? opOf(classNumber),
       })),
       runningJob: active,
       stamps: visitor.stamps ?? [],
-      recorded: usesRecordings(),
+      // New classes always use real AI, whatever the rest of the site does.
+      recorded: usesRecordings() && !view.job?.isNew,
+      live: liveAi() !== null,
       guests: guestList({ hub }),
       running: active !== null,
       classes: RECORDED_CLASSES.map((c) => ({ number: c.classSeed, op: TABLE_RULES[c.ruleName].op })),

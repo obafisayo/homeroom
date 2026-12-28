@@ -24,6 +24,7 @@ import { useNetwork } from "./network";
 import { Practice } from "./practice";
 import { Team } from "./team";
 import { TieBreaker } from "./tie-breaker";
+import { Truth } from "./truth";
 import { useJustChanged } from "./use-just-changed";
 
 /** The heading before a rule has passed: what is known so far, and why nothing is marked. */
@@ -129,6 +130,7 @@ export function JobScreen() {
                 ) : (
                   <NoMistakeYet job={job} />
                 )}
+                {job.truth && <Truth truth={job.truth} finder={mistake ? finder : null} />}
                 {job.problem && (
                   <p role="alert" className="mt-4 text-fail">
                     This job could not finish. {job.problem}

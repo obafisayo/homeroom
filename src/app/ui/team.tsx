@@ -64,7 +64,7 @@ function AgentRow({ member, recorded }: { member: Member; recorded: boolean }) {
   const open = member.status === "OFFERED" || member.status === "ACCEPTED";
   const justChanged = useJustChanged(member.contractId, member.status);
   // A step that a person stopped never got its answer.
-  const usedAi = recorded && member.reasonCode !== "STOPPED_BY_HUMAN";
+  const usedAi = !open && member.reasonCode !== "STOPPED_BY_HUMAN";
   return (
     <li className={`border-t border-line py-3 ${justChanged ? "settled" : ""}`}>
       <p className="flex flex-wrap items-baseline justify-between gap-x-3">
@@ -77,7 +77,9 @@ function AgentRow({ member, recorded }: { member: Member; recorded: boolean }) {
         {member.hiredBy ? `Hired by ${member.hiredBy}` : "Chosen by the network"}: {member.why}.
       </p>
       <p className="text-note">{open ? `Trust ${member.trustNow}` : trustLine(member)}</p>
-      {usedAi && <p className="text-note text-quiet">Recorded AI response</p>}
+      {usedAi && (
+        <p className="text-note text-quiet">{recorded ? "Recorded AI response" : "Live AI response"}</p>
+      )}
       <WhyThisAgent {...member} />
     </li>
   );

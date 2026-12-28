@@ -65,6 +65,7 @@ export function Paper({ card, chosen, running, pick }: PaperProps) {
       <span className="block font-hand text-[23px] leading-7">
         Class {card.classNumber}
         {card.edited > 0 && ", edited"}
+        {card.isNew && ", new"}
       </span>
       <span className="block text-note">{CLASS_TOPIC[card.op]}</span>
       <strong key={text} className={`appear mt-1 block max-w-[92px] leading-5 ${colour}`}>

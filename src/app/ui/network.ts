@@ -19,7 +19,10 @@ export type State = Omit<TeacherView, "job"> & {
   runningJob: string | null;
   stamps: StressResult[];
   guests: { name: string; owner: string; skill: Skill; agentId: string | null }[];
+  /** The job on screen used saved AI answers. */
   recorded: boolean;
+  /** Real AI is available, so new classes can be made. */
+  live: boolean;
   running: boolean;
   classes: { number: number; op: Op }[];
 };
@@ -61,7 +64,14 @@ export async function runAttack(name: string): Promise<AttackResult> {
   return read<AttackResult>(`/api/attacks/${name}`, { method: "POST" });
 }
 
-type Path = "/api/jobs" | "/api/control" | "/api/ask" | "/api/invite" | "/api/rule" | "/api/stress";
+type Path =
+  | "/api/jobs"
+  | "/api/classes"
+  | "/api/control"
+  | "/api/ask"
+  | "/api/invite"
+  | "/api/rule"
+  | "/api/stress";
 type Sent<T> = { data: T; problem: null } | { data: null; problem: string };
 
 /** Sends one action, then shows the result at once. Gives back the answer, or a problem to show. */

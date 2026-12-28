@@ -1,6 +1,6 @@
 import { and, asc, desc, eq, gt, inArray } from "drizzle-orm";
 import { hiddenQuestions, makeClassroom, visibleQuestions } from "../core/classroom";
-import { matches, measureCoverage, needsPractice } from "../core/evidence";
+import { matches, measureCoverage, needsPractice, sameEverywhere } from "../core/evidence";
 import { type Fraction, sameValue } from "../core/fraction";
 import type { PracticeQuestion } from "../core/items";
 import { leftovers } from "../core/leftovers";
@@ -138,6 +138,14 @@ export function approval(hub: Hub, job: Job): { allowed: boolean; waitingFor: st
   return no(`Waiting for ${who("write_practice") ?? "a Writer"} to write the questions`);
 }
 
+/** What a new class really did, beside what the agent found. Shown to the teacher once the finding is settled. */
+function truthOf({ mistake, status }: Job, found: Rule | null) {
+  if (!mistake || (status === "open" && !found)) return null;
+  const { top, bottom, op, by } = mistake;
+  const rule = { top, bottom };
+  return { rule, op, by, same: found !== null && sameEverywhere(rule, found, op) };
+}
+
 const latestJob = (hub: Hub): Job | undefined =>
   hub.db.select().from(jobs).orderBy(desc(jobs.createdAt), desc(jobs.id)).limit(1).get();
 
@@ -163,6 +171,8 @@ function jobView(hub: Hub, job: Job) {
     workingNow: working ? { name: nameOf(hub, working.workerId), skill: working.skill } : null,
     hiring: step.kind === "hire" ? { name: nameOf(hub, step.leadWorkerId), skill: step.skill } : null,
     table: classTable(questions, rows, rule),
+    isNew: job.mistake !== null,
+    truth: truthOf(job, rule),
     mistake: lead ? mistakeOf(hub, lead, questions, rows) : null,
     talk: talkAbout(hub, job.id),
     practice: rule ? practice.map((question) => showQuestion(question, rule)) : [],

@@ -274,3 +274,17 @@ I also used Claude in a separate chat to compare the problems, draft the plan an
 
 **What I changed or rejected**
 - I had every page use the full width of the screen, and asked for the one-pager to say what makes the project different.
+
+## New classes with live AI (28 Dec 2026)
+
+**What the AI did**
+- Added classes nobody has seen. The network hides a mistake, or the teacher does, and real AI has to find it. The board then shows the hidden mistake beside the one found.
+- Tried 8 new classes with real AI while building. Ada's rule passed in 7, and was exactly the hidden one in 5 of those. In one, Ada wrote `a - c` where the class used `|a - c|`. In one, the hidden mistake was not shown, so it could not be compared. The eighth stopped because the provider was busy. This is a small check, not a benchmark.
+
+**What the AI got wrong**
+- It had left the site with only five fixed classes, so every visit gave the same results.
+- Its first version let a busy provider use up an agent's three tries, so three of the first four classes did not finish. It now waits and asks again.
+- It first showed the hidden mistake only when the whole job ended, so a right answer stayed hidden if no Writer could finish.
+
+**What I changed or rejected**
+- I said it felt as if nothing was changing and no new class could be tested, and asked for it to be dynamic.

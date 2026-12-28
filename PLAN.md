@@ -668,6 +668,7 @@ Version 1 is frozen on `main`: its 0.70 pass mark, 17 of 20 result, saved answer
 | E3 | **Stress tests from the board:** drop in a forged card, pause an agent in the middle of its work, or edit answers to questions 9 to 12. The stamp comes from the hub's real reply | `server/stress.ts`, `ui/board/` |
 | E4 | **More task cards:** a tie-breaker probe, where an agent looks for one question that splits two rules, and a story audit, where a Checker reads one story. Code checks both | `core/probe.ts`, `agents/prober.ts` |
 | W4 | **A real classroom whiteboard:** the Job screen copies the parts of a real one: porcelain surface, mitred aluminium frame, map rail with clipped quizzes, name magnets, marker lines, tray and tape. Movement only shows what changed. A guide of 5 steps opens on the first visit, can be skipped at any step and replayed from the tray. The whole site shares the frame. This replaces "no shadows or gradients" for version 2 | `globals.css`, `ui/board/` |
+| L1 | **New classes with live AI** (asked for by the author on 28 Dec 2026, after submission-ready v2): the network makes a class nobody has seen and hides its mistake, or the teacher sets a secret mistake as a rule. Agents are never told either. Once the finding is settled, the board shows the real mistake beside the one found. New field: `jobs.mistake`. New route: `/api/classes` | `core/new-class.ts`, `server/live.ts`, `server/new-class.ts`, `ui/board/new-class.tsx`, `ui/truth.tsx` |
 | W3 | **More subjects:** maths, science and English behind one subject interface. Only topics where code can work out the right answer and what a mistake would give | `core/subjects/`, `agents/prompts` |
 | V5 | **Break a rule:** turn off one defence in a separate network and run the attacks again. Four switches: signatures, replay, hidden questions, owner limit. The switch is passed in as a setting, only for a network in memory. No `if (attack)` in the hub. `npm run break` | `hub/defences.ts`, `attacks/break-a-rule.ts`, `ui/break-a-rule.tsx` |
 | V6 | **Trust per skill**, a probation tier with less data and a second check, and less credit from tightly linked owners | `core/trust.ts`, `hub/settle.ts`, `hub/discovery.ts` |
@@ -700,6 +701,13 @@ V1 to V4, W1, W2 and E1 to E3. **Next, not built:** E4, W3 and every later V pha
 - **An edited class changes no trust, up or down.** Otherwise a teacher could rewrite the answers and use them to score an agent.
 - **Editing answers:** questions 9 to 12 can be edited with recorded AI, because agents never see them. Editing questions 1 to 8 changes what the agent is asked, so it needs live AI.
 - **Stamps** say BLOCKED or DENIED only when the hub refused a real message, and show its reason code.
+
+### L1 in detail
+- **Classes 1 to 5 keep their saved answers,** so the attacks, the tests and a copy with no key work as before. A new class has no saved answers, so it always asks real AI. With no key it says so. It never shows a made-up answer.
+- **The mistake stays in the hub** until Ada's finding is settled or the job ends. It then goes only to the teacher's view, never to an agent.
+- **A mistake the teacher chose changes no trust, up or down,** like an edited class. One the network chose counts as normal.
+- **Limits:** 5 new classes per visitor in 10 minutes, and 40 an hour for everyone, because each one uses the author's AI key. One queue spaces all live requests.
+- **Not measured:** the 17 of 20 and 20 of 20 results do not cover the extra mistakes. An agent may fail on a new class, and that is shown.
 
 ### V1 in detail
 - **Rival:** the hub tries 81 simple formulas (9 tops, 9 bottoms). A rival is one that also reaches 0.70 on the hidden questions and does not give the same answers as the passed rule everywhere. It is reported, never used to change the verdict.

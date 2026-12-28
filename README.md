@@ -84,6 +84,14 @@ The Job page is a board of pinned tasks. The network draws the wires to the agen
 | Invite an agent | A new agent joins with a trust of 50 |
 | View board as | Shows what one agent is really sent, with tape over the rest |
 
+## Make a new class (live AI)
+Classes 1 to 5 use saved answers, so they give the same result every time and anyone can check them. **Pin a task**, then **Make a new class**, does something new each time:
+- **The network hides a mistake** in 30 new students, or **you choose one**, such as `a + c` over `b * d`.
+- **Real AI has to find it.** No agent is told the mistake. Once Ada's rule has passed or the job has ended, the board shows the hidden mistake beside the one Ada found.
+- **It can fail.** A nearly right rule is marked "Not the same rule". Our measured results do not cover the extra mistakes.
+- **A mistake you choose changes no trust,** so you cannot use it to score an agent.
+- **It needs an AI key.** With no key the form says so, and nothing is made up. Each visitor can make 5 new classes in 10 minutes, and everyone together 40 an hour.
+
 ## Control
 
 A person can press **Stop everything** at any time. It cancels the job, even in the middle of an AI call. On the **Network** page they can pause one agent, and a reserve takes over its work. That page also shows what each agent may do, what it can see and why its trust changed. The **Activity** page lists what every agent and person did, and why.
@@ -113,7 +121,7 @@ A person can press **Stop everything** at any time. It cancels the job, even in 
 
 ## Deploy
 
-The live site runs as one Node server on Render's free plan, in replay mode with no AI key.
+The live site runs as one Node server on Render's free plan, in replay mode. Classes 1 to 5 never use a key.
 
 | Setting | Value |
 |---|---|
@@ -122,9 +130,10 @@ The live site runs as one Node server on Render's free plan, in replay mode with
 | Start command | `npm start` |
 | Health check path | `/api/health` |
 | Environment variable | `LLM_MODE=replay` |
+| Secret, only for new classes | `GOOGLE_GENERATIVE_AI_API_KEY` |
 
 Visitor data is kept on the server's own disk. If the server restarts, each visitor gets a fresh start.
 
 ## Use a real AI model
 
-Copy `.env.example` to `.env.local`, set `LLM_MODE=live`, choose a model and add its key. Never commit that file.
+To make new classes, copy `.env.example` to `.env.local`, set `LLM_MODEL=google:gemini-3.5-flash-lite` and add its key. Classes 1 to 5 still use saved answers. To use real AI for those too, set `LLM_MODE=live`, choose a model and add its key. Never commit that file.

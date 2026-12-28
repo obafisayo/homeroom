@@ -81,7 +81,7 @@ export function AskPanel({ state, job, chosen, choose }: Props) {
           </li>
         ))}
       </ul>
-      {state.recorded ? (
+      {!state.live && state.recorded ? (
         <p className="border-t border-line pt-3 text-note text-quiet">
           This copy uses recorded answers. With live AI you can also type your own question.
         </p>

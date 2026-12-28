@@ -4,7 +4,7 @@ import { findAgent, trustOf } from "./agents";
 import { contractsOfJob, HUB, TEACHER } from "./contracts";
 import { type Contract, events, type Hub, owners, trustEvents } from "./db";
 import type { Discovery } from "./discovery";
-import { getJob } from "./jobs";
+import { getJob, shapedByTeacher } from "./jobs";
 
 export const nameOf = (hub: Hub, id: string): string =>
   id === TEACHER
@@ -57,12 +57,19 @@ function trustChange(hub: Hub, contract: Contract) {
       .where(earlier)
       .get()?.n ?? 0,
   );
-  const { edited, teacherName } = getJob(hub, contract.jobId);
+  const job = getJob(hub, contract.jobId);
+  const shaped = shapedByTeacher(job);
   const giver = findAgent(hub, contract.requesterId);
-  const from = giver ? ownerName(hub, giver.ownerId) : contract.requesterId === HUB ? "the hub" : teacherName;
+  const from = giver
+    ? ownerName(hub, giver.ownerId)
+    : contract.requesterId === HUB
+      ? "the hub"
+      : job.teacherName;
   const why =
-    edited > 0
-      ? "you edited this class"
+    shaped !== null
+      ? shaped === "edited"
+        ? "you edited this class"
+        : "you chose this mistake"
       : event.reasonCode === "WORK_PASSED"
         ? `cap reached, ${from} already gave +${OWNER_CAP}`
         : null;
