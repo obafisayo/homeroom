@@ -26,8 +26,8 @@ const WORK: Record<Skill, string> = {
   check_practice: "check the practice",
   design: "design a poster",
   edit_image: "edit a photo",
-  science: "find the science mistake",
-  english: "find the English mistake",
+  science: "find the mistake",
+  english: "find the mistake",
 };
 const MADE: Record<Skill, string> = {
   diagnose: "the mistake it found",

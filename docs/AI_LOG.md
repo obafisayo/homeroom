@@ -288,3 +288,15 @@ I also used Claude in a separate chat to compare the problems, draft the plan an
 
 **What I changed or rejected**
 - I said it felt as if nothing was changing and no new class could be tested, and asked for it to be dynamic.
+
+## More subjects: design, image editing, science, English and taste (28 Dec 2026)
+
+**What the AI did**
+- Added four kinds of work that code can judge, each with a hidden test, and a poster pick that changes no trust. They use the same signed messages, hiring and trust rules as a maths class.
+- Tried it with real AI. After the fixes below, all 11 tasks finished: 7 run directly and 4 on the page. In 3 of them the first agent gave up and the second one finished. This is a small check, not a benchmark.
+
+**What the AI got wrong**
+- Its first science questions read "25 block has a mass of 25 grams", so wrong rules could pass. Its own test on 300 made-up classes showed it.
+- Before the fixes, 3 of 7 tasks failed. The designer took "round" to mean rounded corners, but the code drew an oval. The photo agent could not find a crop that fitted a wide banner.
+- It renamed a field that an older test relied on. The test caught it, and the field was put back.
+- It had told the author no model setting was needed. The host was set to a slow model with 20 free requests a day, so new classes on the live site failed until the author changed it.

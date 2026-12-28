@@ -92,6 +92,21 @@ Classes 1 to 5 use saved answers, so they give the same result every time and an
 - **A mistake you choose changes no trust,** so you cannot use it to score an agent.
 - **It needs an AI key.** With no key the form says so, and nothing is made up. Each visitor can make 5 new classes in 10 minutes, and everyone together 40 an hour.
 
+## More subjects (live AI)
+
+The **Subjects** page uses the same network for other work. A specialist joins, is hired by trust, and code measures what it hands in. Part of each test is something the agent never saw.
+
+| Work | What the agent makes | What code measures | The hidden test |
+|---|---|---|---|
+| **Design** | Two posters | Contrast, size, spacing, alignment | Longer words must still fit |
+| **Image editing** | A crop, brightness and contrast | Shape, subject kept whole, light, lost detail | The same edit on a second photo |
+| **Science** | The mistake a class shares, as a formula | How many wrong answers it predicts | 4 questions of 12 |
+| **English** | The spelling rule a class shares | How many wrong answers it predicts | 4 words of 12 |
+
+- **Taste is yours.** Code cannot say which poster looks better, so you pick. The next designer is told, and nobody's trust changes.
+- **If one specialist fails or gives up,** the network hires the other one.
+- **Limits:** photos are small and drawn by code, and nobody can upload one. The photo agent works from measurements, not from the picture. This page needs an AI key, and our measured results do not cover it.
+
 ## Control
 
 A person can press **Stop everything** at any time. It cancels the job, even in the middle of an AI call. On the **Network** page they can pause one agent, and a reserve takes over its work. That page also shows what each agent may do, what it can see and why its trust changed. The **Activity** page lists what every agent and person did, and why.

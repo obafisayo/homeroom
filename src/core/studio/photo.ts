@@ -26,8 +26,8 @@ const USES = [
 ] as const;
 const SUBJECTS = [
   { name: "a red balloon", colour: [214, 60, 52] },
-  { name: "a yellow kite", colour: [236, 190, 50] },
-  { name: "a white sail", colour: [238, 238, 232] },
+  { name: "a yellow balloon", colour: [236, 190, 50] },
+  { name: "a white balloon", colour: [238, 238, 232] },
 ] as const;
 
 /** Draws one shot. `shift` moves the subject and the light a little, as between two photos of one shoot. */
