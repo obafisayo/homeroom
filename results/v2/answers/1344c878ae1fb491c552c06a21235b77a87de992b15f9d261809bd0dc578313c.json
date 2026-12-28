@@ -1,0 +1,26 @@
+{
+  "role": "diagnoser",
+  "promptVersion": 2,
+  "model": "google:gemini-3.5-flash-lite",
+  "date": "2026-12-28",
+  "output": {
+    "working": "Examining the most common wrong answers: 7/11 + 4/9 -> 11/11, 1/6 + 7/8 -> 8/8, 5/9 + 2/7 -> 7/9, 1/2 + 5/9 -> 6/9, 6/11 + 9/10 -> 15/11, 7/10 + 1/11 -> 8/11, 7/12 + 7/8 -> 14/12, 2/3 + 3/5 -> 5/5. Notice the numerators are added together (a + c) and placed over one of the original denominators, specifically the first denominator b in most cases, or the second denominator d depending on the question. Let's test a + c for top and b for bottom.",
+    "candidates": [
+      {
+        "top": "a + c",
+        "bottom": "b",
+        "explanation": "Students add the numerators together and keep the first denominator."
+      },
+      {
+        "top": "a + c",
+        "bottom": "d",
+        "explanation": "Students add the numerators together and keep the second denominator."
+      },
+      {
+        "top": "a + c",
+        "bottom": "max(b, d)",
+        "explanation": "Students add the numerators together and keep the larger of the two denominators."
+      }
+    ]
+  }
+}

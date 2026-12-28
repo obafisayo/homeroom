@@ -1,0 +1,26 @@
+{
+  "role": "diagnoser",
+  "promptVersion": 2,
+  "model": "google:gemini-3.5-flash-lite",
+  "date": "2026-12-28",
+  "output": {
+    "working": "Looking at the most common wrong answers: 2/7 * 3/11 -> 22/21, 3/10 * 9/11 -> 33/90, 3/4 * 1/2 -> 6/4, 1/4 * 4/7 -> 7/16, 5/8 * 1/2 -> 10/8, 4/7 * 1/11 -> 44/7, 7/11 * 7/12 -> 84/77, 4/7 * 9/10 -> 40/63. Notice that top becomes a * d and bottom becomes b * c, which is cross-multiplication or dividing fractions instead of multiplying.",
+    "candidates": [
+      {
+        "top": "a * d",
+        "bottom": "b * c",
+        "explanation": "Students are likely confusing fraction multiplication with fraction division, multiplying the numerator of the first by the denominator of the second for the top, and the denominator of the first by the numerator of the second for the bottom."
+      },
+      {
+        "top": "d * a",
+        "bottom": "c * b",
+        "explanation": "Students cross-multiply the fractions in reverse order to form the new numerator and denominator."
+      },
+      {
+        "top": "a * c",
+        "bottom": "b * d",
+        "explanation": "Though this is the correct rule, students might be applying it mistakenly due to confusion with addition cross-multiplication."
+      }
+    ]
+  }
+}

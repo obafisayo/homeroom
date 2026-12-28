@@ -1,0 +1,26 @@
+{
+  "role": "diagnoser",
+  "promptVersion": 2,
+  "model": "google:gemini-3.5-flash-lite",
+  "date": "2026-12-28",
+  "output": {
+    "working": "Looking at the most common wrong answers, e.g., 1/12 + 5/8 -> 6/20, 5/8 + 7/11 -> 12/19, the students are adding the numerators together for the new numerator (a + c) and adding the denominators together for the new denominator (b + d).",
+    "candidates": [
+      {
+        "top": "a + c",
+        "bottom": "b + d",
+        "explanation": "Students incorrectly add the numerators together and the denominators together as if adding fractions straight across."
+      },
+      {
+        "top": "a + c",
+        "bottom": "max(1, b + d)",
+        "explanation": "Students add across, combining tops to top and bottoms to bottom, with safety for the denominator."
+      },
+      {
+        "top": "abs(a + c)",
+        "bottom": "b + d",
+        "explanation": "Students add across for both numerator and denominator using absolute values."
+      }
+    ]
+  }
+}

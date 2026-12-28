@@ -1,0 +1,26 @@
+{
+  "role": "diagnoser",
+  "promptVersion": 2,
+  "model": "google:gemini-3.5-flash-lite",
+  "date": "2026-12-28",
+  "output": {
+    "working": "Students correctly found the common denominator by multiplying b and d (bd), but for the numerator, they mistakenly added the numerators (a + c) instead of performing cross-multiplication (ad + bc).",
+    "candidates": [
+      {
+        "top": "a + c",
+        "bottom": "b * d",
+        "explanation": "Students add the two numerators together while multiplying the two denominators together to find the common denominator."
+      },
+      {
+        "top": "a + c",
+        "bottom": "lcm(b, d)",
+        "explanation": "Students add the numerators and use the least common multiple of the denominators."
+      },
+      {
+        "top": "abs(a - c)",
+        "bottom": "b * d",
+        "explanation": "Students subtract the numerators while multiplying the denominators."
+      }
+    ]
+  }
+}

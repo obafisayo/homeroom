@@ -1,0 +1,26 @@
+{
+  "role": "diagnoser",
+  "promptVersion": 2,
+  "model": "google:gemini-3.5-flash-lite",
+  "date": "2026-12-28",
+  "output": {
+    "working": "Examining the most common wrong answers: 7/11 + 4/9 -> 11/11 (top is a+c, bottom is b), 1/6 + 7/8 -> 8/8 (top is a+c, bottom is d), 5/9 + 2/7 -> 7/9 (top is a+c, bottom is b). This pattern shows students are adding the numerators together for the top and keeping the second denominator for the bottom in some cases, or keeping the first denominator. Let's test top = a + c and bottom = b.",
+    "candidates": [
+      {
+        "top": "a + c",
+        "bottom": "b",
+        "explanation": "Students are adding the two numerators together to get the new numerator, and keeping the first denominator as the denominator."
+      },
+      {
+        "top": "a + c",
+        "bottom": "d",
+        "explanation": "Students are adding the two numerators together to get the new numerator, and keeping the second denominator as the denominator."
+      },
+      {
+        "top": "a + c",
+        "bottom": "lcm(b, d)",
+        "explanation": "Students correctly find a common denominator but incorrectly add the numerators directly without scaling them."
+      }
+    ]
+  }
+}

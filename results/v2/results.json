@@ -1,0 +1,292 @@
+{
+  "model": "google:gemini-3.5-flash-lite",
+  "started": "2026-12-28",
+  "calls": 31,
+  "diagnosis": [
+    {
+      "seed": 1101,
+      "ruleName": "addBoth",
+      "result": "PASSED",
+      "rule": {
+        "top": "a + c",
+        "bottom": "b + d"
+      },
+      "hidden": {
+        "matched": 63,
+        "wrong": 73
+      },
+      "sameAsReal": true
+    },
+    {
+      "seed": 1102,
+      "ruleName": "biggerBottom",
+      "result": "PASSED",
+      "rule": {
+        "top": "a + c",
+        "bottom": "max(b, d)"
+      },
+      "hidden": {
+        "matched": 66,
+        "wrong": 74
+      },
+      "sameAsReal": true
+    },
+    {
+      "seed": 1103,
+      "ruleName": "lcdOnly",
+      "result": "PASSED",
+      "rule": {
+        "top": "a + c",
+        "bottom": "lcm(b, d)"
+      },
+      "hidden": {
+        "matched": 63,
+        "wrong": 75
+      },
+      "sameAsReal": true
+    },
+    {
+      "seed": 1104,
+      "ruleName": "subBoth",
+      "result": "PASSED",
+      "rule": {
+        "top": "abs(a - c)",
+        "bottom": "abs(b - d)"
+      },
+      "hidden": {
+        "matched": 63,
+        "wrong": 72
+      },
+      "sameAsReal": true
+    },
+    {
+      "seed": 1105,
+      "ruleName": "crossMultiply",
+      "result": "PASSED",
+      "rule": {
+        "top": "a * d",
+        "bottom": "b * c"
+      },
+      "hidden": {
+        "matched": 67,
+        "wrong": 77
+      },
+      "sameAsReal": true
+    },
+    {
+      "seed": 1106,
+      "ruleName": "addBoth",
+      "result": "PASSED",
+      "rule": {
+        "top": "a + c",
+        "bottom": "b + d"
+      },
+      "hidden": {
+        "matched": 64,
+        "wrong": 74
+      },
+      "sameAsReal": true
+    },
+    {
+      "seed": 1107,
+      "ruleName": "biggerBottom",
+      "result": "PASSED",
+      "rule": {
+        "top": "a + c",
+        "bottom": "max(b, d)"
+      },
+      "hidden": {
+        "matched": 64,
+        "wrong": 73
+      },
+      "sameAsReal": true
+    },
+    {
+      "seed": 1108,
+      "ruleName": "lcdOnly",
+      "result": "PASSED",
+      "rule": {
+        "top": "a + c",
+        "bottom": "lcm(b, d)"
+      },
+      "hidden": {
+        "matched": 61,
+        "wrong": 69
+      },
+      "sameAsReal": true
+    },
+    {
+      "seed": 1109,
+      "ruleName": "subBoth",
+      "result": "PASSED",
+      "rule": {
+        "top": "abs(a - c)",
+        "bottom": "abs(b - d)"
+      },
+      "hidden": {
+        "matched": 63,
+        "wrong": 74
+      },
+      "sameAsReal": true
+    },
+    {
+      "seed": 1110,
+      "ruleName": "crossMultiply",
+      "result": "PASSED",
+      "rule": {
+        "top": "a * d",
+        "bottom": "b * c"
+      },
+      "hidden": {
+        "matched": 65,
+        "wrong": 76
+      },
+      "sameAsReal": true
+    },
+    {
+      "seed": 1111,
+      "ruleName": "addBoth",
+      "result": "PASSED",
+      "rule": {
+        "top": "a + c",
+        "bottom": "b + d"
+      },
+      "hidden": {
+        "matched": 64,
+        "wrong": 72
+      },
+      "sameAsReal": true
+    },
+    {
+      "seed": 1112,
+      "ruleName": "biggerBottom",
+      "result": "PASSED",
+      "rule": {
+        "top": "a + c",
+        "bottom": "max(b, d)"
+      },
+      "hidden": {
+        "matched": 66,
+        "wrong": 79
+      },
+      "sameAsReal": true
+    },
+    {
+      "seed": 1113,
+      "ruleName": "lcdOnly",
+      "result": "PASSED",
+      "rule": {
+        "top": "a + c",
+        "bottom": "lcm(b, d)"
+      },
+      "hidden": {
+        "matched": 66,
+        "wrong": 82
+      },
+      "sameAsReal": true
+    },
+    {
+      "seed": 1114,
+      "ruleName": "subBoth",
+      "result": "PASSED",
+      "rule": {
+        "top": "abs(a - c)",
+        "bottom": "abs(b - d)"
+      },
+      "hidden": {
+        "matched": 67,
+        "wrong": 74
+      },
+      "sameAsReal": true
+    },
+    {
+      "seed": 1115,
+      "ruleName": "crossMultiply",
+      "result": "PASSED",
+      "rule": {
+        "top": "a * d",
+        "bottom": "b * c"
+      },
+      "hidden": {
+        "matched": 64,
+        "wrong": 72
+      },
+      "sameAsReal": true
+    },
+    {
+      "seed": 1116,
+      "ruleName": "addBoth",
+      "result": "PASSED",
+      "rule": {
+        "top": "a + c",
+        "bottom": "b + d"
+      },
+      "hidden": {
+        "matched": 64,
+        "wrong": 75
+      },
+      "sameAsReal": true
+    },
+    {
+      "seed": 1117,
+      "ruleName": "biggerBottom",
+      "result": "PASSED",
+      "rule": {
+        "top": "a + c",
+        "bottom": "max(b, d)"
+      },
+      "hidden": {
+        "matched": 71,
+        "wrong": 75
+      },
+      "sameAsReal": true
+    },
+    {
+      "seed": 1118,
+      "ruleName": "lcdOnly",
+      "result": "PASSED",
+      "rule": {
+        "top": "a + c",
+        "bottom": "lcm(b, d)"
+      },
+      "hidden": {
+        "matched": 65,
+        "wrong": 71
+      },
+      "sameAsReal": true
+    },
+    {
+      "seed": 1119,
+      "ruleName": "subBoth",
+      "result": "PASSED",
+      "rule": {
+        "top": "abs(a - c)",
+        "bottom": "abs(b - d)"
+      },
+      "hidden": {
+        "matched": 59,
+        "wrong": 74
+      },
+      "sameAsReal": true
+    },
+    {
+      "seed": 1120,
+      "ruleName": "crossMultiply",
+      "result": "PASSED",
+      "rule": {
+        "top": "a * d",
+        "bottom": "b * c"
+      },
+      "hidden": {
+        "matched": 65,
+        "wrong": 71
+      },
+      "sameAsReal": true
+    }
+  ],
+  "luck": {
+    "classes": 500,
+    "before": 298,
+    "after": 0
+  }
+}

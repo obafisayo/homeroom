@@ -1,0 +1,26 @@
+{
+  "role": "diagnoser",
+  "promptVersion": 2,
+  "model": "google:gemini-3.5-flash-lite",
+  "date": "2026-12-28",
+  "output": {
+    "working": "Analyzing the most common wrong answers: 9/10 + 5/9 -> 14/10; 1/8 + 9/10 -> 10/10; 1/2 + 9/11 -> 10/11; 1/9 + 1/6 -> 2/9; 1/2 + 1/7 -> 2/7; 7/11 + 4/9 -> 11/11; 9/11 + 1/3 -> 10/11; 4/7 + 1/11 -> 5/11. The student adds the numerators together for the new numerator and copies the second denominator as the answer's denominator.",
+    "candidates": [
+      {
+        "top": "a + c",
+        "bottom": "d",
+        "explanation": "Students add the numerators together and simply keep the second fraction's denominator as the denominator of the result."
+      },
+      {
+        "top": "a + c",
+        "bottom": "b",
+        "explanation": "Students add the numerators together and keep the first fraction's denominator instead of the second."
+      },
+      {
+        "top": "max(a, c) + min(a, c)",
+        "bottom": "d",
+        "explanation": "Students add the numerators using max and min functions and keep the second denominator."
+      }
+    ]
+  }
+}

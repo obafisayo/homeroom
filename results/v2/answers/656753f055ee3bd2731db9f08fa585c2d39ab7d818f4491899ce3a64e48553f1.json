@@ -1,0 +1,26 @@
+{
+  "role": "diagnoser",
+  "promptVersion": 2,
+  "model": "google:gemini-3.5-flash-lite",
+  "date": "2026-12-28",
+  "output": {
+    "working": "Examining the most common wrong answers: 3/7 - 2/11 gave 1/4 (which is a-c / b-d), 4/9 - 3/7 gave 1/2 (a-c / b-d), 5/8 - 3/10 gave 2/2 (a-c / b-d), 6/7 - 2/11 gave 4/4 (a-c / b-d), 5/6 - 4/7 gave 1/1 (a-c / b-d), 9/10 - 1/8 gave 8/2 (a-c / b-d), 7/9 - 5/11 gave 2/2 (a-c / b-d), 3/4 - 1/11 gave 2/7 (a-c / b-d). The students are incorrectly subtracting the numerators and denominators separately: a-c over b-d.",
+    "candidates": [
+      {
+        "top": "a - c",
+        "bottom": "b - d",
+        "explanation": "Students subtract the numerators and denominators straight across."
+      },
+      {
+        "top": "abs(a - c)",
+        "bottom": "abs(b - d)",
+        "explanation": "Students subtract numerators and denominators directly, taking absolute values."
+      },
+      {
+        "top": "max(a - c, 1)",
+        "bottom": "max(b - d, 1)",
+        "explanation": "Students subtract tops and bottoms separately, ensuring positive denominators."
+      }
+    ]
+  }
+}

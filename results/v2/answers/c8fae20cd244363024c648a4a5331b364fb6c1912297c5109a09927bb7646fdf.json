@@ -1,0 +1,26 @@
+{
+  "role": "diagnoser",
+  "promptVersion": 2,
+  "model": "google:gemini-3.5-flash-lite",
+  "date": "2026-12-28",
+  "output": {
+    "working": "Looking at the most common wrong answers, the students find a common denominator by multiplying b and d for the bottom (b*d). For the top, instead of cross-multiplying and adding, they mistakenly add the two numerators together (a+c), while keeping the new common denominator.",
+    "candidates": [
+      {
+        "top": "a + c",
+        "bottom": "b * d",
+        "explanation": "Students add the numerators together while multiplying the denominators to find a common denominator."
+      },
+      {
+        "top": "abs(a - c)",
+        "bottom": "b * d",
+        "explanation": "Students subtract the numerators while multiplying the denominators to find a common denominator."
+      },
+      {
+        "top": "a + c",
+        "bottom": "lcm(b, d)",
+        "explanation": "Students add the numerators and use the least common multiple for the denominator."
+      }
+    ]
+  }
+}

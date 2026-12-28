@@ -1,0 +1,26 @@
+{
+  "role": "diagnoser",
+  "promptVersion": 2,
+  "model": "google:gemini-3.5-flash-lite",
+  "date": "2026-12-28",
+  "output": {
+    "working": "Students are subtracting the numerators to get the new top (a - c) and subtracting the denominators to get the new bottom (b - d). For example, 5/7 - 3/10 becomes (5-3)/(7-10) which is 2/3 (or using abs for denominators). Testing a-c and abs(b-d) gives: 5/7-3/10 -> 2/3, 9/10-6/7 -> 3/3, 9/10-1/4 -> 8/6, 2/11-1/10 -> 1/1, 8/9-5/7 -> 3/2, 11/12-1/4 -> 10/8, 2/7-3/11 -> 1/4, 11/12-3/4 -> 8/8. This matches the most common wrong answer for every single question.",
+    "candidates": [
+      {
+        "top": "a - c",
+        "bottom": "abs(b - d)",
+        "explanation": "The students subtract the numerators separately and the denominators separately."
+      },
+      {
+        "top": "a - c",
+        "bottom": "b - d",
+        "explanation": "The students subtract the top numbers and bottom numbers directly."
+      },
+      {
+        "top": "abs(a - c)",
+        "bottom": "abs(b - d)",
+        "explanation": "The students subtract both the numerators and denominators while ignoring negative signs."
+      }
+    ]
+  }
+}

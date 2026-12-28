@@ -661,7 +661,7 @@ Version 1 is frozen on `main`: its 0.70 pass mark, 17 of 20 result, saved answer
 | V2 | **Fairer hidden questions:** at least 2 of the 4 hidden and 2 of the 8 visible questions share a factor in their bottoms. New classes, numbered from 1000, and a new benchmark (`npm run eval:v2`). Class 108 kept as a before and after case | `core/classroom.ts` (version 2 generator), `eval/fair.ts`, `results/v2` |
 | V3 | **Tamper-evident record:** each event carries the hash of the one before. Signed refusal receipts, a downloadable proof file (`GET /api/proof`), and a command that checks it offline (`npm run verify`). New fields: `messages.envelope`, `events.messageHash`, `events.prevHash`, `events.hash` | `core/chain.ts`, `hub/proof.ts`, `src/verify` |
 | V4 | **Data permits:** sealed permits that can only be narrowed (macaroon style). Given with the work on `ACCEPT`, checked on `GET_DATA`. New reason codes: `NO_PERMIT`, `BAD_PERMIT` | `core/permit.ts`, `hub/broker.ts` |
-| W1 | **The whiteboard:** the Job screen becomes one large board to pan and zoom, with a toolbar: select, pen, eraser, sticky note, test a rule, ask, invite, stop. Built next, before V5, so later phases are drawn on it | `ui/board/` |
+| W1 | **The whiteboard:** the Job screen becomes one large board to pan and zoom, with a toolbar: select, pens, eraser, sticky note, test a rule, ask, invite. Stop stays in the header, in the same place on every page. Built next, before V5, so later phases are drawn on it | `ui/board/` |
 | W2 | **Work with agents live:** the teacher invites an agent, sees it join and work, points at something and asks about it. The teacher can also write a rule and have the hub test it | `hub/talk.ts`, `agents/talk.ts`, `ui/board/` |
 | W3 | **More subjects:** maths, science and English behind one subject interface. Only topics where code can work out the right answer and what a mistake would give | `core/subjects/`, `agents/prompts` |
 | V5 | **Break a rule:** turn off one defence in a separate network and run the attacks again. Four switches: signatures, replay, hidden questions, owner limit. The switch is passed in as a setting, only for a network in memory. No `if (attack)` in the hub. `npm run break` | `hub/defences.ts`, `attacks/break-a-rule.ts`, `ui/break-a-rule.tsx` |
@@ -670,7 +670,7 @@ Version 1 is frozen on `main`: its 0.70 pass mark, 17 of 20 result, saved answer
 | V8 | **Challenge court:** a reserve stakes trust against a passed rule, and needs a question that proves it wrong | `hub/challenge.ts` |
 | V9 | **Two mistakes in one class**, and more varied stories | `core/classroom.ts`, `agents/prompts` |
 | V10 | **Agents as separate programs** over signed HTTP, a starting network with different histories, and decoy data that alerts a person and never punishes | `src/agent-server` |
-| V11 | New screenshots, README, one-pager and video for whatever was built | docs |
+| V11 | New screenshots, README and one-pager for whatever was built. Then a new video, and version 2 is deployed (asked for by the author on 28 Dec 2026). Nothing is deployed before every phase is finished and tested | docs |
 
 **Still rejected:** EigenTrust, an AI judging the maths, automatic bans on one decoy, and trust that recovers without a person.
 

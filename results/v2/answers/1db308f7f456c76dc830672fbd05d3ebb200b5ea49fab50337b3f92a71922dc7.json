@@ -1,0 +1,26 @@
+{
+  "role": "diagnoser",
+  "promptVersion": 2,
+  "model": "google:gemini-3.5-flash-lite",
+  "date": "2026-12-28",
+  "output": {
+    "working": "Students are subtracting numerators to get the top (a - c) and subtracting denominators to get the bottom (b - d). Let's test 5/6 - 4/7: top 5-4=1, bottom 6-7=-1 (fails because bottom must be positive). Wait, let's look at 5/8 - 1/10: 5-1=4, 8-10=-2, abs gives 2. Let's check abs(b - d) for bottom and abs(a - c) for top. Q1: 1/1. Q2: 3-1=2, 8-3=5 -> 2/5. Q3: 7-1=6, 8-4=4 -> 6/4. Q4: 8-2=6, 11-3=8 -> 6/8. Q5: 5-1=4, 8-10=2 -> 4/2. Q6: 5-1=4, 7-10=3 -> 4/3. Q7: 5-1=4, 7-12=5 -> 4/5. Q8: 9-2=7, 11-7=4 -> 7/4. All match the most common wrong answers.",
+    "candidates": [
+      {
+        "top": "abs(a - c)",
+        "bottom": "abs(b - d)",
+        "explanation": "Students subtract the numerators to find the new numerator and subtract the denominators to find the new denominator, ignoring the need for a common denominator."
+      },
+      {
+        "top": "a - c",
+        "bottom": "abs(b - d)",
+        "explanation": "Students subtract numerators and denominators separately, using absolute value on the bottom to keep it positive."
+      },
+      {
+        "top": "abs(a - c)",
+        "bottom": "b - d",
+        "explanation": "Students subtract numerators and denominators separately, using absolute value on the top in case the second numerator is larger."
+      }
+    ]
+  }
+}

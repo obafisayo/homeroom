@@ -1,0 +1,26 @@
+{
+  "role": "diagnoser",
+  "promptVersion": 2,
+  "model": "google:gemini-3.5-flash-lite",
+  "date": "2026-12-28",
+  "output": {
+    "working": "Looking at the most common wrong answers: 2/24 for 1/6 + 1/8, 4/35 for 1/5 + 3/7, 10/63 for 5/7 + 5/9, 9/72 for 7/8 + 2/9, 7/84 for 5/12 + 2/7, 2/45 for 1/5 + 1/9, 8/36 for 7/9 + 1/12, and 12/99 for 4/9 + 8/11. The denominators are the products b * d in all cases. The numerators are the sums of the numerators a + c. Students correctly found a common denominator by multiplying the two denominators together, but mistakenly added the numerators directly without cross-multiplying.",
+    "candidates": [
+      {
+        "top": "a + c",
+        "bottom": "b * d",
+        "explanation": "Students correctly found a common denominator by multiplying the two denominators, but added the numerators directly."
+      },
+      {
+        "top": "a + c",
+        "bottom": "lcm(b, d)",
+        "explanation": "Students found the lowest common multiple for the bottom and added the numerators straight across."
+      },
+      {
+        "top": "a * c",
+        "bottom": "b * d",
+        "explanation": "Students multiplied both the numerators and the denominators straight across."
+      }
+    ]
+  }
+}

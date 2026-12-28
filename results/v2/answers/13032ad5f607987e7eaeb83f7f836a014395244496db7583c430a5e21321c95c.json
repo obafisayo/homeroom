@@ -1,0 +1,26 @@
+{
+  "role": "diagnoser",
+  "promptVersion": 2,
+  "model": "google:gemini-3.5-flash-lite",
+  "date": "2026-12-28",
+  "output": {
+    "working": "Students are adding the two numerators together for the top (a + c) and keeping the second denominator for the bottom (d). Let us check: 9/10 + 1/4 -> 10/10; 5/7 + 5/12 -> 10/12; 6/11 + 4/9 -> 10/11; 4/7 + 3/8 -> 7/8; 3/8 + 5/12 -> 8/12; 1/4 + 1/3 -> 2/4; 1/5 + 2/7 -> 3/7; 3/7 + 1/5 -> 4/7. This rule matches every single most-common wrong answer.",
+    "candidates": [
+      {
+        "top": "a + c",
+        "bottom": "d",
+        "explanation": "Students add the numerators together and simply copy the second denominator without finding a common denominator."
+      },
+      {
+        "top": "a + c",
+        "bottom": "b",
+        "explanation": "Students add the numerators together and copy the first denominator."
+      },
+      {
+        "top": "a + c",
+        "bottom": "b + d",
+        "explanation": "Students add both the numerators and the denominators across."
+      }
+    ]
+  }
+}

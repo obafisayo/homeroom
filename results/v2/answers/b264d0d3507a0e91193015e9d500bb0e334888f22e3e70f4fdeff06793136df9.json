@@ -1,0 +1,26 @@
+{
+  "role": "diagnoser",
+  "promptVersion": 2,
+  "model": "google:gemini-3.5-flash-lite",
+  "date": "2026-12-28",
+  "output": {
+    "working": "Examining the top and bottom of the most common wrong answers: For 2/7 * 1/5 -> 10/7 (b*c / b), wait, no, 2*5 = 10 and 7*1 = 7? No, 7 and 5 gives 35... Ah, for 3/10 * 8/11 -> 33/80, which is b*c / a*d. Let's check 2/7 * 1/5 -> 7*1 / 2*5 = 7/10? The answer was 10/7, which is b*c / b*a? Let's check 3/4 * 9/11 -> 33/36, which is b*c / a*d (4*9 / 3*11 = 36/33 inverted, or b*c / a*d = 4*9 / 3*11 = 36/33, but the answer is 33/36, which is a*d / b*c). Let's check all: 3/10 * 8/11 -> 33/80 is b*c / a*d (10*3 / 3*8? No, 10*3=30). Wait, 33 is b*c? 10*3 is 30, 10*something? 11*3 = 33 (b*a? no, b=10, a=3). It is b*c for top? b=10, c=8 -> 80? No, b=10, c=8 is 80 (bottom). Top is 33, which is b*c? No, b=10, c=8. Wait, 11*3 = 33 (d*a). Let's test top \"b * c\" or \"a * d\". For 2/7 * 1/5 -> 10/7 is b*c / b? No, 7*1=7 (d*c), 2*5=10 (a*d). Let's test top \"b * c\" and bottom \"a * d\". For 3/10 * 8/11, b*c = 10*8 = 80, a*d = 3*11 = 33. The answer is 33/80, so top is a*d and bottom is b*c. Let's check 2/7 * 1/5 -> a*d = 2*5 = 10, b*c = 7*1 = 7. Answer 10/7. Matches! 3/4 * 9/11 -> a*d = 3*11 = 33, b*c = 4*9 = 36. Answer 33/36. Matches! Students are multiplying crosswise (a*d for top, b*c for bottom), which is the rule for dividing fractions.",
+    "candidates": [
+      {
+        "top": "a * d",
+        "bottom": "b * c",
+        "explanation": "Students are incorrectly cross-multiplying the fractions as if they were dividing them."
+      },
+      {
+        "top": "b * c",
+        "bottom": "a * d",
+        "explanation": "Students are cross-multiplying in the reverse direction."
+      },
+      {
+        "top": "a * c",
+        "bottom": "b + d",
+        "explanation": "Students multiply tops and add bottoms incorrectly."
+      }
+    ]
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "role": "diagnoser",
+  "promptVersion": 2,
+  "model": "google:gemini-3.5-flash-lite",
+  "date": "2026-12-28",
+  "output": {
+    "working": "Students are adding the first numerator to the second numerator for the top, and keeping the second denominator for the bottom.",
+    "candidates": [
+      {
+        "top": "a + c",
+        "bottom": "d",
+        "explanation": "Students add the numerators together and simply copy the second denominator."
+      },
+      {
+        "top": "c + a",
+        "bottom": "d",
+        "explanation": "Students add the numerators in reverse order and keep the second denominator."
+      },
+      {
+        "top": "a + c",
+        "bottom": "max(d, 1)",
+        "explanation": "Students add the numerators and keep the second denominator, ensuring the bottom is positive."
+      }
+    ]
+  }
+}

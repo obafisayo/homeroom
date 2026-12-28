@@ -1,0 +1,26 @@
+{
+  "role": "diagnoser",
+  "promptVersion": 2,
+  "model": "google:gemini-3.5-flash-lite",
+  "date": "2026-12-28",
+  "output": {
+    "working": "Looking at the most common wrong answers: 7/8 + 9/11 gives 16/19, 1/6 + 5/11 gives 6/17, 7/10 + 7/12 gives 14/22. This shows students are adding the numerators together for the top (a + c) and adding the denominators together for the bottom (b + d).",
+    "candidates": [
+      {
+        "top": "a + c",
+        "bottom": "b + d",
+        "explanation": "Students are incorrectly adding both the numerators and the denominators straight across."
+      },
+      {
+        "top": "a + c",
+        "bottom": "b + d + 0",
+        "explanation": "Students are adding the numerators and denominators separately as whole numbers."
+      },
+      {
+        "top": "c + a",
+        "bottom": "d + b",
+        "explanation": "Students add the numerators to form the new numerator and the denominators to form the new denominator."
+      }
+    ]
+  }
+}

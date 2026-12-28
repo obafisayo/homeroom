@@ -1,0 +1,26 @@
+{
+  "role": "diagnoser",
+  "promptVersion": 2,
+  "model": "google:gemini-3.5-flash-lite",
+  "date": "2026-12-28",
+  "output": {
+    "working": "Examining the most common wrong answers: 1/7 + 4/11 gives 5/11; 1/9 + 3/10 gives 4/10; 1/11 + 1/5 gives 2/11; 3/11 + 7/12 gives 10/12; 1/10 + 1/9 gives 2/10; 7/9 + 7/12 gives 14/12; 5/12 + 8/9 gives 13/12; 4/9 + 1/8 gives 5/9. In all these cases, students add the top numbers together for the new top, and simply copy the second fraction's bottom number for the new bottom.",
+    "candidates": [
+      {
+        "top": "a + c",
+        "bottom": "d",
+        "explanation": "Students add the numerators together and keep the denominator of the second fraction unchanged."
+      },
+      {
+        "top": "a + c",
+        "bottom": "max(b, d)",
+        "explanation": "Students add the numerators and take the larger of the two denominators."
+      },
+      {
+        "top": "a + c",
+        "bottom": "b",
+        "explanation": "Students add the numerators together and keep the denominator of the first fraction unchanged."
+      }
+    ]
+  }
+}
