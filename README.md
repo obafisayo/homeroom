@@ -94,7 +94,7 @@ Classes 1 to 5 use saved answers, so they give the same result every time and an
 
 ## More subjects (live AI)
 
-The **Subjects** page uses the same network for other work. A specialist joins, is hired by trust, and code measures what it hands in. Part of each test is something the agent never saw.
+The tabs on the Job page use the same network for other work. A specialist joins, is hired by trust, and code measures what it hands in. Part of each test is something the agent never saw.
 
 | Work | What the agent makes | What code measures | The hidden test |
 |---|---|---|---|
@@ -114,7 +114,7 @@ The **Subjects** page uses the same network for other work. A specialist joins, 
 - **Your photo stays in your browser.** Mark what must stay in, such as a face, and code warns you if a crop cuts it. You can ask an agent to plan the edit: it gets the average light in at most 144 squares and your box, and your browser does the editing. That work changes nobody's trust.
 - **Your work is kept** in the browser until you remove it, so remove it on a shared computer.
 - **If one specialist fails or gives up,** the network hires the other one.
-- **Limits:** the photos agents edit are small and drawn by code. Agents never get yours, and code cannot tell what it shows unless you mark it. The photo agent works from measurements, not from the picture. This page needs an AI key, and our measured results do not cover it.
+- **Limits:** the photos agents edit are small and drawn by code. Agents never get yours, and code cannot tell what it shows unless you mark it. The photo agent works from measurements, not from the picture. These boards need an AI key, and our measured results do not cover them.
 
 ## Control
 
@@ -140,7 +140,7 @@ A person can press **Stop everything** at any time. It cancels the job, even in 
 - All the AI agents use the same model, so they can make the same mistake.
 - We measured stories with the wrong operation. We did not measure subtler tricks.
 - Agents run in one process, not on separate machines. They still talk only through signed messages.
-- It covers sums with two fractions only. Other subjects are next, and not built.
+- Our measured results cover sums with two fractions only. The other subjects need live AI and were checked by hand on a few classes, not measured.
 - Each new owner's invite buys one trial job. That slows someone who keeps bringing new accounts. It does not stop them.
 
 ## Deploy
