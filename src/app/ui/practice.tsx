@@ -45,7 +45,7 @@ export function Practice({ job, stopped }: { job: JobView; stopped: boolean }) {
       id="practice"
       tabIndex={-1}
       aria-labelledby="practice-title"
-      className="mt-10 scroll-mt-6 outline-none"
+      className="scroll-mt-6 outline-none"
     >
       <h2 id="practice-title" className="text-section font-bold">
         Practice questions

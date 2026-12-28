@@ -10,7 +10,7 @@ export function Leftovers({ mistake }: { mistake: Mistake }) {
   const slips = leftovers.filter((item) => item.kind === "slip").length;
   const unexplained = leftovers.length - slips;
   return (
-    <section aria-labelledby="left-title" className="mt-10">
+    <section aria-labelledby="left-title" className="mb-10">
       <h2 id="left-title" className="text-section font-bold">
         {leftovers.length} wrong answers this mistake does not explain
       </h2>

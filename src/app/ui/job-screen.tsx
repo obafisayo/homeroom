@@ -2,6 +2,8 @@
 
 import { useState } from "react";
 import type { JobView } from "@/hub/view";
+import { Area, Board } from "./board/board";
+import { Magnets } from "./board/magnets";
 import { ClassTable } from "./class-table";
 import { Leftovers } from "./leftovers";
 import { Mistake } from "./mistake";
@@ -102,11 +104,11 @@ export function JobScreen() {
 
   if (!state)
     return error ? (
-      <p role="alert" className="py-16 text-section">
+      <p role="alert" className="p-10 text-section">
         {error.message} Trying again.
       </p>
     ) : (
-      <p className="py-16 text-section text-quiet">Loading the class.</p>
+      <p className="p-10 text-section text-quiet">Loading the class.</p>
     );
 
   const table = job?.table ?? preview.data;
@@ -114,12 +116,12 @@ export function JobScreen() {
   return (
     <>
       {error && (
-        <p role="alert" className="mb-6 border-2 border-fail p-4 text-fail">
+        <p role="alert" className="m-3 border-2 border-fail p-3 text-fail">
           {error.message} This page may be out of date.
         </p>
       )}
-      <div className="grid gap-x-12 gap-y-8 lg:grid-cols-[minmax(0,1fr)_400px]">
-        <div>
+      <Board key={classNumber} classNumber={classNumber}>
+        <Area width={620}>
           {job && mistake ? (
             <Mistake
               mistake={mistake}
@@ -143,19 +145,33 @@ export function JobScreen() {
             busy={state.running || state.stopped !== null}
             choose={setChosen}
           />
-        </div>
-        <Team state={state} job={job} />
-      </div>
-      {table ? (
-        <ClassTable table={table} found={mistake !== undefined && mistake !== null} />
-      ) : (
-        <p className="mt-10 text-quiet">
-          {preview.error ? preview.error.message : "Loading the class answers."}
-        </p>
-      )}
-      {mistake && <TieBreaker mistake={mistake} />}
-      {mistake && <Leftovers mistake={mistake} />}
-      {job && <Practice job={job} stopped={state.stopped !== null} />}
+          <div className="mt-8">
+            <Team state={state} job={job} />
+          </div>
+        </Area>
+        <Area width={1060}>
+          {job && <Magnets state={state} skills={["diagnose"]} />}
+          {table ? (
+            <ClassTable table={table} found={mistake !== undefined && mistake !== null} />
+          ) : (
+            <p className="text-quiet">
+              {preview.error ? preview.error.message : "Loading the class answers."}
+            </p>
+          )}
+          {mistake && (
+            <div className="mt-12 grid gap-x-16 md:grid-cols-2">
+              <TieBreaker mistake={mistake} />
+              <Leftovers mistake={mistake} />
+            </div>
+          )}
+        </Area>
+        {job && (
+          <Area width={920}>
+            <Magnets state={state} skills={["write_practice", "check_practice"]} />
+            <Practice job={job} stopped={state.stopped !== null} />
+          </Area>
+        )}
+      </Board>
     </>
   );
 }

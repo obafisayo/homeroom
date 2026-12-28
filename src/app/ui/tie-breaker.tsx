@@ -8,7 +8,7 @@ export function TieBreaker({ mistake }: { mistake: Mistake }) {
   const { rival, rule, formulasTried } = mistake;
   if (!rival)
     return (
-      <section aria-labelledby="tie-title" className="mt-10">
+      <section aria-labelledby="tie-title" className="mb-10">
         <h2 id="tie-title" className="text-section font-bold">
           Could it be a different mistake?
         </h2>
@@ -24,7 +24,7 @@ export function TieBreaker({ mistake }: { mistake: Mistake }) {
       ? `Over the whole quiz, each explains ${matched} of ${wrong} wrong answers, so these answers cannot settle it.`
       : `Over the whole quiz, the mistake the agent found explains ${passedMatched} of ${wrong} wrong answers. The other explains ${matched}${matched > passedMatched ? ", so it is the better fit" : ""}.`;
   return (
-    <section aria-labelledby="tie-title" className="mt-10">
+    <section aria-labelledby="tie-title" className="mb-10">
       <h2 id="tie-title" className="text-section font-bold">
         Could it be a different mistake? Yes, one other fits
       </h2>

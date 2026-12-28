@@ -670,7 +670,7 @@ Version 1 is frozen on `main`: its 0.70 pass mark, 17 of 20 result, saved answer
 | V8 | **Challenge court:** a reserve stakes trust against a passed rule, and needs a question that proves it wrong | `hub/challenge.ts` |
 | V9 | **Two mistakes in one class**, and more varied stories | `core/classroom.ts`, `agents/prompts` |
 | V10 | **Agents as separate programs** over signed HTTP, a starting network with different histories, and decoy data that alerts a person and never punishes | `src/agent-server` |
-| V11 | New screenshots, README and one-pager for whatever was built. Then a new video, and version 2 is deployed (asked for by the author on 28 Dec 2026). Nothing is deployed before every phase is finished and tested | docs |
+| V11 | New screenshots, README and one-pager for whatever was built. Then a new video: a numbered script, read aloud line by line by the author in their own voice (no cloned voice), with the video timed to the recording. Then version 2 is deployed (asked for by the author on 28 Dec 2026). Nothing is deployed before every phase is finished and tested | docs |
 
 **Still rejected:** EigenTrust, an AI judging the maths, automatic bans on one decoy, and trust that recovers without a person.
 

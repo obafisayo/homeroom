@@ -15,7 +15,7 @@ export function ClassTable({ table, found }: { table: Table; found: boolean }) {
   const edge = (index: number) => (index === seen ? "border-l-2 border-l-ink" : "");
   const label = "sticky left-0 z-10 bg-paper px-3 text-left font-normal whitespace-nowrap";
   return (
-    <section aria-labelledby="class-title" className="mt-10">
+    <section aria-labelledby="class-title">
       <div className="mb-3 flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
         <h2 id="class-title" className="text-section font-bold">
           Class answers

@@ -45,6 +45,25 @@
     @apply font-bold text-action underline underline-offset-4;
   }
 
+  /* The board fills the window under the header. On a phone it is an ordinary page. */
+  @media (min-width: 768px) {
+    main:has(.board) {
+      @apply flex max-w-none flex-col p-0;
+      height: calc(100dvh - 69px);
+    }
+    body:has(.board) > header > div {
+      @apply max-w-none px-5;
+    }
+    main:has(.board) > #stopped {
+      @apply m-3 mb-2 p-3;
+    }
+    .board-world {
+      grid-template-columns: repeat(3, max-content);
+      min-width: 100%;
+      zoom: var(--zoom);
+    }
+  }
+
   /* Squared paper, behind the class table only. */
   .squared {
     background-image:
