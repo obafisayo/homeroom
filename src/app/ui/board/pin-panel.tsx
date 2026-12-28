@@ -1,10 +1,7 @@
 "use client";
 
-import Link from "next/link";
 import { useState } from "react";
-import { SUBJECTS } from "@/core/subjects/boards";
 import { act, type State } from "../network";
-import { SUBJECT } from "../subjects/words";
 import { CLASS_TOPIC } from "../words";
 import { EditAnswers } from "./edit-answers";
 import { NewClassForm } from "./new-class";
@@ -24,19 +21,6 @@ export function PinPanel({ state }: { state: State }) {
         practice for it.
       </p>
       <NewClassForm live={state.live} off={off} />
-      <section className="mt-4 border-2 border-ink p-4">
-        <h3 className="font-hand text-[21px]">Other subjects</h3>
-        <p className="mt-1">Each has a board and agents of its own.</p>
-        <ul className="mt-2">
-          {SUBJECTS.map((subject) => (
-            <li key={subject}>
-              <Link className="link inline-block py-1" href={`/subjects/${subject}`}>
-                {SUBJECT[subject].name}
-              </Link>
-            </li>
-          ))}
-        </ul>
-      </section>
       <h3 className="mt-6 font-hand text-[21px]">Classes with saved answers</h3>
       <p className="text-note">The same class gives the same result every time, so anyone can check it.</p>
       <ul className="mt-2">

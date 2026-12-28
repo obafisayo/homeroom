@@ -347,3 +347,8 @@ I also used Claude in a separate chat to compare the problems, draft the plan an
 
 **What the AI got wrong**
 - It had built the subject boards without a guide, and hid the button there. The author asked for it on every page.
+
+## One row of tabs (28 Dec 2026)
+
+**What the AI did**
+- Took out the Subjects page and put Job and the five subject boards on one row of tabs, as the author asked.

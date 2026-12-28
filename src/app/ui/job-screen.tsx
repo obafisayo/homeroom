@@ -15,6 +15,7 @@ import { RulePanel } from "./board/rule-panel";
 import { Stamps } from "./board/stamps";
 import { Start } from "./board/start";
 import { StressPanel } from "./board/stress-panel";
+import { Tabs } from "./board/tabs";
 import { Tour, useTour } from "./board/tour";
 import { PhoneTools } from "./board/tray";
 import { Wipe } from "./board/wipe";
@@ -114,6 +115,7 @@ export function JobScreen() {
           }}
           openPin={() => setPanel("pin")}
         />
+        <Tabs here={null} />
         {!job && state.queue.length === 0 && <Start open={() => setPanel("pin")} showGuide={tour.show} />}
         <Stamps stamps={state.stamps} />
         {job && (

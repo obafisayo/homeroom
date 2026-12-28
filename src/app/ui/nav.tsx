@@ -7,16 +7,15 @@ import { PAGE_ICON } from "./board/icons";
 
 const PAGES = [
   { href: "/", name: "Job" },
-  { href: "/subjects", name: "Subjects" },
   { href: "/network", name: "Network" },
   { href: "/attacks", name: "Attack lab" },
   { href: "/activity", name: "Activity" },
 ];
 
 function Links({ className, onPick }: { className: string; onPick?: () => void }) {
-  // A page inside Subjects still belongs to Subjects.
+  // The subject boards are tabs of the Job page.
   const path = usePathname();
-  const here = path.startsWith("/subjects") ? "/subjects" : path;
+  const here = path.startsWith("/subjects") ? "/" : path;
   return PAGES.map(({ href, name }) => (
     <li key={href}>
       <Link

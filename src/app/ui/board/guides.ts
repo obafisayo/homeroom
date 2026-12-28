@@ -32,6 +32,11 @@ export const JOB_GUIDE: Step[] = [
     text: "Forge a message or let in an agent that guesses. Each stamp is the network's real answer.",
   },
   {
+    target: "tabs",
+    title: "More subjects",
+    text: "Harder maths, design, photo editing, science and English each have a board and agents of their own.",
+  },
+  {
     target: "stop",
     title: "You can always stop it",
     text: "One press stops every agent, even in the middle of its work. Nothing reaches students until you approve it.",
@@ -81,26 +86,14 @@ export const subjectGuide = (subject: Subject): Step[] => [
   {
     target: "tabs",
     title: "Change subject",
-    text: "Each subject has its own board. Your work stays on each one.",
+    text: "Each subject has its own board, and Job has the fractions classes. Your work stays on each one.",
   },
 ];
 
-export type GuidedPage = "subjects" | "network" | "attacks" | "activity" | "photo" | "poster";
+export type GuidedPage = "network" | "attacks" | "activity" | "photo" | "poster";
 
 /** The other pages. A step is left out if what it points at is not on the page yet. */
 export const PAGE_GUIDE: Record<GuidedPage, Step[]> = {
-  subjects: [
-    {
-      target: "subject",
-      title: "One board for each subject",
-      text: "Press a name to open its board. The example under it shows the kind of mistake its agents look for.",
-    },
-    {
-      target: "stop",
-      title: "You can always stop it",
-      text: "One press stops every agent, on every board.",
-    },
-  ],
   network: [
     {
       target: "agent",

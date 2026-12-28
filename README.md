@@ -108,7 +108,7 @@ The **Subjects** page uses the same network for other work. A specialist joins, 
 
 - **Every class shows the right way,** and many design and photo topics are drawn both ways, to scale.
 - **The board's tools work here too:** test your own rule, ask the agent, stress test it, and invite another agent.
-- **Each subject has its own whiteboard,** with its own agents and tools, open from the Subjects page.
+- **Each subject has its own whiteboard,** with its own agents and tools. Open them from the tabs on the Job page.
 - **Taste is yours.** Code cannot say which poster looks better, so you pick. The next designer is told, and nobody's trust changes.
 - **People can do it too.** **Edit my own photo** crops and lights a photo you upload, iPhone HEIC photos included. **Make my own poster** starts from a layout or an agent's poster, and can hold your photo. Both show the same measurements an agent gets.
 - **Your photo stays in your browser.** Mark what must stay in, such as a face, and code warns you if a crop cuts it. You can ask an agent to plan the edit: it gets the average light in at most 144 squares and your box, and your browser does the editing. That work changes nobody's trust.

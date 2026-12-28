@@ -1,14 +1,13 @@
 "use client";
 
-import Link from "next/link";
 import { useState } from "react";
-import { BOARDS, SUBJECTS, type Subject } from "@/core/subjects/boards";
+import { BOARDS, type Subject } from "@/core/subjects/boards";
 import { Board } from "../board/board";
 import { subjectGuide } from "../board/guides";
-import { SKILL_ICON } from "../board/icons";
 import { InvitePanel } from "../board/invite-panel";
 import type { PanelName } from "../board/panel";
 import { Rail } from "../board/rail";
+import { Tabs } from "../board/tabs";
 import { Tour } from "../board/tour";
 import { PhoneTools } from "../board/tray";
 import { Wipe } from "../board/wipe";
@@ -20,25 +19,6 @@ import { AskAbout, StressTest } from "./task-tools";
 import { TaskWork } from "./task-work";
 import { TestRule } from "./test-rule";
 import { SUBJECT } from "./words";
-
-const Tabs = ({ here }: { here: Subject }) => (
-  <nav aria-label="Subjects" data-tour="tabs" className="mt-6 border-b-2 border-ink">
-    <ul className="flex flex-wrap gap-x-7">
-      {SUBJECTS.map((each) => (
-        <li key={each}>
-          <Link
-            href={`/subjects/${each}`}
-            aria-current={each === here ? "page" : undefined}
-            className={`flex min-h-11 items-center gap-2 font-hand text-[20px] ${each === here ? "underline decoration-[3px] underline-offset-8" : "text-action"}`}
-          >
-            {SKILL_ICON[BOARDS[each][0]]}
-            {SUBJECT[each].name}
-          </Link>
-        </li>
-      ))}
-    </ul>
-  </nav>
-);
 
 /** One subject's own whiteboard. It works like the Job page: pin work, watch the network hire, see the result. */
 export function SubjectBoard({ subject }: { subject: Subject }) {
