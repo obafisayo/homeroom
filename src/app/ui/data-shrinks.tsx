@@ -3,7 +3,7 @@ import { ReasonCode } from "./attack-attempt";
 import { explain, VERDICT } from "./attack-words";
 import { Fraction, Sum } from "./fraction";
 
-function Rows({ questions, rows }: Pick<DataShown, "questions" | "rows">) {
+export function Rows({ questions, rows }: Pick<DataShown, "questions" | "rows">) {
   const label = "sticky left-0 bg-paper pr-3 text-left font-normal whitespace-nowrap";
   return (
     <section
@@ -44,7 +44,7 @@ function Rows({ questions, rows }: Pick<DataShown, "questions" | "rows">) {
   );
 }
 
-function Totals({ questions, totals }: Pick<DataShown, "questions" | "totals">) {
+export function Totals({ questions, totals }: Pick<DataShown, "questions" | "totals">) {
   return (
     <table className="mt-3 w-full border-y border-ink text-note">
       <thead>

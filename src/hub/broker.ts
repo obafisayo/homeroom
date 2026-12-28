@@ -52,9 +52,6 @@ export function getData(hub: Hub, contract: Contract, permit: Permit | undefined
   const tier = lowerTier(allowed.most, dataTier(trustOf(hub, contract.workerId)));
   if (tier === "none") throw new Refusal("LOW_TRUST", "Trust is too low to see any student data");
 
-  const job = getJob(hub, contract.jobId);
-  const { questions: all, rows } = loadClass(hub, job);
-  const questions = visibleQuestions(all);
   hub.db
     .insert(dataAccess)
     .values({
@@ -64,6 +61,14 @@ export function getData(hub: Hub, contract: Contract, permit: Permit | undefined
       createdAt: hub.now(),
     })
     .run();
+  return dataAt(hub, contract, tier);
+}
+
+/** Exactly what a tier shows. The board's lens uses it too, so the two cannot differ. */
+export function dataAt(hub: Hub, contract: Contract, tier: "rows" | "totals") {
+  const job = getJob(hub, contract.jobId);
+  const { questions: all, rows } = loadClass(hub, job);
+  const questions = visibleQuestions(all);
   return tier === "rows"
     ? {
         tier,

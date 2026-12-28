@@ -4,10 +4,12 @@ import useSWR, { mutate } from "swr";
 import type { AttackResult } from "@/attacks/report";
 import type { Op } from "@/core/questions";
 import type { Skill } from "@/core/schemas";
+import type { Lens } from "@/hub/lens";
 import type { TeacherView } from "@/hub/view";
 import type { Activity } from "@/hub/view-activity";
 import type { BoardView } from "@/hub/view-board";
 import type { NetworkAgent } from "@/hub/view-network";
+import type { StressResult } from "@/server/stress";
 
 type Job = NonNullable<TeacherView["job"]> & { problem: string | null };
 export type State = Omit<TeacherView, "job"> & {
@@ -15,6 +17,7 @@ export type State = Omit<TeacherView, "job"> & {
   board: BoardView;
   queue: { id: string; number: number; op: Op }[];
   runningJob: string | null;
+  stamps: StressResult[];
   guests: { name: string; owner: string; skill: Skill; agentId: string | null }[];
   recorded: boolean;
   running: boolean;
@@ -42,6 +45,13 @@ export const useNetwork = (jobId: string | null = null) =>
     errorRetryInterval: 2000,
   });
 
+/** The board as one agent sees it. */
+export const useLens = (jobId: string | null, agentId: string | null) =>
+  useSWR<Lens, Error>(jobId && agentId ? `${STATE}?show=lens&job=${jobId}&agent=${agentId}` : null, read, {
+    refreshInterval: 1000,
+    dedupingInterval: 200,
+  });
+
 const showing = { refreshInterval: 1000, dedupingInterval: 200, errorRetryInterval: 2000 };
 export const useAgents = () => useSWR<NetworkAgent[], Error>(`${STATE}?show=network`, read, showing);
 export const useActivity = () => useSWR<Activity, Error>(`${STATE}?show=activity`, read, showing);
@@ -51,7 +61,7 @@ export async function runAttack(name: string): Promise<AttackResult> {
   return read<AttackResult>(`/api/attacks/${name}`, { method: "POST" });
 }
 
-type Path = "/api/jobs" | "/api/control" | "/api/ask" | "/api/invite" | "/api/rule";
+type Path = "/api/jobs" | "/api/control" | "/api/ask" | "/api/invite" | "/api/rule" | "/api/stress";
 type Sent<T> = { data: T; problem: null } | { data: null; problem: string };
 
 /** Sends one action, then shows the result at once. Gives back the answer, or a problem to show. */

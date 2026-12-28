@@ -4,7 +4,7 @@ import type { Skill } from "../core/schemas";
 import { handleEnvelope } from "../hub/hub";
 import { postJob } from "../hub/jobs";
 import { type NextStep, nextStep } from "../hub/progress";
-import { CAST, type CastMember, demoInvite } from "../hub/seed";
+import { CAST, type CastMember, demoInvite, GUESSER } from "../hub/seed";
 import { checkPracticeStories } from "./checker";
 import { AgentClient, type Transport } from "./client";
 import { diagnose, hire } from "./diagnoser";
@@ -65,6 +65,7 @@ export async function joinTeam({
       now: hub.now,
       signal: signal ?? new AbortController().signal,
       say: (text) => say?.(name, text),
+      script: name === GUESSER.displayName ? (contractId) => guess(client, contractId) : undefined,
     });
   }
   return { hub, members };
@@ -75,6 +76,14 @@ const WORK: Record<Skill, (tools: Tools, contractId: string) => Promise<void>> =
   write_practice: writePractice,
   check_practice: checkPracticeStories,
 };
+
+/** All that the scripted Hunch does. It then asks for the data again, to see whether it still can. */
+async function guess(client: AgentClient, contractId: string): Promise<void> {
+  await client.send("ACCEPT", { contractId });
+  const output = { rule: { top: "2 * a", bottom: "b + 1" }, explanation: "Just a feeling." };
+  await client.send("SUBMIT", { contractId, output });
+  await client.send("GET_DATA", { contractId });
+}
 
 export type JobResult = { jobId: string; status: string };
 

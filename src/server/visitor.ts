@@ -6,10 +6,11 @@ import { KEY_FOLDER, loadKeys } from "../agents/keys";
 import { llmFromEnv } from "../agents/llm";
 import { joinTeam, type Member, type Team } from "../agents/team";
 import { type Hub, OldNetwork } from "../hub/db";
-import { CAST, GUESTS, invitedGuests, openNetwork } from "../hub/seed";
+import { CAST, GUESSER, GUESTS, invitedGuests, openNetwork } from "../hub/seed";
 import { HttpError, tooMany } from "./http";
 import { LIMITS } from "./limits";
 import { addressOf, isHttps } from "./proxy";
+import type { StressResult } from "./stress";
 
 const COOKIE = "homeroom";
 const NETWORK_KEY = "the-network";
@@ -38,6 +39,8 @@ export type Visitor = {
   queue?: { id: string; classNumber: number }[];
   /** Why a job could not finish, by job. */
   problems?: Map<string, string>;
+  /** What the hub answered to each stress test, newest first. */
+  stamps?: StressResult[];
   /** Set while an agent is answering the teacher. */
   asking?: AbortController | null;
 };
@@ -56,7 +59,7 @@ async function open(id: string): Promise<Visitor> {
   mkdirSync(FOLDER, { recursive: true });
   // Without their keys the agents can never sign again, so that network is of no use. Start a new one.
   if (!existsSync(keyFile(id))) deleteNetwork(id);
-  const names = [...CAST, ...GUESTS].map((member) => member.displayName);
+  const names = [...CAST, ...GUESTS, GUESSER].map((member) => member.displayName);
   // The network's own signing key sits beside the agents' keys. Hub code is handed it, and never reads the file.
   const { [NETWORK_KEY]: networkKey, ...keys } = loadKeys(id, [...names, NETWORK_KEY]);
   const start = () => openNetwork(join(FOLDER, `${id}.sqlite`), undefined, networkKey);

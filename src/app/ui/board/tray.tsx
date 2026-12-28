@@ -36,6 +36,13 @@ const ICONS: Record<PanelName, ReactNode> = {
       <path d="M11 14H29M11 20H24" />
     </Drawing>
   ),
+  stress: (
+    <Drawing>
+      <rect x="9" y="22" width="22" height="7" />
+      <path d="M16 22V14a4 5 0 1 1 8 0V22Z" />
+      <path d="M7 34H33" stroke="#B3261E" strokeWidth="3" />
+    </Drawing>
+  ),
   invite: (
     <Drawing>
       <rect x="3" y="12" width="34" height="16" rx="8" />

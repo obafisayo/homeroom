@@ -1,5 +1,6 @@
 import { RECORDED_CLASSES } from "@/agents/team";
 import { TABLE_RULES } from "@/core/questions";
+import { lensOf } from "@/hub/lens";
 import { previewClass, teacherView } from "@/hub/view";
 import { activityView } from "@/hub/view-activity";
 import { boardView } from "@/hub/view-board";
@@ -25,6 +26,11 @@ export function GET(request: Request) {
     const { hub, run } = visitor;
     const show = query.get("show");
     if (show === "network") return networkView(hub);
+    if (show === "lens") {
+      const lens = lensOf(hub, query.get("job") ?? "", query.get("agent") ?? "");
+      if (!lens) throw new HttpError(404, "There is no such agent.");
+      return lens;
+    }
     if (show === "activity") return activityView(hub);
     const after = query.get("after");
     const seq = after === null ? null : Number(after);
@@ -45,6 +51,7 @@ export function GET(request: Request) {
         op: opOf(classNumber),
       })),
       runningJob: active,
+      stamps: visitor.stamps ?? [],
       recorded: usesRecordings(),
       guests: guestList({ hub }),
       running: active !== null,

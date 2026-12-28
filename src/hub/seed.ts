@@ -60,6 +60,14 @@ export const GUESTS: CastMember[] = [
   },
 ];
 
+/** A scripted bad agent for the board's stress test. It hands in a made-up rule without looking at the data. */
+export const GUESSER: CastMember = {
+  displayName: "Hunch",
+  ownerName: "Guesswork Analytics",
+  skill: "diagnose",
+  about: "Scripted. Hands in a guess",
+};
+
 const hasOwner = (hub: Hub, name: string) =>
   hub.db
     .select()
@@ -68,7 +76,8 @@ const hasOwner = (hub: Hub, name: string) =>
     .some((owner) => owner.name === name);
 
 /** Guests who have been invited to this network already. */
-export const invitedGuests = (hub: Hub) => GUESTS.filter((guest) => hasOwner(hub, guest.ownerName));
+export const invitedGuests = (hub: Hub) =>
+  [...GUESTS, GUESSER].filter((guest) => hasOwner(hub, guest.ownerName));
 
 /** Gives a guest's owner an invite. The agent then has to join by itself. */
 export function welcomeOwner(hub: Hub, { ownerName, skill }: CastMember): void {

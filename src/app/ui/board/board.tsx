@@ -21,7 +21,7 @@ export function Board({ panel, openPanel, side, children }: Props) {
           aria-label="Whiteboard"
           // biome-ignore lint/a11y/noNoninteractiveTabindex: a scrolling area must be reachable by keyboard
           tabIndex={0}
-          className="min-w-0 grow md:overflow-y-auto md:p-8"
+          className="relative min-w-0 grow md:overflow-y-auto md:p-8"
         >
           {children}
         </section>

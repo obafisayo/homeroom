@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect, useRef } from "react";
 import type { BoardView } from "@/hub/view-board";
 import type { State } from "../network";
 import { CLASS_TOPIC, LEFT_OUT } from "../words";
@@ -142,10 +143,16 @@ export function Evidence({ state, chosen, pick }: Props) {
   const card = cards[index];
   const places = cards.length + state.queue.length;
   const width = Math.max(places * (CARD.width + CARD.gap), agents.length * (AGENT.width + AGENT.gap));
+  const scroller = useRef<HTMLDivElement>(null);
+  // Keeps the chosen card in sight without moving the page up or down.
+  useEffect(() => {
+    const left = middle(index, CARD) - (scroller.current?.clientWidth ?? 0) / 2;
+    scroller.current?.scrollTo({ left });
+  }, [index]);
   const working = state.running && !state.stopped ? (state.job?.workingNow?.name ?? null) : null;
   return (
     <section aria-label="Tasks and agents">
-      <div className="overflow-x-auto pb-2 pt-2">
+      <div ref={scroller} className="overflow-x-auto pb-2 pt-2">
         <div style={{ width }}>
           <div className="flex" style={{ gap: CARD.gap, minHeight: CARD.height }}>
             {cards.map((each) => (
@@ -184,6 +191,34 @@ export function Evidence({ state, chosen, pick }: Props) {
           .
         </p>
       )}
+    </section>
+  );
+}
+
+/** What the hub answered to each stress test. Red means it was refused. */
+export function Stamps({ stamps }: { stamps: State["stamps"] }) {
+  if (stamps.length === 0) return null;
+  const colour = (stamp: string) =>
+    stamp === "BLOCKED" || stamp === "DENIED" || stamp === "GOT THROUGH"
+      ? "border-fail text-fail"
+      : "border-ink text-ink";
+  return (
+    <section aria-label="Stress tests" className="mt-6">
+      <ul className="flex flex-wrap gap-4" aria-live="polite">
+        {stamps.map(({ id, title, stamp, code, reason }) => (
+          <li key={id} className="w-[300px] border border-dashed border-[#7C8AA5] bg-white p-4 text-note">
+            <p className="font-bold">{title}</p>
+            <p
+              className={`my-3 w-fit -rotate-3 border-[3px] px-3 py-0.5 text-section font-bold ${colour(stamp)}`}
+            >
+              {stamp}
+            </p>
+            <p>
+              {reason} {code && <span className="text-quiet">(Reason code: {code})</span>}
+            </p>
+          </li>
+        ))}
+      </ul>
     </section>
   );
 }

@@ -59,6 +59,11 @@
     }
   }
 
+  /* Tape over what an agent is never sent. */
+  .taped {
+    background: repeating-linear-gradient(135deg, #d3d8df 0 10px, #e8ebef 10px 20px);
+  }
+
   /* Squared paper, behind the class table only. */
   .squared {
     background-image:

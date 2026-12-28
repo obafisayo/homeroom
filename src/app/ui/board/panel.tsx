@@ -2,12 +2,13 @@
 
 import { type ReactNode, useEffect, useRef } from "react";
 
-export type PanelName = "pin" | "rule" | "ask" | "invite";
+export type PanelName = "pin" | "rule" | "ask" | "invite" | "stress";
 export const PANEL_TITLE: Record<PanelName, string> = {
   pin: "Pin a task",
   rule: "Test a rule",
   ask: "Ask an agent",
   invite: "Invite an agent",
+  stress: "Stress test",
 };
 
 /** Opens beside the board, so nothing on the board is covered. On a phone it slides over the lower half. */

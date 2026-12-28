@@ -5,11 +5,13 @@ import type { Skill } from "@/core/schemas";
 import type { JobView } from "@/hub/view";
 import { AskPanel, canAnswer } from "./board/ask-panel";
 import { Board } from "./board/board";
-import { Evidence } from "./board/evidence";
+import { Evidence, Stamps } from "./board/evidence";
 import { InvitePanel } from "./board/invite-panel";
+import { LensPicker, LensView } from "./board/lens";
 import type { PanelName } from "./board/panel";
 import { PinPanel } from "./board/pin-panel";
 import { RulePanel } from "./board/rule-panel";
+import { StressPanel } from "./board/stress-panel";
 import { PhoneTools } from "./board/tray";
 import { ClassTable } from "./class-table";
 import { Leftovers } from "./leftovers";
@@ -59,6 +61,7 @@ const Start = ({ open }: { open: () => void }) => (
 export function JobScreen() {
   const [picked, setPicked] = useState<string | null>(null);
   const { data: state, error } = useNetwork(picked);
+  const [viewer, setViewer] = useState<string | null>(null);
   const [panel, setPanel] = useState<PanelName | null>(null);
   const [asking, setAsking] = useState<string | null>(null);
   const job = state?.job ?? null;
@@ -83,6 +86,7 @@ export function JobScreen() {
     rule: <RulePanel key={job?.id} job={job} />,
     ask: <AskPanel state={state} job={job} chosen={asking} choose={setAsking} />,
     invite: <InvitePanel state={state} />,
+    stress: <StressPanel state={state} />,
   };
   const finder = job?.team.find((m) => m.skill === "diagnose" && m.status === "PASSED")?.name ?? "the agent";
   return (
@@ -94,9 +98,12 @@ export function JobScreen() {
       )}
       <Board panel={panel} openPanel={setPanel} side={panel && side[panel]}>
         <PhoneTools openPanel={setPanel} />
+        {job && <LensPicker agents={state.board.agents} viewer={viewer} choose={setViewer} />}
         <Evidence state={state} chosen={job?.id ?? null} pick={setPicked} />
         {!job && state.queue.length === 0 && <Start open={() => setPanel("pin")} />}
-        {job && (
+        <Stamps stamps={state.stamps} />
+        {job && viewer && <LensView jobId={job.id} agentId={viewer} />}
+        {job && !viewer && (
           <div className="mt-8 border-t-2 border-ink pt-8">
             <div className="grid gap-x-12 gap-y-8 xl:grid-cols-[minmax(0,1fr)_380px]">
               <div>
