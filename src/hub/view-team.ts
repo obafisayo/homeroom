@@ -1,9 +1,10 @@
 import { and, asc, eq, lt, sum } from "drizzle-orm";
-import { trustFromSum } from "../core/trust";
+import { OWNER_CAP, trustFromSum } from "../core/trust";
 import { findAgent, trustOf } from "./agents";
 import { contractsOfJob, HUB, TEACHER } from "./contracts";
 import { type Contract, events, type Hub, owners, trustEvents } from "./db";
 import type { Discovery } from "./discovery";
+import { getJob } from "./jobs";
 
 export const nameOf = (hub: Hub, id: string): string =>
   id === TEACHER
@@ -56,7 +57,21 @@ function trustChange(hub: Hub, contract: Contract) {
       .where(earlier)
       .get()?.n ?? 0,
   );
-  return { before: trustFromSum(before), after: trustFromSum(before + event.points) };
+  const { edited, teacherName } = getJob(hub, contract.jobId);
+  const giver = findAgent(hub, contract.requesterId);
+  const from = giver ? ownerName(hub, giver.ownerId) : contract.requesterId === HUB ? "the hub" : teacherName;
+  const why =
+    edited > 0
+      ? "you edited this class"
+      : event.reasonCode === "WORK_PASSED"
+        ? `cap reached, ${from} already gave +${OWNER_CAP}`
+        : null;
+  return {
+    before: trustFromSum(before),
+    after: trustFromSum(before + event.points),
+    /** Why trust did not move. Whoever gives the work can add only so much trust in all. */
+    capped: event.points === 0 ? why : null,
+  };
 }
 
 /** Everyone hired for a job, in order, with who hired them, why, and what it did to their trust. */

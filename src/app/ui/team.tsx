@@ -53,6 +53,7 @@ function WhyThisAgent({ name, ranked, excluded }: Member) {
 
 function trustLine({ trust, trustNow }: Member): string {
   if (!trust) return `Trust ${trustNow}, unchanged`;
+  if (trust.capped) return `Trust ${trust.after}, +0: ${trust.capped}`;
   return trust.before === trust.after
     ? `Trust ${trust.after}, unchanged`
     : `Trust ${trust.before} to ${trust.after}`;

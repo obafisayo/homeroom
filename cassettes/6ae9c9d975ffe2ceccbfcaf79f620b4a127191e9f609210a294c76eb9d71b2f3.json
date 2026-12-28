@@ -1,0 +1,9 @@
+{
+  "role": "talk",
+  "promptVersion": 1,
+  "model": "google:gemini-3.5-flash-lite",
+  "date": "2026-12-28",
+  "output": {
+    "answer": "If you do 5/6 minus 1/2 and get 3/2, that would not fit the rule."
+  }
+}

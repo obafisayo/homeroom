@@ -1,0 +1,9 @@
+{
+  "role": "talk",
+  "promptVersion": 1,
+  "model": "google:gemini-3.5-flash-lite",
+  "date": "2026-12-28",
+  "output": {
+    "answer": "Start by finding a common denominator for the bottoms of 1/3 and 2/5."
+  }
+}

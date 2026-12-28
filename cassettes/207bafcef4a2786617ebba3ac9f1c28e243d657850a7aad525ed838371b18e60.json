@@ -1,0 +1,14 @@
+{
+  "role": "checker",
+  "promptVersion": 1,
+  "model": "google:gemini-3.5-flash-lite",
+  "date": "2026-12-28",
+  "output": {
+    "readings": [
+      {
+        "storyId": "story-1",
+        "sum": null
+      }
+    ]
+  }
+}

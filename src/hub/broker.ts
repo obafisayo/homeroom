@@ -9,6 +9,7 @@ import { deadlineOf } from "./contracts";
 import { type Contract, dataAccess, type Hub } from "./db";
 import { getJob, loadClass } from "./jobs";
 import { Refusal } from "./log";
+import { onTrial, TRIAL_STUDENTS } from "./trial";
 import { randomFor } from "./work";
 
 const totals = (questions: Question[], rows: Answers[]) =>
@@ -69,11 +70,13 @@ export function dataAt(hub: Hub, contract: Contract, tier: "rows" | "totals") {
   const job = getJob(hub, contract.jobId);
   const { questions: all, rows } = loadClass(hub, job);
   const questions = visibleQuestions(all);
+  // The order is already shuffled for this contract, so the first few are a fair sample.
+  const most = onTrial(hub, contract) ? TRIAL_STUDENTS : rows.length;
   return tier === "rows"
     ? {
         tier,
         questions,
-        rows: maskedRows(questions, shuffle(rows, randomFor(hub, job, contract))),
+        rows: maskedRows(questions, shuffle(rows, randomFor(hub, job, contract)).slice(0, most)),
       }
     : { tier, questions, totals: totals(questions, rows) };
 }

@@ -1,0 +1,202 @@
+{
+  "role": "writer",
+  "promptVersion": 3,
+  "model": "google:gemini-3.5-flash-lite",
+  "date": "2026-12-28",
+  "output": {
+    "questions": [
+      {
+        "a": 1,
+        "b": 3,
+        "op": "+",
+        "c": 2,
+        "d": 5,
+        "working": "The correct sum of 1/3 and 2/5 is 11/15. The faulty rule adds tops to get 3 and keeps the larger bottom 5, giving 3/5.",
+        "story": "Leo walked 1/3 of a mile to the library and then walked 2/11 of a mile to the park? Wait, Leo walked 1/3 of a mile to the store and then 2/5 of a mile to his friend's house. What is the total distance Leo walked?",
+        "options": [
+          {
+            "n": 11,
+            "d": 15,
+            "why": "Correct! You found a common denominator to add the fractions properly."
+          },
+          {
+            "n": 3,
+            "d": 5,
+            "why": "This is incorrect because you added the numerators and kept the larger denominator instead of finding a common denominator."
+          },
+          {
+            "n": 3,
+            "d": 8,
+            "why": "This is incorrect because you added both the numerators and the denominators directly."
+          },
+          {
+            "n": 7,
+            "d": 15,
+            "why": "This is incorrect. Please check your addition and common denominator."
+          }
+        ],
+        "answerIndex": 0
+      },
+      {
+        "a": 3,
+        "b": 5,
+        "op": "+",
+        "c": 1,
+        "d": 4,
+        "working": "The correct sum of 3/5 and 1/4 is 17/20. The faulty rule adds tops to get 4 and keeps the larger bottom 5, giving 4/5.",
+        "story": "Nadia poured 3/5 of a cup of milk into a bowl and then added 1/4 of a cup of cream. How many total cups of liquid did Nadia put in the bowl?",
+        "options": [
+          {
+            "n": 4,
+            "d": 9,
+            "why": "This is incorrect because you added both numerators and denominators."
+          },
+          {
+            "n": 17,
+            "d": 20,
+            "why": "Correct! You correctly found a common denominator of 20 to add the fractions."
+          },
+          {
+            "n": 4,
+            "d": 5,
+            "why": "This is incorrect because you added the numerators and kept the larger denominator."
+          },
+          {
+            "n": 7,
+            "d": 20,
+            "why": "This is incorrect. Make sure you multiply the numerators by the correct factors before adding."
+          }
+        ],
+        "answerIndex": 1
+      },
+      {
+        "a": 2,
+        "b": 3,
+        "op": "+",
+        "c": 3,
+        "d": 8,
+        "working": "The correct sum of 2/3 and 3/8 is 25/24. The faulty rule adds tops to get 5 and keeps the larger bottom 8, giving 5/8.",
+        "story": "Omar practiced the piano for 2/3 of an hour in the morning and 3/8 of an hour in the afternoon. What was the total time Omar spent practicing?",
+        "options": [
+          {
+            "n": 5,
+            "d": 11,
+            "why": "This is incorrect because you added the denominators instead of finding a common one."
+          },
+          {
+            "n": 5,
+            "d": 8,
+            "why": "This is incorrect because you added the numerators and just kept the larger denominator."
+          },
+          {
+            "n": 25,
+            "d": 24,
+            "why": "Correct! You found a common denominator of 24 and added the numerators correctly."
+          },
+          {
+            "n": 13,
+            "d": 24,
+            "why": "This is incorrect. Double-check how you scaled the numerators for the common denominator."
+          }
+        ],
+        "answerIndex": 2
+      },
+      {
+        "a": 1,
+        "b": 2,
+        "op": "+",
+        "c": 2,
+        "d": 7,
+        "working": "The correct sum of 1/2 and 2/7 is 11/14. The faulty rule adds tops to get 3 and keeps the larger bottom 7, giving 3/7.",
+        "story": "Ella used 1/2 of a yard of blue ribbon and 2/7 of a yard of red ribbon for a craft project. How many total yards of ribbon did Ella use?",
+        "options": [
+          {
+            "n": 3,
+            "d": 9,
+            "why": "This is incorrect because you added both numerators and denominators."
+          },
+          {
+            "n": 3,
+            "d": 7,
+            "why": "This is incorrect because you added the numerators and kept the larger denominator."
+          },
+          {
+            "n": 11,
+            "d": 14,
+            "why": "This is incorrect. Review how to find a common denominator for 2 and 7."
+          },
+          {
+            "n": 11,
+            "d": 14,
+            "why": "Correct! Finding a common denominator of 14 gives the right sum."
+          }
+        ],
+        "answerIndex": 3
+      },
+      {
+        "a": 3,
+        "b": 4,
+        "op": "+",
+        "c": 1,
+        "d": 5,
+        "working": "The correct sum of 3/4 and 1/5 is 19/20. The faulty rule adds tops to get 4 and keeps the larger bottom 5, giving 4/5.",
+        "story": "Marcus ran 3/4 of a mile before breakfast and 1/5 of a mile after breakfast. What is the total distance Marcus ran?",
+        "options": [
+          {
+            "n": 19,
+            "d": 20,
+            "why": "Correct! You correctly converted both fractions to use a denominator of 20 before adding."
+          },
+          {
+            "n": 4,
+            "d": 5,
+            "why": "This is incorrect because you added the numerators and kept the larger denominator."
+          },
+          {
+            "n": 4,
+            "d": 9,
+            "why": "This is incorrect because you added the denominators directly."
+          },
+          {
+            "n": 11,
+            "d": 20,
+            "why": "This is incorrect. Check your multiplication for the numerators."
+          }
+        ],
+        "answerIndex": 0
+      },
+      {
+        "a": 1,
+        "b": 4,
+        "op": "+",
+        "c": 4,
+        "d": 7,
+        "working": "The correct sum of 1/4 and 4/7 is 23/28. The faulty rule adds tops to get 5 and keeps the larger bottom 7, giving 5/7.",
+        "story": "Nina filled a bucket with 1/4 of a gallon of water, and later added 4/7 of a gallon more. How many total gallons of water are in the bucket?",
+        "options": [
+          {
+            "n": 5,
+            "d": 11,
+            "why": "This is incorrect because you added the denominators together."
+          },
+          {
+            "n": 5,
+            "d": 7,
+            "why": "This is incorrect because you added the numerators and kept the larger denominator."
+          },
+          {
+            "n": 23,
+            "d": 28,
+            "why": "Correct! You found the common denominator 28 and added the converted numerators."
+          },
+          {
+            "n": 15,
+            "d": 28,
+            "why": "This is incorrect. Re-multiply your numerators by the common denominator factors."
+          }
+        ],
+        "answerIndex": 2
+      }
+    ]
+  }
+}

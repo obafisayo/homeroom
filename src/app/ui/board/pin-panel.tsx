@@ -3,13 +3,16 @@
 import { useState } from "react";
 import { act, type State } from "../network";
 import { CLASS_TOPIC } from "../words";
+import { EditAnswers } from "./edit-answers";
 
 /** Only classes whose answers code can check. There is nowhere to type a task or to choose an agent. */
 export function PinPanel({ state }: { state: State }) {
   const [problem, setProblem] = useState<string | null>(null);
+  const [editing, setEditing] = useState<State["classes"][number] | null>(null);
   const pin = async (classNumbers: number[]) => setProblem(await act("/api/jobs", { classNumbers }));
   const inARow = ["+", "-", "*"].flatMap((op) => state.classes.find((c) => c.op === op)?.number ?? []);
   const off = state.stopped !== null;
+  if (editing) return <EditAnswers {...editing} done={() => setEditing(null)} />;
   return (
     <>
       <p>
@@ -22,9 +25,24 @@ export function PinPanel({ state }: { state: State }) {
             <span>
               <strong>Class {number}</strong>, {CLASS_TOPIC[op]}
             </span>
-            <button type="button" className="link min-h-11 px-1" disabled={off} onClick={() => pin([number])}>
-              Pin<span className="sr-only"> class {number}</span>
-            </button>
+            <span className="whitespace-nowrap">
+              <button
+                type="button"
+                className="link min-h-11 px-2"
+                disabled={off}
+                onClick={() => setEditing({ number, op })}
+              >
+                Edit<span className="sr-only"> class {number} first</span>
+              </button>
+              <button
+                type="button"
+                className="link min-h-11 px-2"
+                disabled={off}
+                onClick={() => pin([number])}
+              >
+                Pin<span className="sr-only"> class {number}</span>
+              </button>
+            </span>
           </li>
         ))}
       </ul>

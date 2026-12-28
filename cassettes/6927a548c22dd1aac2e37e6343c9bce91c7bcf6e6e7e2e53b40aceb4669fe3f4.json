@@ -1,0 +1,202 @@
+{
+  "role": "writer",
+  "promptVersion": 3,
+  "model": "google:gemini-3.5-flash-lite",
+  "date": "2026-12-28",
+  "output": {
+    "questions": [
+      {
+        "a": 1,
+        "b": 3,
+        "op": "+",
+        "c": 2,
+        "d": 5,
+        "working": "Right answer is (1*5 + 2*3)/(3*5) = 11/15. Faulty rule gives (1+2)/(3*5) = 3/15.",
+        "story": "Nadia walked 1/3 of a mile to the park and then walked 2/5 of a mile to the library. How many total miles did she walk?",
+        "options": [
+          {
+            "n": 3,
+            "d": 8,
+            "why": "You added both the numerators and the denominators instead of finding a common denominator."
+          },
+          {
+            "n": 3,
+            "d": 15,
+            "why": "You added the numerators correctly, but you multiplied the denominators instead of finding a common denominator."
+          },
+          {
+            "n": 11,
+            "d": 15,
+            "why": "Correct! You found a common denominator of 15 and added the adjusted numerators."
+          },
+          {
+            "n": 7,
+            "d": 15,
+            "why": "You made a calculation error when converting the fractions to a common denominator."
+          }
+        ],
+        "answerIndex": 2
+      },
+      {
+        "a": 1,
+        "b": 2,
+        "op": "+",
+        "c": 3,
+        "d": 5,
+        "working": "Right answer is (1*5 + 3*2)/(2*5) = 11/10. Faulty rule gives (1+3)/(2*5) = 4/10.",
+        "story": "Leo used 1/2 of a cup of milk for a pancake recipe and 3/5 of a cup of milk for a muffin recipe. What is the total amount of milk Leo used?",
+        "options": [
+          {
+            "n": 11,
+            "d": 10,
+            "why": "Correct! You found a common denominator of 10 and added the numerators."
+          },
+          {
+            "n": 4,
+            "d": 10,
+            "why": "You added the numerators together while multiplying the denominators to find a common denominator."
+          },
+          {
+            "n": 4,
+            "d": 7,
+            "why": "You added both the tops and bottoms together."
+          },
+          {
+            "n": 7,
+            "d": 10,
+            "why": "You made an error in your common denominator conversion."
+          }
+        ],
+        "answerIndex": 0
+      },
+      {
+        "a": 2,
+        "b": 3,
+        "op": "+",
+        "c": 1,
+        "d": 4,
+        "working": "Right answer is (2*4 + 1*3)/(3*4) = 11/12. Faulty rule gives (2+1)/(3*4) = 3/12.",
+        "story": "Marcus ran 2/3 of a lap around the track in the morning and 1/4 of a lap in the evening. How many total laps did Marcus run?",
+        "options": [
+          {
+            "n": 3,
+            "d": 7,
+            "why": "You added the numerators and denominators straight across."
+          },
+          {
+            "n": 11,
+            "d": 12,
+            "why": "Correct! You converted to a common denominator of 12 and combined the numerators."
+          },
+          {
+            "n": 3,
+            "d": 12,
+            "why": "You added the numerators together while multiplying the denominators."
+          },
+          {
+            "n": 5,
+            "d": 12,
+            "why": "You added the fractions incorrectly after finding a common denominator."
+          }
+        ],
+        "answerIndex": 1
+      },
+      {
+        "a": 1,
+        "b": 4,
+        "op": "+",
+        "c": 2,
+        "d": 3,
+        "working": "Right answer is (1*3 + 2*4)/(4*3) = 11/12. Faulty rule gives (1+2)/(4*3) = 3/12.",
+        "story": "Nina practiced the piano for 1/4 of an hour before school and 2/3 of an hour after school. What is the total time Nina spent practicing?",
+        "options": [
+          {
+            "n": 3,
+            "d": 12,
+            "why": "You added the numerators together while multiplying the denominators."
+          },
+          {
+            "n": 3,
+            "d": 7,
+            "why": "You added the numerators and denominators without a common denominator."
+          },
+          {
+            "n": 5,
+            "d": 12,
+            "why": "You made a calculation error while adding the converted numerators."
+          },
+          {
+            "n": 11,
+            "d": 12,
+            "why": "Correct! You used a common denominator of 12 and added the new numerators."
+          }
+        ],
+        "answerIndex": 3
+      },
+      {
+        "a": 1,
+        "b": 2,
+        "op": "+",
+        "c": 2,
+        "d": 3,
+        "working": "Right answer is (1*3 + 2*2)/(2*3) = 7/6. Faulty rule gives (1+2)/(2*3) = 3/6.",
+        "story": "Omar poured 1/2 of a gallon of blue paint and 2/3 of a gallon of yellow paint into a bucket. How many total gallons of paint are in the bucket?",
+        "options": [
+          {
+            "n": 3,
+            "d": 6,
+            "why": "You added the numerators together while multiplying the denominators."
+          },
+          {
+            "n": 7,
+            "d": 6,
+            "why": "Correct! You found a common denominator of 6 and added the adjusted numerators."
+          },
+          {
+            "n": 3,
+            "d": 5,
+            "why": "You added the numerators and denominators directly."
+          },
+          {
+            "n": 5,
+            "d": 6,
+            "why": "You missed a step when adding the numerators over the common denominator."
+          }
+        ],
+        "answerIndex": 1
+      },
+      {
+        "a": 1,
+        "b": 5,
+        "op": "+",
+        "c": 3,
+        "d": 4,
+        "working": "Right answer is (1*4 + 3*5)/(5*4) = 19/20. Faulty rule gives (1+3)/(5*4) = 4/20.",
+        "story": "Ella used 1/5 of a yard of ribbon for a bow and 3/4 of a yard of ribbon for a trim. How many total yards of ribbon did Ella use?",
+        "options": [
+          {
+            "n": 4,
+            "d": 9,
+            "why": "You added the numerators and denominators straight across."
+          },
+          {
+            "n": 19,
+            "d": 20,
+            "why": "Correct! You used a common denominator of 20 and added the numerators."
+          },
+          {
+            "n": 4,
+            "d": 20,
+            "why": "You added the numerators together while multiplying the denominators."
+          },
+          {
+            "n": 7,
+            "d": 20,
+            "why": "You made an error converting the fractions to a common denominator."
+          }
+        ],
+        "answerIndex": 1
+      }
+    ]
+  }
+}

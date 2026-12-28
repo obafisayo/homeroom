@@ -1,0 +1,9 @@
+{
+  "role": "talk",
+  "promptVersion": 1,
+  "model": "google:gemini-3.5-flash-lite",
+  "date": "2026-12-28",
+  "output": {
+    "answer": "Start by looking at the bottoms of 1/4 and 4/7, and find a common number they can both go into."
+  }
+}

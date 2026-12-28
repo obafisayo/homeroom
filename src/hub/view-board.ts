@@ -22,6 +22,7 @@ export function boardView(hub: Hub) {
       classNumber: job.classSeed,
       op: TABLE_RULES[job.ruleName].op,
       status: job.status,
+      edited: job.edited,
       hires: team.map(({ contractId, name, skill, status, why, trust }) => ({
         ...{ contractId, name, skill, status, why, trust },
       })),

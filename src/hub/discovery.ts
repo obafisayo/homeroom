@@ -1,9 +1,10 @@
-import { asc, eq } from "drizzle-orm";
+import { asc } from "drizzle-orm";
 import type { Skill } from "../core/schemas";
 import { HIRE_LINE } from "../core/trust";
 import { completedJobs, trustOf } from "./agents";
 import { contractsOfJob } from "./contracts";
-import { type Agent, agents, contracts, type Hub, owners } from "./db";
+import { type Agent, agents, type Hub, owners } from "./db";
+import { mayHaveTrial } from "./trial";
 
 export type Candidate = {
   rank: number;
@@ -40,11 +41,6 @@ export function discover(hub: Hub, { skill, jobId, excludeOwners }: Search): Dis
       .map((c) => c.workerId),
   );
 
-  const sameWork = hub.db.select().from(contracts).where(eq(contracts.skill, skill)).all();
-  const firstPass = Math.min(...sameWork.flatMap((c) => (c.status === "PASSED" ? (c.settledAt ?? []) : [])));
-  /** Joined after others had passed this kind of work, and never offered any. Without this it could never catch up. */
-  const isNewcomer = (agent: Agent) =>
-    agent.createdAt > firstPass && !sameWork.some((contract) => contract.workerId === agent.id);
   const whyNot = (agent: Agent, trust: number): string | null => {
     if (!agent.skills.includes(skill)) return "NO_SKILL";
     if (agent.status === "paused") return "AGENT_PAUSED";
@@ -71,7 +67,7 @@ export function discover(hub: Hub, { skill, jobId, excludeOwners }: Search): Dis
         ownerName,
         trust,
         completedJobs: completedJobs(hub, agentId),
-        ...(isNewcomer(agent) ? { trial: true as const } : {}),
+        ...(mayHaveTrial(hub, agent, skill) ? { trial: true as const } : {}),
       });
     }
   }

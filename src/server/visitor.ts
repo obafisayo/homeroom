@@ -6,6 +6,7 @@ import { KEY_FOLDER, loadKeys } from "../agents/keys";
 import { llmFromEnv } from "../agents/llm";
 import { joinTeam, type Member, type Team } from "../agents/team";
 import { type Hub, OldNetwork } from "../hub/db";
+import type { AnswerEdit } from "../hub/jobs";
 import { CAST, GUESSER, GUESTS, invitedGuests, openNetwork } from "../hub/seed";
 import { HttpError, tooMany } from "./http";
 import { LIMITS } from "./limits";
@@ -36,7 +37,7 @@ export type Visitor = {
   run: Run | null;
   lab: AbortController | null;
   /** Tasks pinned to the board that have not started. */
-  queue?: { id: string; classNumber: number }[];
+  queue?: { id: string; classNumber: number; edits?: AnswerEdit[] }[];
   /** Why a job could not finish, by job. */
   problems?: Map<string, string>;
   /** What the hub answered to each stress test, newest first. */

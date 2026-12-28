@@ -1,0 +1,9 @@
+{
+  "role": "talk",
+  "promptVersion": 1,
+  "model": "google:gemini-3.5-flash-lite",
+  "date": "2026-12-28",
+  "output": {
+    "answer": "You can tell the class that instead of subtracting fractions normally, they took the absolute difference of the tops and the absolute difference of the bottoms."
+  }
+}

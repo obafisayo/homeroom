@@ -1,0 +1,9 @@
+{
+  "role": "talk",
+  "promptVersion": 1,
+  "model": "google:gemini-3.5-flash-lite",
+  "date": "2026-12-28",
+  "output": {
+    "answer": "Hey there! Before you can add those fractions together, you need to find a common denominator for the bottoms, like 15."
+  }
+}

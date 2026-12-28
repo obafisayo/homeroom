@@ -1,0 +1,9 @@
+{
+  "role": "talk",
+  "promptVersion": 1,
+  "model": "google:gemini-3.5-flash-lite",
+  "date": "2026-12-28",
+  "output": {
+    "answer": "Start by looking at the bottoms 4 and 5 in the fractions 3/4 and 2/5. Think about what number both can go into."
+  }
+}

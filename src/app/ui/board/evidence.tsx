@@ -35,6 +35,13 @@ function statusOf({ status, id }: Card, running: string | null): { text: string;
   }
 }
 
+/** Says why passed work earned nothing, so a full cap does not look like a stuck counter. */
+function gained({ name, trust }: Card["hires"][number]): string {
+  if (!trust) return "";
+  const points = trust.after - trust.before;
+  return `${name} ${points < 0 ? points : `+${points}`}${trust.capped ? ` (${trust.capped})` : ""}`;
+}
+
 /** Solid for an agent that was hired, in order. Dashed with a cross for one that was passed over. */
 function Wires({ card, cardIndex, agents }: { card: Card; cardIndex: number; agents: Agent[] }) {
   const x1 = middle(cardIndex, CARD);
@@ -104,7 +111,10 @@ function TaskCard({
         aria-hidden="true"
         className="absolute left-1/2 top-[-7px] h-3.5 w-3.5 -translate-x-1/2 rounded-full bg-ink"
       />
-      <strong className="block">Class {card.classNumber}</strong>
+      <strong className="block">
+        Class {card.classNumber}
+        {card.edited > 0 && ", edited"}
+      </strong>
       <span className="block text-note">{CLASS_TOPIC[card.op]}</span>
       <strong className={`block ${colour}`}>{text}</strong>
     </button>
@@ -182,6 +192,16 @@ export function Evidence({ state, chosen, pick }: Props) {
           <Agents agents={agents} working={working} />
         </div>
       </div>
+      {card?.hires.some((hire) => hire.trust) && (
+        <p className="mt-2 text-note">
+          <strong>Trust from this task:</strong>{" "}
+          {card.hires
+            .filter((hire) => hire.trust)
+            .map(gained)
+            .join(". ")}
+          .
+        </p>
+      )}
       {card && card.passedOver.length > 0 && (
         <p className="mt-2 text-note">
           <strong>Passed over by the network:</strong>{" "}

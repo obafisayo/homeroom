@@ -1,0 +1,9 @@
+{
+  "role": "talk",
+  "promptVersion": 1,
+  "model": "google:gemini-3.5-flash-lite",
+  "date": "2026-12-28",
+  "output": {
+    "answer": "Students added the tops together and multiplied the bottoms. Remind them to find a common bottom before adding."
+  }
+}

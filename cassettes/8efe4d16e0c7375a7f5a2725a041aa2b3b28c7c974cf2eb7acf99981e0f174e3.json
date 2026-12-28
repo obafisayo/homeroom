@@ -1,0 +1,202 @@
+{
+  "role": "writer",
+  "promptVersion": 3,
+  "model": "google:gemini-3.5-flash-lite",
+  "date": "2026-12-28",
+  "output": {
+    "questions": [
+      {
+        "a": 3,
+        "b": 4,
+        "op": "-",
+        "c": 2,
+        "d": 5,
+        "working": "Right answer is 7/20, faulty answer is 1/1",
+        "story": "Ella had 3/4 of a yard of ribbon and used 2/5 of a yard for a craft. How much ribbon does she have left?",
+        "options": [
+          {
+            "n": 1,
+            "d": 1,
+            "why": "You subtracted the numerators and denominators directly."
+          },
+          {
+            "n": 7,
+            "d": 20,
+            "why": "Correct! You found a common denominator of 20 before subtracting."
+          },
+          {
+            "n": 1,
+            "d": 9,
+            "why": "You subtracted the numerators and the denominators separately."
+          },
+          {
+            "n": 3,
+            "d": 20,
+            "why": "Check your subtraction after finding the common denominator."
+          }
+        ],
+        "answerIndex": 1
+      },
+      {
+        "a": 5,
+        "b": 6,
+        "op": "-",
+        "c": 3,
+        "d": 7,
+        "working": "Right answer is 17/42, faulty answer is 2/1",
+        "story": "Omar poured 5/6 of a cup of juice from a pitcher and drank 3/7 of a cup. How much juice remains in his glass?",
+        "options": [
+          {
+            "n": 17,
+            "d": 42,
+            "why": "Correct! You used the common denominator 42 to subtract."
+          },
+          {
+            "n": 2,
+            "d": 1,
+            "why": "You subtracted the numerators and denominators instead of finding a common denominator."
+          },
+          {
+            "n": 2,
+            "d": 42,
+            "why": "You forgot to cross-multiply the numerators for the new fractions."
+          },
+          {
+            "n": 1,
+            "d": 6,
+            "why": "Check your fraction subtraction steps again."
+          }
+        ],
+        "answerIndex": 0
+      },
+      {
+        "a": 4,
+        "b": 5,
+        "op": "-",
+        "c": 1,
+        "d": 3,
+        "working": "Right answer is 7/15, faulty answer is 3/2",
+        "story": "Nadia walked 4/5 of a mile to the park and then walked back 1/3 of a mile toward home. What is the distance between her current spot and the park?",
+        "options": [
+          {
+            "n": 3,
+            "d": 2,
+            "why": "You subtracted the numerators and denominators separately instead of using a common denominator."
+          },
+          {
+            "n": 3,
+            "d": 15,
+            "why": "You subtracted incorrectly after getting a common denominator."
+          },
+          {
+            "n": 7,
+            "d": 15,
+            "why": "Correct! You found a common denominator of 15 and subtracted properly."
+          },
+          {
+            "n": 1,
+            "d": 2,
+            "why": "Check your work with finding a common denominator."
+          }
+        ],
+        "answerIndex": 2
+      },
+      {
+        "a": 2,
+        "b": 3,
+        "op": "-",
+        "c": 3,
+        "d": 10,
+        "working": "Right answer is 11/30, faulty answer is 1/7",
+        "story": "Leo had 2/3 of a gallon of paint and used 3/10 of a gallon on a fence. How much paint is left?",
+        "options": [
+          {
+            "n": 11,
+            "d": 30,
+            "why": "Correct! You successfully converted the fractions using a common denominator of 30."
+          },
+          {
+            "n": 1,
+            "d": 7,
+            "why": "You subtracted the numerators and denominators straight across."
+          },
+          {
+            "n": 1,
+            "d": 30,
+            "why": "Check how you multiplied the numerators for the common denominator."
+          },
+          {
+            "n": 13,
+            "d": 30,
+            "why": "Double-check your subtraction with the new numerators."
+          }
+        ],
+        "answerIndex": 0
+      },
+      {
+        "a": 4,
+        "b": 7,
+        "op": "-",
+        "c": 1,
+        "d": 4,
+        "working": "Right answer is 9/28, faulty answer is 3/3",
+        "story": "Nina filled a bucket with 4/7 of a gallon of water, but 1/4 of a gallon spilled out. How much water is left in the bucket?",
+        "options": [
+          {
+            "n": 3,
+            "d": 3,
+            "why": "You subtracted numerators and denominators directly instead of finding a common denominator."
+          },
+          {
+            "n": 5,
+            "d": 28,
+            "why": "Check your multiplication for the converted numerators."
+          },
+          {
+            "n": 9,
+            "d": 28,
+            "why": "Correct! You used the common denominator 28 to find the correct difference."
+          },
+          {
+            "n": 3,
+            "d": 28,
+            "why": "Make sure you multiply both the numerator and denominator properly."
+          }
+        ],
+        "answerIndex": 2
+      },
+      {
+        "a": 5,
+        "b": 8,
+        "op": "-",
+        "c": 2,
+        "d": 9,
+        "working": "Right answer is 29/72, faulty answer is 3/1",
+        "story": "Marcus ran 5/8 of a mile before stopping to rest, and then ran another 2/9 of a mile. How much farther does he need to run to complete his 1-mile goal?",
+        "options": [
+          {
+            "n": 29,
+            "d": 72,
+            "why": "Correct! You used 72 as the common denominator and subtracted accurately."
+          },
+          {
+            "n": 3,
+            "d": 1,
+            "why": "You subtracted the top and bottom numbers directly from each other."
+          },
+          {
+            "n": 3,
+            "d": 72,
+            "why": "Check your numerator subtraction after converting fractions."
+          },
+          {
+            "n": 7,
+            "d": 72,
+            "why": "Check your cross-multiplication steps for the new numerators."
+          }
+        ],
+        "answerIndex": 0
+      }
+    ]
+  }
+}

@@ -91,7 +91,7 @@ test("the count and the yellow answers come from the rule that passed, and from 
 test("each agent's row says who hired it, why, and what happened to its trust", async () => {
   const { job } = await watch(await newVisitor(), 1);
   const rows = job.team.map((t) => [t.name, t.owner, t.hiredBy, t.why, t.trust]);
-  const up = { before: 50, after: 54 };
+  const up = { before: 50, after: 54, capped: null };
   expect(rows).toEqual([
     ["Ada", "Maple Grove School", null, "the only agent with this skill", up],
     ["Quill", "Riverbend Tutors", "Ada", "joint highest trust, joined first", up],
@@ -201,9 +201,9 @@ test("pinned classes run one after another, and trust from one counts in the nex
   ]);
   const ada = cards.map((card) => card.hires[0].trust);
   expect(ada).toEqual([
-    { before: 50, after: 54 },
-    { before: 54, after: 58 },
-    { before: 58, after: 58 }, // One owner, here the teacher, can give at most 8.
+    { before: 50, after: 54, capped: null },
+    { before: 54, after: 58, capped: null },
+    { before: 58, after: 58, capped: "cap reached, Ms Rivera already gave +8" }, // The requester, here the teacher, can give one agent at most 8.
   ]);
   expect(agents.find((agent) => agent.name === "Ada")?.trust).toBe(58);
   // An earlier card can still be opened.

@@ -1,0 +1,9 @@
+{
+  "role": "talk",
+  "promptVersion": 1,
+  "model": "google:gemini-3.5-flash-lite",
+  "date": "2026-12-28",
+  "output": {
+    "answer": "Tell the class that they added the tops together, but they took the larger of the bottoms instead of finding a common bottom."
+  }
+}

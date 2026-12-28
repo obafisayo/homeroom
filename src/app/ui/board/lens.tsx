@@ -48,7 +48,7 @@ function Diagnoser({ lens }: { lens: Extract<Lens, { kind: "diagnoser" }> }) {
         {!data
           ? "Student answers"
           : "rows" in data
-            ? `${data.rows?.length} students, names hidden`
+            ? `${data.rows?.length} students, names hidden${(data.rows?.length ?? 0) < 30 ? ". A newcomer on trial sees only some of the class" : ""}`
             : "Class totals only"}
       </h3>
       {!data ? (

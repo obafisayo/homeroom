@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { eq } from "drizzle-orm";
-import { type Answers, makeClassroom } from "../core/classroom";
+import { type Answers, hiddenQuestions, makeClassroom } from "../core/classroom";
+import type { Fraction } from "../core/fraction";
 import { type Op, type Question, type RuleName, TABLE_RULES } from "../core/questions";
 import { createContract, TEACHER } from "./contracts";
 import { type Hub, type Job, type JobStatus, jobs, students } from "./db";
@@ -30,18 +31,37 @@ export function loadClass(hub: Hub, job: Job): ClassData {
   };
 }
 
-type NewJob = { teacherName: string; classSeed: number; ruleName: RuleName };
+/** One answer the teacher changed. The student is a position in the class table, never a name. */
+export type AnswerEdit = { student: number; question: string; answer: Fraction };
+type NewJob = { teacherName: string; classSeed: number; ruleName: RuleName; edits?: AnswerEdit[] };
+
+/** Only questions 9 to 12 can change. Agents see the others, so changing those would change the task itself. */
+function editedClass({ classSeed, ruleName, edits = [] }: NewJob) {
+  const classroom = makeClassroom(classSeed, ruleName);
+  const open = new Set(hiddenQuestions(classroom.questions).map((q) => q.id));
+  for (const { student, question, answer } of edits) {
+    const row = classroom.students[student];
+    if (!row || !open.has(question))
+      throw new Refusal("BAD_EDIT", "Only answers to questions 9 to 12 can change");
+    row.answers[question] = answer;
+  }
+  return classroom;
+}
 
 /** The teacher starts a job. The Diagnoser comes from discovery, so no person chooses. */
 export function postJob(hub: Hub, input: NewJob) {
   return hub.db.transaction(() => {
     if (isStopped(hub)) throw new Refusal("NETWORK_STOPPED", "The network is stopped");
+    const classroom = editedClass(input);
+    const { teacherName, classSeed, ruleName, edits = [] } = input;
     const jobId = randomUUID();
     hub.db
       .insert(jobs)
-      .values({ id: jobId, ...input, status: "open", createdAt: hub.now() })
+      .values({
+        ...{ id: jobId, teacherName, classSeed, ruleName, edited: edits.length },
+        ...{ status: "open" as const, createdAt: hub.now() },
+      })
       .run();
-    const classroom = makeClassroom(input.classSeed, input.ruleName);
     for (const { realName, answers } of classroom.students) {
       hub.db.insert(students).values({ id: randomUUID(), jobId, realName, answers }).run();
     }

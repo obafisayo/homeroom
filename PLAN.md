@@ -661,7 +661,7 @@ Version 1 is frozen on `main`: its 0.70 pass mark, 17 of 20 result, saved answer
 | V2 | **Fairer hidden questions:** at least 2 of the 4 hidden and 2 of the 8 visible questions share a factor in their bottoms. New classes, numbered from 1000, and a new benchmark (`npm run eval:v2`). Class 108 kept as a before and after case | `core/classroom.ts` (version 2 generator), `eval/fair.ts`, `results/v2` |
 | V3 | **Tamper-evident record:** each event carries the hash of the one before. Signed refusal receipts, a downloadable proof file (`GET /api/proof`), and a command that checks it offline (`npm run verify`). New fields: `messages.envelope`, `events.messageHash`, `events.prevHash`, `events.hash` | `core/chain.ts`, `hub/proof.ts`, `src/verify` |
 | V4 | **Data permits:** sealed permits that can only be narrowed (macaroon style). Given with the work on `ACCEPT`, checked on `GET_DATA`. New reason codes: `NO_PERMIT`, `BAD_PERMIT` | `core/permit.ts`, `hub/broker.ts` |
-| W1 | **The whiteboard:** the Job screen becomes a whiteboard with a toolbar: pin a task, test a rule, ask, invite. Pan, zoom, pens and notes were built first, then removed at the author's request. Stop stays in the header, in the same place on every page. Built next, before V5, so later phases are drawn on it | `ui/board/` |
+| W1 | **The whiteboard:** the Job screen becomes a whiteboard with a toolbar: pin a task, test a rule, ask, invite. There are no drawing tools. Stop stays in the header, in the same place on every page. Built next, before V5, so later phases are drawn on it | `ui/board/` |
 | W2 | **Work with agents live:** the teacher invites an agent, sees it join and work, points at something and asks about it. The teacher can also write a rule and have the hub test it | `hub/talk.ts`, `agents/talk.ts`, `ui/board/` |
 | E1 | **Evidence board:** the teacher pins tasks and they run one after another. Cards stay on the board, and wires show who was hired, who was passed over and why. The teacher never picks an agent. Built before W3 | `hub/view-board.ts`, `ui/board/` |
 | E2 | **View board as:** the board as the teacher, or as any agent, sees it. It uses the hub's own access code, so it cannot claim more or less than an agent really gets | `hub/lens.ts`, `ui/board/lens.tsx` |
@@ -688,11 +688,15 @@ Version 1 is frozen on `main`: its 0.70 pass mark, 17 of 20 result, saved answer
 - **Recorded mode:** a question with no saved answer says so clearly. It never shows a made-up answer.
 - **Subjects:** each one supplies its questions, the right answer, a rule language and what a rule predicts. The pass mark, hidden questions, trust and hiring are shared and do not change.
 
+### What ships in version 2 (decided 28 Dec 2026, 09:20 WAT)
+V1 to V4, W1, W2 and E1 to E3. **Next, not built:** E4, W3 and every later V phase except V11 (docs, video, deploy). A smaller system that works beats a bigger one that does not.
+
 ### E1 to E4 in detail (from the author's notes on 28 Dec 2026)
 - **What the board must never do** (the author's rule): let a person choose an agent, accept a task that code cannot check, let the teacher score an agent, or become an open drawing canvas. No pan, zoom, pens or free-text tasks. The teacher's approval decides only whether students see the practice.
 - **The teacher sets tasks and limits. The network does the hiring.** An invited agent gets no favour from the teacher.
-- **Newcomer's trial:** an agent that joined after others had passed work of its kind goes first once, and only once. Every hiring rule still applies. Without this a newcomer with 50 could never be hired ahead of an agent with 54.
+- **Newcomer's trial:** an agent that joined after others had passed work of its kind goes first once. One trial per owner, ever, so an owner cannot burn an agent and bring in a fresh one to jump the queue. Until some of its work passes, it sees 10 of the 30 students. Every hiring rule still applies. **Trade-off:** someone with a new owner's invite still gets one trial. We limit that, we do not prevent it. Without this a newcomer with 50 could never be hired ahead of an agent with 54.
 - **The lens tells the truth.** A Checker does see the numbers in a story, because it cannot read the sum without them. It never sees the intended sum, the options or the answers. A Writer sees questions 1 to 8, but no student's answers.
+- **An edited class changes no trust, up or down.** Otherwise a teacher could rewrite the answers and use them to score an agent.
 - **Editing answers:** questions 9 to 12 can be edited with recorded AI, because agents never see them. Editing questions 1 to 8 changes what the agent is asked, so it needs live AI.
 - **Stamps** say BLOCKED or DENIED only when the hub refused a real message, and show its reason code.
 

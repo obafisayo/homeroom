@@ -1,0 +1,202 @@
+{
+  "role": "writer",
+  "promptVersion": 3,
+  "model": "google:gemini-3.5-flash-lite",
+  "date": "2026-12-28",
+  "output": {
+    "questions": [
+      {
+        "a": 1,
+        "b": 3,
+        "op": "+",
+        "c": 2,
+        "d": 5,
+        "working": "Right answer is 11/15. Rule gives 3/8.",
+        "story": "Nadia walked 1/3 of a mile to the park and then walked 2/5 of a mile to the library. How many total miles did she walk?",
+        "options": [
+          {
+            "n": 3,
+            "d": 8,
+            "why": "You added the numerators and the denominators directly, which does not work for addition."
+          },
+          {
+            "n": 11,
+            "d": 15,
+            "why": "Correct! You found a common denominator to add the fractions properly."
+          },
+          {
+            "n": 7,
+            "d": 15,
+            "why": "You multiplied the numerators instead of finding a common denominator."
+          },
+          {
+            "n": 5,
+            "d": 8,
+            "why": "That is not the correct sum for these fractions."
+          }
+        ],
+        "answerIndex": 1
+      },
+      {
+        "a": 1,
+        "b": 2,
+        "op": "+",
+        "c": 3,
+        "d": 7,
+        "working": "Right answer is 13/14. Rule gives 4/9.",
+        "story": "Leo poured 1/2 of a cup of milk into a bowl and then added 3/7 of a cup more. How many total cups of milk are in the bowl?",
+        "options": [
+          {
+            "n": 13,
+            "d": 14,
+            "why": "Correct! You used a common denominator of 14 to add the fractions."
+          },
+          {
+            "n": 4,
+            "d": 9,
+            "why": "You incorrectly added straight across the tops and the bottoms."
+          },
+          {
+            "n": 5,
+            "d": 14,
+            "why": "You subtracted instead of adding the fractions."
+          },
+          {
+            "n": 3,
+            "d": 14,
+            "why": "That calculation does not match the sum of these amounts."
+          }
+        ],
+        "answerIndex": 0
+      },
+      {
+        "a": 2,
+        "b": 3,
+        "op": "+",
+        "c": 1,
+        "d": 4,
+        "working": "Right answer is 11/12. Rule gives 3/7.",
+        "story": "Marcus spent 2/3 of an hour cleaning his room and 1/4 of an hour organizing his desk. How many total hours did he spend cleaning?",
+        "options": [
+          {
+            "n": 5,
+            "d": 12,
+            "why": "You made an error when combining the numerators."
+          },
+          {
+            "n": 3,
+            "d": 7,
+            "why": "You added across both the tops and the bottoms."
+          },
+          {
+            "n": 11,
+            "d": 12,
+            "why": "Correct! You found the common denominator of 12 to add correctly."
+          },
+          {
+            "n": 7,
+            "d": 12,
+            "why": "That is an incorrect fraction sum."
+          }
+        ],
+        "answerIndex": 2
+      },
+      {
+        "a": 3,
+        "b": 5,
+        "op": "+",
+        "c": 1,
+        "d": 6,
+        "working": "Right answer is 23/30. Rule gives 4/11.",
+        "story": "Nina used 3/5 of a yard of blue ribbon and 1/6 of a yard of red ribbon for a project. How many total yards of ribbon did she use?",
+        "options": [
+          {
+            "n": 4,
+            "d": 11,
+            "why": "You incorrectly added the tops and the bottoms together."
+          },
+          {
+            "n": 7,
+            "d": 30,
+            "why": "That is not the right total for these lengths."
+          },
+          {
+            "n": 23,
+            "d": 30,
+            "why": "Correct! You correctly found a common denominator of 30."
+          },
+          {
+            "n": 19,
+            "d": 30,
+            "why": "That is incorrect."
+          }
+        ],
+        "answerIndex": 2
+      },
+      {
+        "a": 1,
+        "b": 4,
+        "op": "+",
+        "c": 4,
+        "d": 5,
+        "working": "Right answer is 21/20. Rule gives 5/9.",
+        "story": "Omar ran 1/4 of a mile in the morning and 4/5 of a mile in the afternoon. What was the total distance he ran in miles?",
+        "options": [
+          {
+            "n": 5,
+            "d": 9,
+            "why": "You added the numerators and denominators together instead of using a common denominator."
+          },
+          {
+            "n": 17,
+            "d": 20,
+            "why": "That is an incorrect sum."
+          },
+          {
+            "n": 21,
+            "d": 20,
+            "why": "Correct! You found the common denominator of 20 to add the fractions."
+          },
+          {
+            "n": 3,
+            "d": 20,
+            "why": "You subtracted the numerators instead of adding."
+          }
+        ],
+        "answerIndex": 2
+      },
+      {
+        "a": 3,
+        "b": 4,
+        "op": "+",
+        "c": 2,
+        "d": 7,
+        "working": "Right answer is 29/28. Rule gives 5/11.",
+        "story": "Ella poured 3/4 of a gallon of water into a bucket, and later added 2/7 of a gallon more. How many total gallons of water are in the bucket?",
+        "options": [
+          {
+            "n": 5,
+            "d": 11,
+            "why": "You added the tops and bottoms together, which is incorrect."
+          },
+          {
+            "n": 29,
+            "d": 28,
+            "why": "Correct! You used a common denominator to add the fractions."
+          },
+          {
+            "n": 13,
+            "d": 28,
+            "why": "That is not the correct sum."
+          },
+          {
+            "n": 21,
+            "d": 28,
+            "why": "That calculation is incorrect."
+          }
+        ],
+        "answerIndex": 1
+      }
+    ]
+  }
+}

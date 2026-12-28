@@ -61,6 +61,10 @@ export function AskPanel({ state, job, chosen, choose }: Props) {
           ))}
         </div>
       </fieldset>
+      <p className="mt-2 border-l-4 border-ink pl-3 text-note">
+        <strong>Questions only.</strong> The network does not check what an agent says here. It never changes
+        trust, the mistake or the practice.
+      </p>
       <p className="mt-2 text-note text-quiet">{JOB_TITLE[skill]}</p>
 
       <ul className="mt-3">
@@ -105,21 +109,16 @@ export function AskPanel({ state, job, chosen, choose }: Props) {
         {waitingFor && <p className="font-bold">{waitingFor} is answering.</p>}
         {problem && <p className="text-fail">{problem}</p>}
         {said.length > 0 && (
-          <>
-            <ul className="grid gap-5">
-              {[...said].reverse().map((line) => (
-                <li key={line.id}>
-                  <p className="font-hand text-[19px] leading-6">{line.question}</p>
-                  <p className="mt-1 border-l-4 border-ink pl-3">
-                    {line.answer ? <WithFractions text={line.answer} /> : `${line.agent} did not answer.`}
-                  </p>
-                </li>
-              ))}
-            </ul>
-            <p className="mt-4 text-note text-quiet">
-              An agent's own words. The network has not checked them, and they change nobody's trust.
-            </p>
-          </>
+          <ul className="grid gap-5">
+            {[...said].reverse().map((line) => (
+              <li key={line.id}>
+                <p className="font-hand text-[19px] leading-6">{line.question}</p>
+                <p className="mt-1 border-l-4 border-ink pl-3">
+                  {line.answer ? <WithFractions text={line.answer} /> : `${line.agent} did not answer.`}
+                </p>
+              </li>
+            ))}
+          </ul>
         )}
       </div>
     </>

@@ -1,0 +1,202 @@
+{
+  "role": "writer",
+  "promptVersion": 3,
+  "model": "google:gemini-3.5-flash-lite",
+  "date": "2026-12-28",
+  "output": {
+    "questions": [
+      {
+        "a": 3,
+        "b": 4,
+        "op": "*",
+        "c": 2,
+        "d": 5,
+        "working": "Right answer: (3*2)/(4*5) = 6/20 = 3/10. Faulty rule answer: (3*5)/(4*2) = 15/8.",
+        "story": "Nadia has a spool of ribbon and uses 3/4 of it for a craft project. If she uses 2/5 of that piece for a bow, what fraction of the whole spool does the bow take?",
+        "options": [
+          {
+            "n": 15,
+            "d": 8,
+            "why": "You cross-multiplied the fractions instead of multiplying straight across."
+          },
+          {
+            "n": 3,
+            "d": 10,
+            "why": "Correct! You multiplied the tops together and the bottoms together."
+          },
+          {
+            "n": 5,
+            "d": 9,
+            "why": "You added the numerators and denominators instead of multiplying."
+          },
+          {
+            "n": 6,
+            "d": 9,
+            "why": "You multiplied the numerators but added the denominators."
+          }
+        ],
+        "answerIndex": 1
+      },
+      {
+        "a": 1,
+        "b": 3,
+        "op": "*",
+        "c": 4,
+        "d": 5,
+        "working": "Right answer: (1*4)/(3*5) = 4/15. Faulty rule answer: (1*5)/(3*4) = 5/12.",
+        "story": "Leo spent 1/3 of his afternoon practicing the piano. He spent 4/5 of that time working on scales, what fraction of the entire afternoon did he spend on scales?",
+        "options": [
+          {
+            "n": 4,
+            "d": 15,
+            "why": "Correct! You multiplied the numerators together and the denominators together."
+          },
+          {
+            "n": 5,
+            "d": 12,
+            "why": "You cross-multiplied the fractions like in fraction division."
+          },
+          {
+            "n": 5,
+            "d": 8,
+            "why": "You added the tops and added the bottoms."
+          },
+          {
+            "n": 4,
+            "d": 8,
+            "why": "You multiplied the tops and added the bottoms."
+          }
+        ],
+        "answerIndex": 0
+      },
+      {
+        "a": 2,
+        "b": 5,
+        "op": "*",
+        "c": 3,
+        "d": 4,
+        "working": "Right answer: (2*3)/(5*4) = 6/20 = 3/10. Faulty rule answer: (2*4)/(5*3) = 8/15.",
+        "story": "Marcus filled 2/5 of a bucket with soil. He then used 3/4 of that soil for a small potted plant, what fraction of the full bucket did he use?",
+        "options": [
+          {
+            "n": 5,
+            "d": 9,
+            "why": "You added the fractions instead of multiplying."
+          },
+          {
+            "n": 8,
+            "d": 15,
+            "why": "You cross-multiplied instead of multiplying straight across."
+          },
+          {
+            "n": 3,
+            "d": 10,
+            "why": "Correct! You multiplied straight across and simplified the fraction."
+          },
+          {
+            "n": 6,
+            "d": 9,
+            "why": "You multiplied the numerators and added the denominators."
+          }
+        ],
+        "answerIndex": 2
+      },
+      {
+        "a": 3,
+        "b": 5,
+        "op": "*",
+        "c": 1,
+        "d": 6,
+        "working": "Right answer: (3*1)/(5*6) = 3/30 = 1/10. Faulty rule answer: (3*6)/(5*1) = 18/5.",
+        "story": "Nina baked a batch of muffins and her family ate 3/5 of them. She gave away 1/6 of those remaining muffins to a neighbor, what fraction of the whole batch did she give away?",
+        "options": [
+          {
+            "n": 4,
+            "d": 11,
+            "why": "You added the numbers instead of multiplying them."
+          },
+          {
+            "n": 3,
+            "d": 11,
+            "why": "You multiplied the tops and added the bottoms."
+          },
+          {
+            "n": 1,
+            "d": 10,
+            "why": "Correct! You multiplied the tops and bottoms straight across and simplified."
+          },
+          {
+            "n": 18,
+            "d": 5,
+            "why": "You cross-multiplied the fractions as if you were dividing."
+          }
+        ],
+        "answerIndex": 2
+      },
+      {
+        "a": 1,
+        "b": 2,
+        "op": "*",
+        "c": 3,
+        "d": 8,
+        "working": "Right answer: (1*3)/(2*8) = 3/16. Faulty rule answer: (1*8)/(2*3) = 8/6.",
+        "story": "Omar bought a bag of apples and ate 1/2 of them during the week. He used 3/8 of that eaten portion to make apple juice, what fraction of the whole bag was used for juice?",
+        "options": [
+          {
+            "n": 8,
+            "d": 6,
+            "why": "You cross-multiplied the numbers like in division."
+          },
+          {
+            "n": 4,
+            "d": 10,
+            "why": "You added the numerators and denominators."
+          },
+          {
+            "n": 3,
+            "d": 10,
+            "why": "You multiplied the tops and added the bottoms."
+          },
+          {
+            "n": 3,
+            "d": 16,
+            "why": "Correct! You multiplied straight across and simplified the result."
+          }
+        ],
+        "answerIndex": 3
+      },
+      {
+        "a": 3,
+        "b": 7,
+        "op": "*",
+        "c": 2,
+        "d": 3,
+        "working": "Right answer: (3*2)/(7*3) = 6/21 = 2/7. Faulty rule answer: (3*3)/(7*2) = 9/14.",
+        "story": "Ella read 3/7 of her book over the weekend. On Monday, she read 2/3 of that amount again, what fraction of the whole book did she read on Monday?",
+        "options": [
+          {
+            "n": 9,
+            "d": 14,
+            "why": "You cross-multiplied the fractions instead of multiplying straight across."
+          },
+          {
+            "n": 2,
+            "d": 7,
+            "why": "Correct! You multiplied the numerators and denominators and simplified."
+          },
+          {
+            "n": 5,
+            "d": 10,
+            "why": "You added the tops and added the bottoms."
+          },
+          {
+            "n": 6,
+            "d": 10,
+            "why": "You multiplied the tops and added the bottoms."
+          }
+        ],
+        "answerIndex": 1
+      }
+    ]
+  }
+}

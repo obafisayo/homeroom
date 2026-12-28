@@ -4,6 +4,7 @@ import { HIRE_LINE, POINTS, pointsForPass, pointsForReset, QUARANTINE_LINE } fro
 import { findAgent, trustOf, trustSum } from "./agents";
 import { HUB, moveContract } from "./contracts";
 import { agents, type Contract, type Hub, trustEvents } from "./db";
+import { getJob } from "./jobs";
 import { logDone, Refusal } from "./log";
 
 type TrustChange = {
@@ -73,8 +74,11 @@ function close(
   contract: Contract,
   status: "PASSED" | "FAILED",
   reasonCode: string,
-  points: number,
+  earned: number,
 ) {
+  // A teacher who changed the answers could otherwise use them to score an agent.
+  const { edited } = getJob(hub, contract.jobId);
+  const points = edited > 0 ? 0 : earned;
   moveContract(hub, contract, status, { reasonCode });
   const { id: contractId, workerId: agentId, skill } = contract;
   changeTrust(hub, {
@@ -87,7 +91,7 @@ function close(
   logDone(hub, {
     actorId: HUB,
     action: `WORK_${status}`,
-    reason: `${skill}: ${points} points`,
+    reason: `${skill}: ${points} points${edited > 0 ? ", the teacher edited this class" : ""}`,
     reasonCode,
     contractId,
   });

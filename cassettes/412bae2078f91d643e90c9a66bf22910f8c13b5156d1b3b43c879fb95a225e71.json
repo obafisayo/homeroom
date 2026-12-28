@@ -1,0 +1,9 @@
+{
+  "role": "talk",
+  "promptVersion": 1,
+  "model": "google:gemini-3.5-flash-lite",
+  "date": "2026-12-28",
+  "output": {
+    "answer": "If you add 1/2 and 1/3 and get 2/6, that would not fit the rule because 1 plus 1 is 2, and 2 plus 3 is 5."
+  }
+}

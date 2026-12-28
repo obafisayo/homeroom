@@ -3,7 +3,7 @@ import { setTimeout as sleep } from "node:timers/promises";
 import { AiError, type Answer, Llm, llmFromEnv, MissingAnswer, type Prompt } from "../agents/llm";
 import { continueJob, type Member, RECORDED_CLASSES } from "../agents/team";
 import { pause, resume, stopAll } from "../hub/control";
-import { getJob, postJob } from "../hub/jobs";
+import { type AnswerEdit, getJob, postJob } from "../hub/jobs";
 import { isStopped } from "../hub/log";
 import { HttpError } from "./http";
 import type { Run, Visitor } from "./visitor";
@@ -32,11 +32,16 @@ function explain(error: unknown): string {
 }
 
 /** Starts a job and returns at once. The agents carry on in the background. */
-export function startJob(visitor: Visitor, classNumber: number, llm?: Llm): { jobId: string } {
+export function startJob(
+  visitor: Visitor,
+  classNumber: number,
+  llm?: Llm,
+  edits?: AnswerEdit[],
+): { jobId: string } {
   const choice = RECORDED_CLASSES.find((c) => c.classSeed === classNumber);
   if (!choice) throw new HttpError(400, "Choose one of the classes on the page.");
   if (visitor.run?.active) throw new HttpError(409, "A job is already running.");
-  const { jobId } = postJob(visitor.hub, { teacherName: "Ms Rivera", ...choice });
+  const { jobId } = postJob(visitor.hub, { teacherName: "Ms Rivera", ...choice, edits });
   const stop = new AbortController();
   const agents = new Map([...visitor.team.members.keys()].map((id) => [id, new AbortController()]));
   const brain = llm ?? (usesRecordings() ? new PausedLlm() : llmFromEnv(process.env));
@@ -78,14 +83,19 @@ export function startJob(visitor: Visitor, classNumber: number, llm?: Llm): { jo
 const MOST_WAITING = 6;
 
 /** Pins classes to the board. They run one after another, so trust from one job counts in the next. */
-export function pinClasses(visitor: Visitor, classNumbers: number[], llm?: Llm): { pinned: number } {
+export function pinClasses(
+  visitor: Visitor,
+  classNumbers: number[],
+  llm?: Llm,
+  edits?: AnswerEdit[],
+): { pinned: number } {
   if (!classNumbers.every((number) => RECORDED_CLASSES.some((c) => c.classSeed === number)))
     throw new HttpError(400, "Choose one of the classes on the page.");
   if (isStopped(visitor.hub)) throw new HttpError(409, "Everything is stopped. Resume first.");
   visitor.queue ??= [];
   if (visitor.queue.length + classNumbers.length > MOST_WAITING)
     throw new HttpError(409, `At most ${MOST_WAITING} tasks can wait at once.`);
-  visitor.queue.push(...classNumbers.map((classNumber) => ({ id: randomUUID(), classNumber })));
+  visitor.queue.push(...classNumbers.map((classNumber) => ({ id: randomUUID(), classNumber, edits })));
   startNext(visitor, llm);
   return { pinned: classNumbers.length };
 }
@@ -93,7 +103,7 @@ export function pinClasses(visitor: Visitor, classNumbers: number[], llm?: Llm):
 function startNext(visitor: Visitor, llm?: Llm): void {
   if (visitor.run?.active || isStopped(visitor.hub)) return;
   const next = visitor.queue?.shift();
-  if (next) startJob(visitor, next.classNumber, llm);
+  if (next) startJob(visitor, next.classNumber, llm, next.edits);
 }
 
 /** The hub refuses the agent first. Then the AI call it is waiting for is cut off. */
