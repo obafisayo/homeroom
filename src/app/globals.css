@@ -80,11 +80,8 @@
   /* The board fills the window under the header. On a phone it is an ordinary page. */
   @media (min-width: 768px) {
     main:has(.board) {
-      @apply flex max-w-none flex-col bg-transparent px-4 pb-3 pt-0;
+      @apply flex flex-col bg-transparent px-4 pb-3 pt-0;
       height: calc(100dvh - 69px);
-    }
-    body:has(.board) > header > div {
-      @apply max-w-none px-5;
     }
     main:has(.board) > #stopped {
       @apply m-0 mb-2 bg-paper p-3;
@@ -106,7 +103,7 @@
         inset 0 5px 9px -3px rgb(20 33 61 / 0.28);
     }
     main:not(:has(.board)) {
-      margin-bottom: 40px;
+      margin: 0 16px 16px;
     }
   }
 

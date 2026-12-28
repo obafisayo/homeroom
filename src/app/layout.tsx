@@ -15,11 +15,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html lang="en">
       <body>
         <Header />
-        <main
-          id="page"
-          tabIndex={-1}
-          className="outline-none mx-auto max-w-[1216px] px-4 pb-32 pt-6 md:px-8 md:pb-16"
-        >
+        <main id="page" tabIndex={-1} className="outline-none px-4 pb-32 pt-6 md:px-8 md:pb-16">
           <StoppedBanner />
           {children}
         </main>
