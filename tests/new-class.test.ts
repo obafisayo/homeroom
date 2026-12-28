@@ -72,6 +72,23 @@ test("a busy provider is asked again, and does not use up the agent's tries", as
   expect(calls).toBe(3);
 });
 
+test("a provider that stays busy is reported, and the agent does not start the wait again", async () => {
+  let calls = 0;
+  const { model } = fakeModel({
+    ...solver,
+    diagnoser: () => {
+      calls++;
+      const about = { message: "quota", url: "", requestBodyValues: {}, statusCode: 429 };
+      throw new APICallError({ ...about, isRetryable: true });
+    },
+  });
+  const llm = new PatientLlm({ mode: "live", model, requestsPerMinute: 1e9 });
+  llm.waits = [1, 1];
+  const asking = llm.ask(diagnoserPrompt, { questions: [] }, new AbortController().signal);
+  await expect(asking).rejects.toMatchObject({ retry: false });
+  expect([calls, llm.trouble]).toEqual([3, "HTTP 429"]);
+});
+
 let visitor: Visitor;
 beforeEach(async () => {
   const hub = openNetwork(":memory:");

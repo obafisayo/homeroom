@@ -57,11 +57,14 @@ export class Llm {
   /** Real requests sent, counting failed ones. */
   calls = 0;
   readonly mode: Mode;
+  /** Such as google:gemini-3.5-flash-lite. */
+  readonly model: string | null;
   private readonly folder: string;
   private nextStart = 0;
 
   constructor(private readonly settings: Settings) {
     this.mode = settings.mode;
+    this.model = settings.modelName ?? null;
     this.folder = settings.folder ?? CASSETTE_FOLDER;
   }
 
