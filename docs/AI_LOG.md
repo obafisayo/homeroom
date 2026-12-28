@@ -262,3 +262,15 @@ I also used Claude in a separate chat to compare the problems, draft the plan an
 
 **What I changed or rejected**
 - I rejected the first board design, and asked for research, movement, drawn icons and a guide people can skip.
+
+## Version 2 goes live, with a new video (28 Dec 2026)
+
+**What the AI did**
+- Tested a clean copy with no key, then deployed version 2. Filmed the new screens and timed them to the author's own recorded voice. Rewrote the one-pager.
+
+**What the AI got wrong**
+- Its one-pager put a version 1 result straight after a version 2 one, so it read as a version 2 number.
+- It had made only the Job page fill the screen. The other three pages stopped at a fixed width.
+
+**What I changed or rejected**
+- I had every page use the full width of the screen, and asked for the one-pager to say what makes the project different.
