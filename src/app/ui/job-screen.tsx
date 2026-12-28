@@ -3,11 +3,13 @@
 import { useState } from "react";
 import type { JobView } from "@/hub/view";
 import { ClassTable } from "./class-table";
+import { Leftovers } from "./leftovers";
 import { Mistake } from "./mistake";
 import { moveFocus } from "./move-focus";
 import { act, type State, useClass, useNetwork } from "./network";
 import { Practice } from "./practice";
 import { Team } from "./team";
+import { TieBreaker } from "./tie-breaker";
 import { useJustChanged } from "./use-just-changed";
 import { CLASS_TOPIC } from "./words";
 
@@ -151,6 +153,8 @@ export function JobScreen() {
           {preview.error ? preview.error.message : "Loading the class answers."}
         </p>
       )}
+      {mistake && <TieBreaker mistake={mistake} />}
+      {mistake && <Leftovers mistake={mistake} />}
       {job && <Practice job={job} stopped={state.stopped !== null} />}
     </>
   );

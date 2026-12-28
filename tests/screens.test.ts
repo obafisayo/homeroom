@@ -173,3 +173,16 @@ test("limits, big requests and crashes give a short message and no details", asy
   expect(crash.status).toBe(500);
   expect(await crash.json()).toEqual({ error: "Something went wrong on the server." });
 });
+
+test("the teacher is told when another mistake fits the class, and what to ask", async () => {
+  const one = (await watch(await newVisitor(), 1)).job.mistake;
+  expect(one?.rival).toBeNull();
+  expect(one?.leftovers.length).toBe(22);
+  const three = (await watch(await newVisitor(), 3)).job.mistake;
+  expect(three?.rival?.tieBreaker?.question).toMatchObject({ a: 1, b: 2, c: 1, d: 4 });
+  // Which rule passed depends on the recorded answer, so check only that the pair is the known one.
+  expect([three?.rule.bottom, three?.rival?.rule.bottom].map((b) => b?.replace(/\s/g, "")).sort()).toEqual([
+    "b*d",
+    "lcm(b,d)",
+  ]);
+});

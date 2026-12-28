@@ -1,9 +1,11 @@
 import { and, asc, desc, eq, gt, inArray } from "drizzle-orm";
 import { hiddenQuestions, makeClassroom, visibleQuestions } from "../core/classroom";
-import { matches, needsPractice } from "../core/evidence";
+import { matches, measureCoverage, needsPractice } from "../core/evidence";
 import { type Fraction, sameValue } from "../core/fraction";
 import type { PracticeQuestion } from "../core/items";
+import { leftovers } from "../core/leftovers";
 import { type Op, type Question, type RuleName, rightAnswer } from "../core/questions";
+import { findRival, SIMPLE_RULES, tieBreaker } from "../core/rivals";
 import { type Rule, showWorking } from "../core/rule";
 import type { Diagnosis } from "../core/schemas";
 import { contractsOfJob } from "./contracts";
@@ -26,7 +28,7 @@ function classTable(questions: Question[], rows: Row[], rule: Rule | null) {
   return {
     questions: questions.map((q) => ({ ...q, right: rightAnswer(q), hidden: hidden.has(q.id) })),
     rows: rows.map(({ answers }, index) => ({
-      label: `Student ${String(index + 1).padStart(2, "0")}`,
+      label: labelOf(index),
       answers: questions.map((q) => ({ ...answers[q.id], kind: kindOf(q, answers[q.id]) })),
     })),
   };
@@ -36,6 +38,43 @@ function classTable(questions: Question[], rows: Row[], rule: Rule | null) {
 export function previewClass(classSeed: number, ruleName: RuleName) {
   const { questions, students: rows } = makeClassroom(classSeed, ruleName);
   return classTable(questions, rows, null);
+}
+
+const labelOf = (index: number) => `Student ${String(index + 1).padStart(2, "0")}`;
+
+/** What the passed rule leaves open: another rule that also fits, and the answers it does not predict. */
+function doubtsAbout(rule: Rule, questions: Question[], rows: Row[]) {
+  const answers = rows.map((row) => row.answers);
+  const op = questions[0].op;
+  const rival = findRival(rule, op, questions, hiddenQuestions(questions), answers);
+  const hidden = new Set(hiddenQuestions(questions).map((q) => q.id));
+  return {
+    formulasTried: SIMPLE_RULES.length,
+    rival: rival && {
+      ...rival,
+      /** The passed rule's own count over the same answers, so the two can be compared. */
+      passedMatched: measureCoverage(rule, questions, answers).matched,
+      tieBreaker: tieBreaker(rule, rival.rule, op),
+    },
+    leftovers: leftovers(rule, questions, answers).map(({ row, questionId, ...rest }) => ({
+      ...rest,
+      student: labelOf(row),
+      question: questions.findIndex((q) => q.id === questionId) + 1,
+      hidden: hidden.has(questionId),
+    })),
+  };
+}
+
+type Doubts = ReturnType<typeof doubtsAbout>;
+const doubtsByHub = new WeakMap<Hub, Map<string, Doubts>>();
+
+/** The screen asks twice a second. A passed rule and its class never change, so this is worked out once. */
+function savedDoubts(hub: Hub, leadId: string, work: () => Doubts): Doubts {
+  const saved = doubtsByHub.get(hub) ?? new Map<string, Doubts>();
+  doubtsByHub.set(hub, saved);
+  const doubts = saved.get(leadId) ?? work();
+  saved.set(leadId, doubts);
+  return doubts;
 }
 
 /** The passed rule, worked through on the easiest quiz question. */
@@ -52,6 +91,7 @@ function mistakeOf(hub: Hub, lead: Contract, questions: Question[], rows: Row[])
     studentCount: rows.filter((row) => needsPractice(rule, questions, row.answers)).length,
     example: { question: example, right: rightAnswer(example), working: showWorking(rule, example) },
     test: hiddenTest(hub, lead.id),
+    ...savedDoubts(hub, lead.id, () => doubtsAbout(rule, questions, rows)),
   };
 }
 

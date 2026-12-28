@@ -651,6 +651,41 @@ Be ready to answer: Why not let the AI judge the work? What if the Checker is ba
 
 ---
 
+## 15. Version 2 (branch `v2`)
+
+Version 1 is frozen on `main`: its 0.70 pass mark, 17 of 20 result, saved answers and AI log do not change. Version 2 is built on the `v2` branch, one phase at a time, with the same rules. New names below are part of the plan. New benchmarks sit beside the old ones and never replace them.
+
+| Phase | What | Files it adds |
+|---|---|---|
+| V1 | **Tie-breaker question** and **answers the rule does not explain**. Teacher's view only, no verdict changes | `core/rivals.ts`, `core/leftovers.ts`, `ui/tie-breaker.tsx`, `ui/leftovers.tsx` |
+| V2 | **Fairer hidden questions:** at least 2 of the 4 share a factor in their bottoms. New classes and a new benchmark. Class 108 kept as a before and after case | `core/classroom.ts` (version 2 generator), `results/v2` |
+| V3 | **Tamper-evident record:** each event carries the hash of the one before. Signed refusal receipts, a downloadable proof file for a job, and a command that checks it offline | `core/chain.ts`, `hub/receipts.ts`, `src/verify` |
+| V4 | **Data passports:** signed permits that can only be narrowed (macaroon style), checked on `GET_DATA` | `core/passport.ts`, `hub/broker.ts` |
+| V5 | **Break a rule:** turn off one defence in a separate network and run the attacks again. The switch is passed in as a setting. No `if (attack)` in the hub | `hub/defences.ts`, `ui/break-a-rule.tsx` |
+| V6 | **Trust per skill**, a probation tier with less data and a second check, and less credit from tightly linked owners | `core/trust.ts`, `hub/settle.ts`, `hub/discovery.ts` |
+| V7 | **Ambiguity court:** the first split between Checkers freezes the penalty and goes to a person. Counts how often each Checker says "unclear" | `hub/checking.ts` |
+| V8 | **Challenge court:** a reserve stakes trust against a passed rule, and needs a question that proves it wrong | `hub/challenge.ts` |
+| V9 | **Two mistakes in one class**, and more varied stories | `core/classroom.ts`, `agents/prompts` |
+| V10 | **Agents as separate programs** over signed HTTP, a starting network with different histories, and decoy data that alerts a person and never punishes | `src/agent-server` |
+| V11 | New screenshots, README, one-pager and video for whatever was built | docs |
+
+**Still rejected:** EigenTrust, an AI judging the maths, automatic bans on one decoy, and trust that recovers without a person.
+
+### V1 in detail
+- **Rival:** the hub tries 81 simple formulas (9 tops, 9 bottoms). A rival is one that also reaches 0.70 on the hidden questions and does not give the same answers as the passed rule everywhere. It is reported, never used to change the verdict.
+- **Tie-breaker:** the smallest sum whose two predicted answers differ from each other and from the right answer. Values are compared first. If the values never differ, it uses a sum where only the written form differs, such as 10/24 and 5/12, and says so.
+- **Leftovers:** wrong answers the rule does not predict. `slip` means the right bottom with a top 1 to 3 away from the right one, the range used to make the data. Anything else is `unexplained`.
+- Measured before building: 86% of usable addition questions have bottoms with no shared factor. In class 108 `b * d` and `lcm(b, d)` both explain 190 of 223 wrong answers, so nothing in that class can separate them.
+
+**Checks**
+- [ ] `lcm` against `b * d` gives a sum with a shared factor, and both answers are wrong and different
+- [ ] Two rules with equal values everywhere fall back to written form
+- [ ] Class 3 and class 108 report a rival. Class 1 reports none
+- [ ] Every wrong answer is counted once: predicted, slip or unexplained
+- [ ] No agent reply contains a rival, a tie-breaker or a leftover
+
+---
+
 ## Appendix A: tested rule parser
 
 Start from this. It was run against the examples in section 4 and the rejected inputs in Phase 1.

@@ -51,6 +51,8 @@ test.each(
       if ("op" in item && "a" in item) expect(hidden.some((q) => sameSum(q, item as Question))).toBe(false);
       expect(Object.keys(item)).not.toContain("classSeed");
       expect(Object.keys(item)).not.toContain("ruleName");
+      // The teacher's doubts about a rule are built from hidden answers, so agents must not see them.
+      for (const key of ["rival", "tieBreaker", "leftovers"]) expect(Object.keys(item)).not.toContain(key);
     });
     for (const { realName } of classroom.students) {
       expect(text).not.toContain(realName);
