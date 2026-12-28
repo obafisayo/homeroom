@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useState } from "react";
 import { TASK_SKILLS, type TaskSkill } from "@/core/schemas";
 import { TASK_ICON } from "../board/icons";
@@ -30,6 +31,12 @@ const ASK: Record<TaskSkill, { name: string; about: string; button: string }> = 
     about: "30 made-up students share a mistake with past tense or plurals.",
     button: "Make an English class",
   },
+};
+
+/** What a person can also do by hand. */
+const OWN: Partial<Record<TaskSkill, { href: string; text: string }>> = {
+  design: { href: "/subjects/poster", text: "Make my own poster" },
+  edit_image: { href: "/subjects/photo", text: "Edit my own photo" },
 };
 
 /** Who tried, what the network decided, and why. */
@@ -105,6 +112,11 @@ export function Subjects() {
             <button type="button" className="button" disabled={off} onClick={() => ask(skill)}>
               {asking === skill ? "Asking" : ASK[skill].button}
             </button>
+            {OWN[skill] && (
+              <Link className="link mt-2 py-1" href={OWN[skill].href}>
+                {OWN[skill].text}
+              </Link>
+            )}
           </li>
         ))}
       </ul>

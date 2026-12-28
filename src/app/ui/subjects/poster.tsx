@@ -1,54 +1,9 @@
 "use client";
 
+import Link from "next/link";
 import { useState } from "react";
-import { LINE, type Look, linesOf, PAGE, type Words } from "@/core/studio/poster";
 import { act, type Task } from "../network";
-
-/** Draws a look exactly as the network measured it. */
-function Poster({ look, words, label }: { look: Look; words: Words; label: string }) {
-  return (
-    <svg
-      viewBox={`0 0 ${PAGE.width} ${PAGE.height}`}
-      role="img"
-      aria-label={label}
-      className="w-full border border-line"
-    >
-      <rect width={PAGE.width} height={PAGE.height} fill={look.background} />
-      {look.shapes.map(({ x, y, w, h, fill, oval }) =>
-        oval ? (
-          <ellipse
-            key={`${x} ${y} ${w} ${h} ${fill}`}
-            cx={x + w / 2}
-            cy={y + h / 2}
-            rx={w / 2}
-            ry={h / 2}
-            fill={fill}
-          />
-        ) : (
-          <rect key={`${x} ${y} ${w} ${h} ${fill}`} x={x} y={y} width={w} height={h} fill={fill} />
-        ),
-      )}
-      {look.texts.map(({ part, x, y, w, size, colour, align }) => {
-        const middle = align === "center";
-        return (
-          <text
-            key={part}
-            fill={colour}
-            fontSize={size}
-            fontWeight={part === "title" ? 800 : 500}
-            textAnchor={middle ? "middle" : "start"}
-          >
-            {linesOf(words[part], size, w).map((line, index) => (
-              <tspan key={line} x={middle ? x + w / 2 : x} y={y + size * (0.93 + index * LINE)}>
-                {line}
-              </tspan>
-            ))}
-          </text>
-        );
-      })}
-    </svg>
-  );
-}
+import { PosterArt } from "./poster-art";
 
 type Result = Extract<Task["result"], { kind: "design" }>;
 
@@ -76,7 +31,7 @@ export function PosterResult({ jobId, result }: { jobId: string; result: Result 
       <ul className="mt-3 grid max-w-[760px] grid-cols-2 gap-5">
         {looks.map((look, index) => (
           <li key={look.background}>
-            <Poster
+            <PosterArt
               look={look}
               words={stretch ? longer : words}
               label={`Poster ${index + 1}: ${words.title}`}
@@ -89,6 +44,9 @@ export function PosterResult({ jobId, result }: { jobId: string; result: Result 
             >
               {picked === index ? "Your pick" : "I prefer this one"}
             </button>
+            <Link className="link mt-2 block w-fit py-1" href={`/subjects/poster?job=${jobId}&look=${index}`}>
+              Edit this poster
+            </Link>
           </li>
         ))}
       </ul>

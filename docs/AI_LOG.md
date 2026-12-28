@@ -300,3 +300,11 @@ I also used Claude in a separate chat to compare the problems, draft the plan an
 - Before the fixes, 3 of 7 tasks failed. The designer took "round" to mean rounded corners, but the code drew an oval. The photo agent could not find a crop that fitted a wide banner.
 - It renamed a field that an older test relied on. The test caught it, and the field was put back.
 - It had told the author no model setting was needed. The host was set to a slow model with 20 free requests a day, so new classes on the live site failed until the author changed it.
+
+## People can edit photos and make posters (28 Dec 2026)
+
+**What the AI did**
+- Added a photo editor and a poster maker that run only in the browser and show the same measurements an agent's work gets. An uploaded photo is never sent anywhere. An agent's poster can be opened and changed.
+
+**What the AI got wrong**
+- It had built a page about design and photos where only agents could do the work, and nobody could use a photo of their own.

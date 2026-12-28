@@ -14,7 +14,9 @@ const PAGES = [
 ];
 
 function Links({ className, onPick }: { className: string; onPick?: () => void }) {
-  const here = usePathname();
+  // A page inside Subjects still belongs to Subjects.
+  const path = usePathname();
+  const here = path.startsWith("/subjects") ? "/subjects" : path;
   return PAGES.map(({ href, name }) => (
     <li key={href}>
       <Link

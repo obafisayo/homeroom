@@ -35,6 +35,7 @@ const REASONS: Record<string, string> = {
   TEXT_TOO_SMALL: "Some text was too small to read",
   TITLE_NOT_BIGGEST: "The title did not stand out",
   NOT_ALIGNED: "The text did not line up",
+  ON_PHOTO: "Code cannot measure words on a photo. Put a rectangle behind them",
   SAME_LOOK: "The two posters looked alike",
   LONGER_WORDS_DO_NOT_FIT: "Longer words that the agent never saw did not fit",
   CROP_OFF_PHOTO: "The crop went past the edge of the photo",

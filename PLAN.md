@@ -713,11 +713,12 @@ Built in this order: design, image editing, science, English, taste and style. T
 | S4 English | Finds the spelling rule a class shares, as endings | As for maths, 0.70 | 4 words of 12 |
 | S5 Taste | None. A person picks one of two posters that passed | Nothing, because taste cannot be proved | None |
 
+- **S6: people can do it too** (asked for by the author on 28 Dec 2026). A photo editor and a poster maker, with the same measurements shown live. Both run only in the browser: an own photo is never uploaded, nothing reaches the hub or the AI, and nobody's trust changes. An agent's poster can be opened and changed, and a photo can be added to a poster. Pages: `/subjects/photo`, `/subjects/poster`.
 - **Taste never touches trust.** A pick is saved as an event and changes no trust, ranking or verdict. The next designer is told what the teacher picked before, as information.
 - **Specialists join when first needed,** with their own owners, keys and a trust of 50. Two for each skill, so the network has a choice. The hub hires them, and tries the other if one fails or declines.
 - **One agent does each task.** There is no second agent to check, because code can check all of it. In science and English, code writes the follow-up questions from the passed rule.
 - **They need live AI.** There are no saved answers, and the measured results do not cover them.
-- **Photos are drawn by code.** Nobody can upload one, so no real person can appear.
+- **Photos agents get are drawn by code.** Nobody can send them one.
 - New skills: `design`, `edit_image`, `science`, `english`. New field: `jobs.task`. New routes: `/api/tasks`, `/api/taste`.
 
 ### L1 in detail

@@ -33,8 +33,8 @@ export const lookSchema = z.strictObject({
 });
 export const looksSchema = z.strictObject({ looks: z.array(lookSchema).length(2) });
 export type Look = z.infer<typeof lookSchema>;
-type Text = Look["texts"][number];
-type Box = { x: number; y: number; w: number; h: number };
+export type Text = Look["texts"][number];
+export type Box = { x: number; y: number; w: number; h: number };
 
 const EVENTS: { shown: Words; hidden: Words }[] = [
   {
@@ -98,7 +98,7 @@ export function linesOf(words: string, size: number, width: number): string[] {
 }
 
 /** How high a box these words need, or null when one word is wider than the box. */
-function heightFor(text: Text, words: string): number | null {
+export function heightFor(text: Text, words: string): number | null {
   const lines = linesOf(words, text.size, text.w);
   const widest = Math.max(...lines.map((line) => line.length * text.size * LETTER));
   return widest <= text.w ? Math.ceil(lines.length * text.size * LINE) : null;
@@ -132,6 +132,7 @@ export type PosterCode =
   | "TEXT_TOO_SMALL"
   | "TITLE_NOT_BIGGEST"
   | "NOT_ALIGNED"
+  | "ON_PHOTO"
   | "SAME_LOOK"
   | "LONGER_WORDS_DO_NOT_FIT";
 export type PosterProblem = { look: number; part: Part | null; code: PosterCode; more?: string };
@@ -172,6 +173,12 @@ const apart = (one: string, two: string) => {
   const [p, q] = [parseHex(one), parseHex(two)];
   return Math.hypot(...p.map((value, i) => value - q[i]));
 };
+
+/** Words on a person's photo. Its colors change from place to place, so contrast there cannot be measured. */
+export const wordsOnPhoto = ({ texts, shapes }: Look, photo: Box): PosterProblem[] =>
+  texts
+    .filter((text) => overlap(text, photo) && !shapes.some((shape) => !shape.oval && covers(shape, text)))
+    .map(({ part }) => ({ look: 1, part, code: "ON_PHOTO" as const }));
 
 /** Checks both looks against the words in the brief. The agent runs this too. */
 export function checkPoster(looks: Look[], words: Words): PosterProblem[] {

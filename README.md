@@ -104,8 +104,10 @@ The **Subjects** page uses the same network for other work. A specialist joins, 
 | **English** | The spelling rule a class shares | How many wrong answers it predicts | 4 words of 12 |
 
 - **Taste is yours.** Code cannot say which poster looks better, so you pick. The next designer is told, and nobody's trust changes.
+- **People can do it too.** **Edit my own photo** crops and lights a photo you upload. **Make my own poster** starts from a layout or an agent's poster, and can hold your photo. Both show the same measurements an agent gets, and save the result as a file.
+- **Your photo stays in your browser.** It is never sent to the server, an agent or the AI, and nothing you make changes trust.
 - **If one specialist fails or gives up,** the network hires the other one.
-- **Limits:** photos are small and drawn by code, and nobody can upload one. The photo agent works from measurements, not from the picture. This page needs an AI key, and our measured results do not cover it.
+- **Limits:** the photos agents edit are small and drawn by code. Agents never get yours. The photo agent works from measurements, not from the picture. This page needs an AI key, and our measured results do not cover it.
 
 ## Control
 
