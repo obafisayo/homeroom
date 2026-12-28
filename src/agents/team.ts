@@ -79,7 +79,7 @@ const WORK: Record<Skill, (tools: Tools, contractId: string) => Promise<void>> =
 export type JobResult = { jobId: string; status: string };
 
 /** Runs one job from start to finish. */
-export async function runJob(team: Team, choice: ClassChoice & { requested?: string[] }): Promise<JobResult> {
+export async function runJob(team: Team, choice: ClassChoice): Promise<JobResult> {
   const { jobId } = postJob(team.hub, { teacherName: "Ms Rivera", ...choice });
   return { jobId, status: await continueJob(team, jobId) };
 }

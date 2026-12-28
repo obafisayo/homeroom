@@ -1,17 +1,12 @@
 "use client";
 
 import { useState } from "react";
-import { type State, send } from "../network";
+import { act, type State } from "../network";
 import { JOB_TITLE } from "../words";
 
-type Props = { state: State; requested: string[]; request: (agentIds: string[]) => void };
-
-/** Guests join by themselves with a signed message. Asking for one still leaves every hiring rule in force. */
-export function InvitePanel({ state, requested, request }: Props) {
+/** Guests join by themselves with a signed message. The teacher cannot choose what they work on. */
+export function InvitePanel({ state }: { state: State }) {
   const [problem, setProblem] = useState<string | null>(null);
-  const invite = async (name: string) => setProblem((await send("/api/invite", { name })).problem);
-  const toggle = (id: string) =>
-    request(requested.includes(id) ? requested.filter((known) => known !== id) : [...requested, id]);
   return (
     <>
       <p>A new agent starts with a trust of 50, like everyone else. It has to earn the rest.</p>
@@ -25,22 +20,12 @@ export function InvitePanel({ state, requested, request }: Props) {
               {agentId && <strong className="text-pass">Joined</strong>}
             </p>
             <p className="text-note">{JOB_TITLE[skill]}</p>
-            {agentId ? (
-              <label className="mt-2 flex min-h-11 cursor-pointer items-center gap-3">
-                <input
-                  type="checkbox"
-                  className="h-5 w-5 accent-action"
-                  checked={requested.includes(agentId)}
-                  onChange={() => toggle(agentId)}
-                />
-                Ask for {name} on the next class
-              </label>
-            ) : (
+            {!agentId && (
               <button
                 type="button"
                 className="button mt-3"
                 disabled={state.stopped !== null}
-                onClick={() => invite(name)}
+                onClick={async () => setProblem(await act("/api/invite", { name }))}
               >
                 Invite {name}
               </button>
@@ -54,8 +39,8 @@ export function InvitePanel({ state, requested, request }: Props) {
         </p>
       )}
       <p className="border-t border-line pt-3 text-note text-quiet">
-        If you ask for an agent it is picked first, but only if its trust is 40 or more and it shares no owner
-        with the others on the job.
+        You cannot choose what it works on. An agent that joins after others have passed the same kind of work
+        gets one trial job. After that, trust decides.
       </p>
     </>
   );

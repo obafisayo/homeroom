@@ -52,8 +52,8 @@ export function POST(request: Request) {
         case "note":
           return addNote(hub, order.reason);
         case "approve": {
-          if (teacherView(hub, null).job?.id !== order.jobId)
-            throw new HttpError(409, "That job is no longer here. The page now shows the latest one.");
+          if (teacherView(hub, null, order.jobId).job?.id !== order.jobId)
+            throw new HttpError(409, "That job is no longer here.");
           const { allowed, waitingFor } = approval(hub, getJob(hub, order.jobId));
           if (!allowed) throw new HttpError(409, `${waitingFor}.`);
           return approve(hub, order.jobId, order.reason);

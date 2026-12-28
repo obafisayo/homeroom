@@ -3,11 +3,10 @@ import { hiddenQuestions, makeClassroom } from "@/core/classroom";
 import { rightAnswer } from "@/core/questions";
 import { givesAnswer, readyAsks } from "@/core/talk";
 import { pause, stopAll } from "@/hub/control";
-import { postJob } from "@/hub/jobs";
 import { GUESTS, welcomeOwner } from "@/hub/seed";
 import { askAgent, closeAsk, talkAbout } from "@/hub/talk";
 import { tryRule } from "@/hub/try-rule";
-import { Network } from "./helpers";
+import { MINUTE, Network, readAll } from "./helpers";
 
 let net: Network;
 let jobId: string;
@@ -79,40 +78,42 @@ describe("talking to an agent", () => {
   });
 });
 
-describe("guests", () => {
+describe("newcomers", () => {
+  const [fern] = GUESTS;
   const invite = () => {
-    const [fern] = GUESTS;
     welcomeOwner(net.hub, fern);
     return net.join(fern.displayName, fern.ownerName, [fern.skill]);
   };
-  const jobFor = (requested: string[]) => {
-    const job = postJob(net.hub, { teacherName: "Ms Rivera", classSeed: 1, ruleName: "addBoth", requested });
-    const { Ada } = net.bots;
-    Ada.ok("ACCEPT", { contractId: job.contractId });
-    Ada.ok("SUBMIT", {
-      contractId: job.contractId,
-      output: { rule: { top: "a + c", bottom: "b + d" }, explanation: "Adds both." },
-    });
-    return Ada.ok("DISCOVER", { contractId: job.contractId, skill: "write_practice" });
+  const ranking = (lead = net.diagnosed()) =>
+    net.bots.Ada.ok("DISCOVER", { contractId: lead.contractId, skill: "write_practice" }).ranked.map(
+      (agent: { displayName: string }) => agent.displayName,
+    );
+  /** Quill and Proof finish the open job, so work of each kind has passed. */
+  const finish = () => {
+    net.written(contractId, net.bots.Quill);
+    const { contractId: check, work } = net.hire(contractId, "check_practice", net.bots.Proof);
+    net.bots.Proof.ok("SUBMIT", { contractId: check, output: readAll(work.stories) });
+    expect(net.jobStatus(jobId)).toBe("ready");
+    net.time += MINUTE;
   };
 
-  test("a guest is ranked last until the teacher asks for it", () => {
-    const fern = invite();
-    expect(fern.trust).toBe(50);
-    const names = (requested: string[]) =>
-      jobFor(requested).ranked.map((r: { displayName: string }) => r.displayName);
-    expect(names([])).toEqual(["Quill", "Inkwell", "Fern"]);
-    expect(names([fern.id])).toEqual(["Fern", "Quill", "Inkwell"]);
+  test("an agent that joins later gets one trial job, then trust decides", () => {
+    finish();
+    const { trust, id } = invite();
+    expect(trust).toBe(50);
+    const lead = net.diagnosed();
+    expect(ranking(lead)).toEqual(["Fern", "Quill", "Inkwell"]);
+    net.hire(lead.contractId, "write_practice", net.bots.Fern);
+    expect(net.bots.Fern.id).toBe(id);
+    expect(ranking()).toEqual(["Quill", "Inkwell", "Fern"]);
   });
 
-  test("asking for an agent does not get it past the hiring rules", () => {
-    const fern = invite();
-    pause(net.hub, fern.id, "Not today");
-    const { ranked, excluded } = jobFor([fern.id, net.bots.Proof.id]);
-    expect(ranked[0].displayName).toBe("Quill");
-    expect(excluded).toContainEqual(
-      expect.objectContaining({ displayName: "Fern", reasonCode: "AGENT_PAUSED" }),
-    );
+  test("no trial for an agent that was there from the start, and none past the hiring rules", () => {
+    const early = invite();
+    finish();
+    expect(ranking()).toEqual(["Quill", "Inkwell", "Fern"]);
+    pause(net.hub, early.id, "Not today");
+    expect(ranking()).toEqual(["Quill", "Inkwell"]);
   });
 });
 

@@ -66,23 +66,27 @@ type Setup = { away?: string[]; guests?: string[]; ask?: boolean };
 async function runClass(llm: Llm, choice: ClassChoice, setup: Setup = {}): Promise<boolean> {
   const { away = [], guests = [], ask = false } = setup;
   console.log(`\n=== Class ${choice.classSeed}: 30 students, 12 questions ===`);
-  if (guests.length > 0) console.log(`Asking for ${guests.join(" and ")}`);
+  if (guests.length > 0) console.log(`With newcomers ${guests.join(" and ")}`);
   if (away.length > 0) console.log(`Without ${away.join(" and ")}`);
   console.log(llm.mode === "replay" ? "Recorded AI responses\n" : `Real AI calls (${llm.mode} mode)\n`);
   const hub = openNetwork(":memory:");
   const invited = GUESTS.filter((guest) => guests.includes(guest.displayName));
-  for (const guest of invited) welcomeOwner(hub, guest);
-  const cast = [...CAST, ...invited];
   const keys = loadKeys(
     "demo",
-    cast.map((member) => member.displayName),
+    [...CAST, ...invited].map((member) => member.displayName),
   );
   const say = (name: string, text: string) => console.log(`${name.padEnd(8)} ${text}`);
-  const team = await joinTeam({ hub, keys, llm, say, cast });
+  const team = await joinTeam({ hub, keys, llm, say });
+  if (invited.length > 0) {
+    // A guest gets its trial job only if it joins after others have passed work, so do one job first.
+    await runJob(team, choice);
+    for (const guest of invited) welcomeOwner(hub, guest);
+    const joined = await joinTeam({ hub, keys, llm, say, cast: invited });
+    for (const [id, member] of joined.members) team.members.set(id, member);
+  }
   for (const [id, { name }] of team.members) if (away.includes(name)) pause(hub, id, "Trying the reserve");
-  const requested = [...team.members].filter(([, m]) => guests.includes(m.name)).map(([id]) => id);
   const before = llm.calls;
-  const { jobId, status } = await runJob(team, { ...choice, requested });
+  const { jobId, status } = await runJob(team, choice);
   if (ask) await askAll(team, jobId);
 
   console.log("\nWhat the hub decided");

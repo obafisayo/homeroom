@@ -3,7 +3,7 @@ import type { Skill } from "../core/schemas";
 import { HIRE_LINE } from "../core/trust";
 import { completedJobs, trustOf } from "./agents";
 import { contractsOfJob } from "./contracts";
-import { type Agent, agents, type Hub, jobs, owners } from "./db";
+import { type Agent, agents, contracts, type Hub, owners } from "./db";
 
 export type Candidate = {
   rank: number;
@@ -12,8 +12,8 @@ export type Candidate = {
   ownerName: string;
   trust: number;
   completedJobs: number;
-  /** The teacher asked for this agent by name. */
-  requested?: true;
+  /** A newcomer taking its one trial job, ahead of agents with more trust. */
+  trial?: true;
 };
 export type Excluded = {
   agentId: string;
@@ -40,7 +40,11 @@ export function discover(hub: Hub, { skill, jobId, excludeOwners }: Search): Dis
       .map((c) => c.workerId),
   );
 
-  const requested = hub.db.select().from(jobs).where(eq(jobs.id, jobId)).get()?.requested ?? [];
+  const sameWork = hub.db.select().from(contracts).where(eq(contracts.skill, skill)).all();
+  const firstPass = Math.min(...sameWork.flatMap((c) => (c.status === "PASSED" ? (c.settledAt ?? []) : [])));
+  /** Joined after others had passed this kind of work, and never offered any. Without this it could never catch up. */
+  const isNewcomer = (agent: Agent) =>
+    agent.createdAt > firstPass && !sameWork.some((contract) => contract.workerId === agent.id);
   const whyNot = (agent: Agent, trust: number): string | null => {
     if (!agent.skills.includes(skill)) return "NO_SKILL";
     if (agent.status === "paused") return "AGENT_PAUSED";
@@ -67,13 +71,12 @@ export function discover(hub: Hub, { skill, jobId, excludeOwners }: Search): Dis
         ownerName,
         trust,
         completedJobs: completedJobs(hub, agentId),
-        ...(requested.includes(agentId) ? { requested: true as const } : {}),
+        ...(isNewcomer(agent) ? { trial: true as const } : {}),
       });
     }
   }
-  // The teacher's choice comes first, but only among agents that passed every rule above.
-  const asked = (agent: { requested?: true }) => Number(agent.requested ?? false);
-  ranked.sort((x, y) => asked(y) - asked(x) || y.trust - x.trust || x.completedJobs - y.completedJobs);
+  const first = (agent: { trial?: true }) => Number(agent.trial ?? false);
+  ranked.sort((x, y) => first(y) - first(x) || y.trust - x.trust || x.completedJobs - y.completedJobs);
   return {
     ranked: ranked.map((candidate, i) => ({ rank: i + 1, ...candidate })),
     excluded,

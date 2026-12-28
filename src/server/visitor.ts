@@ -34,6 +34,10 @@ export type Visitor = {
   team: Team;
   run: Run | null;
   lab: AbortController | null;
+  /** Tasks pinned to the board that have not started. */
+  queue?: { id: string; classNumber: number }[];
+  /** Why a job could not finish, by job. */
+  problems?: Map<string, string>;
   /** Set while an agent is answering the teacher. */
   asking?: AbortController | null;
 };
@@ -66,7 +70,7 @@ async function open(id: string): Promise<Visitor> {
   }
   const cast = [...CAST, ...invitedGuests(hub)];
   const team = await joinTeam({ hub, keys, llm: llmFromEnv(process.env), cast });
-  return { id, hub, team, run: null, lab: null };
+  return { id, hub, team, run: null, lab: null, queue: [], problems: new Map() };
 }
 
 /** Deletes visitors nobody has used for 6 hours. Only files named after a visitor are touched. */

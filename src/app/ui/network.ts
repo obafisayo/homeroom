@@ -4,15 +4,20 @@ import useSWR, { mutate } from "swr";
 import type { AttackResult } from "@/attacks/report";
 import type { Op } from "@/core/questions";
 import type { Skill } from "@/core/schemas";
-import type { ClassTable, TeacherView } from "@/hub/view";
+import type { TeacherView } from "@/hub/view";
 import type { Activity } from "@/hub/view-activity";
+import type { BoardView } from "@/hub/view-board";
 import type { NetworkAgent } from "@/hub/view-network";
 
-export type State = TeacherView & {
+type Job = NonNullable<TeacherView["job"]> & { problem: string | null };
+export type State = Omit<TeacherView, "job"> & {
+  job: Job | null;
+  board: BoardView;
+  queue: { id: string; number: number; op: Op }[];
+  runningJob: string | null;
   guests: { name: string; owner: string; skill: Skill; agentId: string | null }[];
   recorded: boolean;
   running: boolean;
-  problem: string | null;
   classes: { number: number; op: Op }[];
 };
 
@@ -29,16 +34,12 @@ async function read<T>(url: string, options?: RequestInit): Promise<T> {
 }
 
 /** Asks twice a second while agents work, and every two seconds otherwise. */
-export const useNetwork = () =>
-  useSWR<State, Error>(STATE, read, {
+export const useNetwork = (jobId: string | null = null) =>
+  useSWR<State, Error>(jobId ? `${STATE}?job=${jobId}` : STATE, read, {
+    keepPreviousData: true,
     refreshInterval: (state) => (state?.running ? 500 : 2000),
     dedupingInterval: 200, // The default of 2 seconds would swallow three polls out of four.
     errorRetryInterval: 2000,
-  });
-
-export const useClass = (classNumber: number | null) =>
-  useSWR<ClassTable, Error>(classNumber === null ? null : `${STATE}?class=${classNumber}`, read, {
-    revalidateOnFocus: false,
   });
 
 const showing = { refreshInterval: 1000, dedupingInterval: 200, errorRetryInterval: 2000 };
@@ -58,7 +59,7 @@ export async function send<T>(path: Path, body: object): Promise<Sent<T>> {
   try {
     const headers = { "content-type": "application/json" };
     const data = await read<T>(path, { method: "POST", headers, body: JSON.stringify(body) });
-    await Promise.all([STATE, `${STATE}?show=network`, `${STATE}?show=activity`].map((key) => mutate(key)));
+    await mutate((key) => typeof key === "string" && key.startsWith(STATE));
     return { data, problem: null };
   } catch (error) {
     return { data: null, problem: error instanceof Error ? error.message : UNREACHABLE };

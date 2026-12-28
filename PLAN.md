@@ -661,8 +661,12 @@ Version 1 is frozen on `main`: its 0.70 pass mark, 17 of 20 result, saved answer
 | V2 | **Fairer hidden questions:** at least 2 of the 4 hidden and 2 of the 8 visible questions share a factor in their bottoms. New classes, numbered from 1000, and a new benchmark (`npm run eval:v2`). Class 108 kept as a before and after case | `core/classroom.ts` (version 2 generator), `eval/fair.ts`, `results/v2` |
 | V3 | **Tamper-evident record:** each event carries the hash of the one before. Signed refusal receipts, a downloadable proof file (`GET /api/proof`), and a command that checks it offline (`npm run verify`). New fields: `messages.envelope`, `events.messageHash`, `events.prevHash`, `events.hash` | `core/chain.ts`, `hub/proof.ts`, `src/verify` |
 | V4 | **Data permits:** sealed permits that can only be narrowed (macaroon style). Given with the work on `ACCEPT`, checked on `GET_DATA`. New reason codes: `NO_PERMIT`, `BAD_PERMIT` | `core/permit.ts`, `hub/broker.ts` |
-| W1 | **The whiteboard:** the Job screen becomes one large board to pan and zoom, with a toolbar: select, pens, eraser, sticky note, test a rule, ask, invite. Stop stays in the header, in the same place on every page. Built next, before V5, so later phases are drawn on it | `ui/board/` |
+| W1 | **The whiteboard:** the Job screen becomes a whiteboard with a toolbar: pin a task, test a rule, ask, invite. Pan, zoom, pens and notes were built first, then removed at the author's request. Stop stays in the header, in the same place on every page. Built next, before V5, so later phases are drawn on it | `ui/board/` |
 | W2 | **Work with agents live:** the teacher invites an agent, sees it join and work, points at something and asks about it. The teacher can also write a rule and have the hub test it | `hub/talk.ts`, `agents/talk.ts`, `ui/board/` |
+| E1 | **Evidence board:** the teacher pins tasks and they run one after another. Cards stay on the board, and wires show who was hired, who was passed over and why. The teacher never picks an agent. Built before W3 | `hub/view-board.ts`, `ui/board/` |
+| E2 | **View board as:** the board as the teacher, or as any agent, sees it. It uses the hub's own access code, so it cannot claim more or less than an agent really gets | `hub/lens.ts`, `ui/board/lens.tsx` |
+| E3 | **Stress tests from the board:** drop in a forged card, pause an agent in the middle of its work, or edit answers to questions 9 to 12. The stamp comes from the hub's real reply | `server/stress.ts`, `ui/board/` |
+| E4 | **More task cards:** a tie-breaker probe, where an agent looks for one question that splits two rules, and a story audit, where a Checker reads one story. Code checks both | `core/probe.ts`, `agents/prober.ts` |
 | W3 | **More subjects:** maths, science and English behind one subject interface. Only topics where code can work out the right answer and what a mistake would give | `core/subjects/`, `agents/prompts` |
 | V5 | **Break a rule:** turn off one defence in a separate network and run the attacks again. Four switches: signatures, replay, hidden questions, owner limit. The switch is passed in as a setting, only for a network in memory. No `if (attack)` in the hub. `npm run break` | `hub/defences.ts`, `attacks/break-a-rule.ts`, `ui/break-a-rule.tsx` |
 | V6 | **Trust per skill**, a probation tier with less data and a second check, and less credit from tightly linked owners | `core/trust.ts`, `hub/settle.ts`, `hub/discovery.ts` |
@@ -680,10 +684,17 @@ Version 1 is frozen on `main`: its 0.70 pass mark, 17 of 20 result, saved answer
 - **Everything on the board can be reached by keyboard,** and on a phone the board becomes a simple list.
 - **New message type `SAY`:** an agent's reply to the teacher, signed and sent through `handleEnvelope` like any other. It never changes trust, a contract or a verdict.
 - **The teacher's own rule** is tested by the same code as an agent's. The teacher sees the result. No agent does, because it uses the hidden questions.
-- **What an agent is told** when asked: only what it could already see for that contract. Never hidden questions, real names, or the teacher's notes and drawings.
+- **What an agent is told** when asked: only what it could already see for that contract. Never hidden questions or real names.
 - **Recorded mode:** a question with no saved answer says so clearly. It never shows a made-up answer.
-- **Pen marks and notes** stay in the teacher's browser.
 - **Subjects:** each one supplies its questions, the right answer, a rule language and what a rule predicts. The pass mark, hidden questions, trust and hiring are shared and do not change.
+
+### E1 to E4 in detail (from the author's notes on 28 Dec 2026)
+- **What the board must never do** (the author's rule): let a person choose an agent, accept a task that code cannot check, let the teacher score an agent, or become an open drawing canvas. No pan, zoom, pens or free-text tasks. The teacher's approval decides only whether students see the practice.
+- **The teacher sets tasks and limits. The network does the hiring.** An invited agent gets no favour from the teacher.
+- **Newcomer's trial:** an agent that joined after others had passed work of its kind goes first once, and only once. Every hiring rule still applies. Without this a newcomer with 50 could never be hired ahead of an agent with 54.
+- **The lens tells the truth.** A Checker does see the numbers in a story, because it cannot read the sum without them. It never sees the intended sum, the options or the answers. A Writer sees questions 1 to 8, but no student's answers.
+- **Editing answers:** questions 9 to 12 can be edited with recorded AI, because agents never see them. Editing questions 1 to 8 changes what the agent is asked, so it needs live AI.
+- **Stamps** say BLOCKED or DENIED only when the hub refused a real message, and show its reason code.
 
 ### V1 in detail
 - **Rival:** the hub tries 81 simple formulas (9 tops, 9 bottoms). A rival is one that also reaches 0.70 on the hidden questions and does not give the same answers as the passed rule everywhere. It is reported, never used to change the verdict.

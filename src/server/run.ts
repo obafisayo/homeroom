@@ -1,3 +1,4 @@
+import { randomUUID } from "node:crypto";
 import { setTimeout as sleep } from "node:timers/promises";
 import { AiError, type Answer, Llm, llmFromEnv, MissingAnswer, type Prompt } from "../agents/llm";
 import { continueJob, type Member, RECORDED_CLASSES } from "../agents/team";
@@ -31,16 +32,11 @@ function explain(error: unknown): string {
 }
 
 /** Starts a job and returns at once. The agents carry on in the background. */
-export function startJob(
-  visitor: Visitor,
-  classNumber: number,
-  llm?: Llm,
-  requested: string[] = [],
-): { jobId: string } {
+export function startJob(visitor: Visitor, classNumber: number, llm?: Llm): { jobId: string } {
   const choice = RECORDED_CLASSES.find((c) => c.classSeed === classNumber);
   if (!choice) throw new HttpError(400, "Choose one of the classes on the page.");
   if (visitor.run?.active) throw new HttpError(409, "A job is already running.");
-  const { jobId } = postJob(visitor.hub, { teacherName: "Ms Rivera", ...choice, requested });
+  const { jobId } = postJob(visitor.hub, { teacherName: "Ms Rivera", ...choice });
   const stop = new AbortController();
   const agents = new Map([...visitor.team.members.keys()].map((id) => [id, new AbortController()]));
   const brain = llm ?? (usesRecordings() ? new PausedLlm() : llmFromEnv(process.env));
@@ -73,8 +69,31 @@ export function startJob(
     })
     .finally(() => {
       run.active = false;
+      if (run.problem) visitor.problems?.set(jobId, run.problem);
+      startNext(visitor, llm);
     });
   return { jobId };
+}
+
+const MOST_WAITING = 6;
+
+/** Pins classes to the board. They run one after another, so trust from one job counts in the next. */
+export function pinClasses(visitor: Visitor, classNumbers: number[], llm?: Llm): { pinned: number } {
+  if (!classNumbers.every((number) => RECORDED_CLASSES.some((c) => c.classSeed === number)))
+    throw new HttpError(400, "Choose one of the classes on the page.");
+  if (isStopped(visitor.hub)) throw new HttpError(409, "Everything is stopped. Resume first.");
+  visitor.queue ??= [];
+  if (visitor.queue.length + classNumbers.length > MOST_WAITING)
+    throw new HttpError(409, `At most ${MOST_WAITING} tasks can wait at once.`);
+  visitor.queue.push(...classNumbers.map((classNumber) => ({ id: randomUUID(), classNumber })));
+  startNext(visitor, llm);
+  return { pinned: classNumbers.length };
+}
+
+function startNext(visitor: Visitor, llm?: Llm): void {
+  if (visitor.run?.active || isStopped(visitor.hub)) return;
+  const next = visitor.queue?.shift();
+  if (next) startJob(visitor, next.classNumber, llm);
 }
 
 /** The hub refuses the agent first. Then the AI call it is waiting for is cut off. */
@@ -95,8 +114,10 @@ export function resumeAgent({ hub, run }: Visitor, agentId: string, reason: stri
 }
 
 /** The hub is stopped first, so nothing an agent sends after this can count. */
-export function stopEverything({ hub, run, lab, asking }: Visitor, reason: string) {
+export function stopEverything(visitor: Visitor, reason: string) {
+  const { hub, run, lab, asking } = visitor;
   if (isStopped(hub)) return { ok: true, data: null };
+  visitor.queue = []; // Nothing starts by itself after a person resumes.
   const reply = stopAll(hub, reason);
   if (reply.ok) {
     run?.stop.abort();

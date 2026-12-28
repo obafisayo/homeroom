@@ -10,9 +10,10 @@ import { addNote, approve, resumeAll } from "@/hub/control";
 import { students } from "@/hub/db";
 import { CAST, openNetwork } from "@/hub/seed";
 import { previewClass, teacherView } from "@/hub/view";
+import { boardView } from "@/hub/view-board";
 import { readJson, respond } from "@/server/http";
 import { RateLimit } from "@/server/limits";
-import { PausedLlm, startJob, stopEverything } from "@/server/run";
+import { PausedLlm, pinClasses, startJob, stopEverything } from "@/server/run";
 import type { Visitor } from "@/server/visitor";
 import { tempFolder } from "./fake-ai";
 
@@ -185,4 +186,40 @@ test("the teacher is told when another mistake fits the class, and what to ask",
     "b*d",
     "lcm(b,d)",
   ]);
+});
+
+test("pinned classes run one after another, and trust from one counts in the next", async () => {
+  const visitor = await newVisitor();
+  pinClasses(visitor, [1, 4, 5], new PausedLlm(1));
+  expect(visitor.queue?.length).toBe(2);
+  await until(() => !visitor.run?.active && visitor.queue?.length === 0);
+  const { cards, agents } = boardView(visitor.hub);
+  expect(cards.map((card) => [card.classNumber, card.status])).toEqual([
+    [1, "ready"],
+    [4, "ready"],
+    [5, "ready"],
+  ]);
+  const ada = cards.map((card) => card.hires[0].trust);
+  expect(ada).toEqual([
+    { before: 50, after: 54 },
+    { before: 54, after: 58 },
+    { before: 58, after: 58 }, // One owner, here the teacher, can give at most 8.
+  ]);
+  expect(agents.find((agent) => agent.name === "Ada")?.trust).toBe(58);
+  // An earlier card can still be opened.
+  expect(teacherView(visitor.hub, null, cards[0].id).job?.classNumber).toBe(1);
+  expect(teacherView(visitor.hub, null, "made-up").job?.classNumber).toBe(5);
+});
+
+test("stop clears the waiting tasks, so nothing starts by itself after a resume", async () => {
+  const visitor = await newVisitor();
+  pinClasses(visitor, [1, 2], new PausedLlm(60_000));
+  stopEverything(visitor, "Stopped by the teacher");
+  await until(() => !visitor.run?.active);
+  expect(visitor.queue).toEqual([]);
+  expect(() => pinClasses(visitor, [1])).toThrow("stopped");
+  resumeAll(visitor.hub, "Resumed by the teacher");
+  expect(boardView(visitor.hub).cards.map((card) => card.status)).toEqual(["stopped"]);
+  expect(() => pinClasses(visitor, [99])).toThrow("Choose one");
+  expect(() => pinClasses(visitor, [1, 1, 1, 1, 1, 1, 1])).toThrow("At most");
 });

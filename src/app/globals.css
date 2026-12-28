@@ -57,11 +57,6 @@
     main:has(.board) > #stopped {
       @apply m-3 mb-2 p-3;
     }
-    .board-world {
-      grid-template-columns: repeat(3, max-content);
-      min-width: 100%;
-      zoom: var(--zoom);
-    }
   }
 
   /* Squared paper, behind the class table only. */

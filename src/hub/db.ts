@@ -44,8 +44,6 @@ export const jobs = sqliteTable("jobs", {
   ruleName: text().$type<RuleName>().notNull(),
   status: text().$type<JobStatus>().notNull(),
   createdAt: integer().notNull(),
-  /** Agents the teacher asked for by name. They still have to pass every hiring rule. */
-  requested: text({ mode: "json" }).$type<string[]>(),
 });
 export const students = sqliteTable("students", {
   id: text().primaryKey(),
@@ -144,7 +142,7 @@ create table if not exists owners (id text primary key, name text not null, invi
 create table if not exists agents (id text primary key, ownerId text not null, displayName text not null, publicKey text not null,
   skills text not null, permissions text not null, about text not null, status text not null, joinOrder integer not null unique, createdAt integer not null);
 create table if not exists jobs (id text primary key, teacherName text not null, classSeed integer not null, ruleName text not null,
-  status text not null, createdAt integer not null, requested text);
+  status text not null, createdAt integer not null);
 create table if not exists students (id text primary key, jobId text not null, realName text not null, answers text not null);
 create table if not exists contracts (id text primary key, jobId text not null, requesterId text not null, workerId text not null,
   skill text not null, status text not null, input text, output text, reasonCode text, createdAt integer not null, settledAt integer);
@@ -189,7 +187,7 @@ export function openHub(
     const columns = client.pragma(`table_info(${table})`) as { name: string }[];
     return columns.length > 0 && !columns.some(({ name }) => name === column);
   };
-  if (lacks("events", "hash") || lacks("jobs", "requested")) {
+  if (lacks("events", "hash")) {
     client.close();
     throw new OldNetwork("This network was made by an older version");
   }

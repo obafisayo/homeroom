@@ -188,8 +188,11 @@ function stopInfo(hub: Hub) {
 
 const EVENT_LIMIT = 200;
 
-export function teacherView(hub: Hub, after: number | null) {
-  const job = latestJob(hub);
+const findJob = (hub: Hub, id: string) => hub.db.select().from(jobs).where(eq(jobs.id, id)).get();
+
+/** The newest job, unless the teacher picked another card on the board. */
+export function teacherView(hub: Hub, after: number | null, jobId: string | null = null) {
+  const job = (jobId && findJob(hub, jobId)) || latestJob(hub);
   const log =
     after === null
       ? []

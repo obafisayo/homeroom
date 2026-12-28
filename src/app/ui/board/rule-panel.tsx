@@ -1,10 +1,9 @@
 "use client";
 
 import { type FormEvent, useState } from "react";
-import type { Op } from "@/core/questions";
 import type { TriedRule } from "@/hub/try-rule";
 import { RuleFraction, Sum } from "../fraction";
-import { send } from "../network";
+import { type State, send } from "../network";
 
 const VERDICT = {
   PASSED: { word: "Passed", colour: "text-pass", edge: "border-pass" },
@@ -15,11 +14,13 @@ const VERDICT = {
 const plain = (text: string) => text.replaceAll("\u00d7", "*").replaceAll("\u2212", "-").trim().toLowerCase();
 
 /** The teacher's own idea of the mistake, tested by the same code that tests the agents. */
-export function RulePanel({ classNumber, op }: { classNumber: number; op: Op }) {
+export function RulePanel({ job }: { job: State["job"] }) {
   const [top, setTop] = useState("");
   const [bottom, setBottom] = useState("");
   const [result, setResult] = useState<TriedRule | null>(null);
   const [problem, setProblem] = useState<string | null>(null);
+  if (!job) return <p>Pin a class first. Then you can test your own idea of its mistake here.</p>;
+  const { classNumber, op } = job;
   const test = async (event: FormEvent) => {
     event.preventDefault();
     const reply = await send<TriedRule>("/api/rule", {
@@ -34,7 +35,7 @@ export function RulePanel({ classNumber, op }: { classNumber: number; op: Op }) 
   return (
     <>
       <p>
-        What do you think these students do? Write it for{" "}
+        What do you think the students in class {classNumber} do? Write it for{" "}
         <Sum a={"a" as never} b={"b" as never} op={op} c={"c" as never} d={"d" as never} />
       </p>
       <form onSubmit={test} className="mt-4 grid gap-3">

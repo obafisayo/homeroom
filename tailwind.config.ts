@@ -11,7 +11,6 @@ const config: Config = {
         line: "#CBD4E3",
         action: "#1F4FBF",
         metal: "#D3D8DF", // The frame and the tray.
-        sticky: "#CFE3F7", // The teacher's sticky notes.
         mistake: "#FFE75C", // The class's faulty rule, and nothing else.
         pass: "#17693B",
         fail: "#B3261E",

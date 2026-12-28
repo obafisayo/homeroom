@@ -2,6 +2,7 @@ import { RECORDED_CLASSES } from "@/agents/team";
 import { TABLE_RULES } from "@/core/questions";
 import { previewClass, teacherView } from "@/hub/view";
 import { activityView } from "@/hub/view-activity";
+import { boardView } from "@/hub/view-board";
 import { networkView } from "@/hub/view-network";
 import { HttpError, respond } from "@/server/http";
 import { usesRecordings } from "@/server/run";
@@ -20,21 +21,33 @@ export function GET(request: Request) {
       if (!choice) throw new HttpError(404, "There is no such class.");
       return previewClass(choice.classSeed, choice.ruleName);
     }
-    const { hub, run } = await currentVisitor({ create: true });
+    const visitor = await currentVisitor({ create: true });
+    const { hub, run } = visitor;
     const show = query.get("show");
     if (show === "network") return networkView(hub);
     if (show === "activity") return activityView(hub);
     const after = query.get("after");
     const seq = after === null ? null : Number(after);
     if (seq !== null && !Number.isSafeInteger(seq)) throw new HttpError(400, "after must be a whole number.");
-    const view = teacherView(hub, seq);
-    const mine = view.job && run?.jobId === view.job.id ? run : null;
+    const view = teacherView(hub, seq, query.get("job"));
+    const active = run?.active ? run.jobId : null;
+    const problemWith = ({ id, status }: { id: string; status: string }) =>
+      visitor.problems?.get(id) ?? (status === "open" && id !== active ? CUT_SHORT : null);
+    const opOf = (number: number) =>
+      TABLE_RULES[RECORDED_CLASSES.find((c) => c.classSeed === number)?.ruleName ?? "addBoth"].op;
     return {
       ...view,
+      job: view.job && { ...view.job, problem: problemWith(view.job) },
+      board: boardView(hub),
+      queue: (visitor.queue ?? []).map(({ id, classNumber }) => ({
+        id,
+        number: classNumber,
+        op: opOf(classNumber),
+      })),
+      runningJob: active,
       recorded: usesRecordings(),
       guests: guestList({ hub }),
-      running: mine?.active ?? false,
-      problem: mine ? mine.problem : view.job?.status === "open" ? CUT_SHORT : null,
+      running: active !== null,
       classes: RECORDED_CLASSES.map((c) => ({ number: c.classSeed, op: TABLE_RULES[c.ruleName].op })),
     };
   });
