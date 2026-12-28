@@ -10,10 +10,10 @@ import { attackTrial, classFor, diagnosisTrial, honestTrial, TRIALS } from "./tr
 
 type Say = (text: string) => void;
 
-/** `live` is null when only reporting. Results always come from replaying what was saved. */
-export async function runEval(folder: string, live: EvalLlm | null, say: Say = console.log) {
+/** Runs a trial from saved answers, asking the live model only for the missing ones. */
+export function measureWith(folder: string, live: EvalLlm | null) {
   const saved = new Llm({ mode: "replay", folder: join(folder, "answers") });
-  const measure = async <T>(trial: (llm: Llm) => Promise<T>): Promise<T | null> => {
+  return async <T>(trial: (llm: Llm) => Promise<T>): Promise<T | null> => {
     for (let pass = 1; ; pass++) {
       try {
         return await trial(saved);
@@ -25,6 +25,11 @@ export async function runEval(folder: string, live: EvalLlm | null, say: Say = c
       }
     }
   };
+}
+
+/** `live` is null when only reporting. Results always come from replaying what was saved. */
+export async function runEval(folder: string, live: EvalLlm | null, say: Say = console.log) {
+  const measure = measureWith(folder, live);
 
   const rows: Pick<Results, "diagnosis" | "honest" | "attack"> = { diagnosis: [], honest: [], attack: [] };
   const stories = () => rows.honest.reduce((sum, row) => sum + row.stories, 0);

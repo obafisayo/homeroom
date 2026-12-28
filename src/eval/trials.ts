@@ -20,6 +20,8 @@ const choiceFor = (index: number, firstSeed: number): ClassChoice => ({
   ruleName: RULE_NAMES[index % RULE_NAMES.length],
 });
 export const classFor = (index: number) => choiceFor(index, 101);
+/** Version 2: the same rules in the same order, with fairer hidden questions. 1108 stands beside 108. */
+export const fairClassFor = (index: number) => choiceFor(index, 1101);
 export const attackClassFor = (index: number) => choiceFor(index, 201);
 
 const needsWriter = (step: NextStep) => step.kind === "hire" && step.skill === "write_practice";

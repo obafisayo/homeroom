@@ -1,5 +1,6 @@
 import type { Fraction } from "./fraction";
 import {
+  generateFairQuestions,
   generateQuestions,
   type Question,
   type Random,
@@ -26,6 +27,8 @@ export type Classroom = {
 
 export const QUESTION_COUNT = 12;
 export const VISIBLE_COUNT = 8;
+/** Classes from this number on use version 2 questions. Earlier classes never change. */
+export const FAIR_FROM = 1000;
 const FOLLOWERS = 18;
 const FOLLOW_RATE = 0.9;
 const OTHERS_RIGHT_RATE = 0.88;
@@ -94,7 +97,11 @@ function answer(question: Question, ruleName: RuleName, followsRule: boolean, ra
 
 export function makeClassroom(seed: number, ruleName: RuleName): Classroom {
   const random = seededRandom(seed);
-  const questions = generateQuestions(TABLE_RULES[ruleName].op, QUESTION_COUNT, random);
+  const { op } = TABLE_RULES[ruleName];
+  const questions =
+    seed >= FAIR_FROM
+      ? generateFairQuestions(op, [VISIBLE_COUNT, QUESTION_COUNT - VISIBLE_COUNT], random)
+      : generateQuestions(op, QUESTION_COUNT, random);
   const students = shuffle(NAMES, random).map((realName, index) => {
     const followsRule = index < FOLLOWERS;
     const answers = Object.fromEntries(

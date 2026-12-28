@@ -14,7 +14,9 @@
     "attack:reviews": "tsx src/attacks/index.ts reviews",
     "attack:badwork": "tsx src/attacks/index.ts badwork",
     "record": "tsx src/agents/run-job.ts --record",
-    "eval": "tsx src/eval/index.ts"
+    "eval": "tsx src/eval/index.ts",
+    "verify": "tsx src/verify/index.ts",
+    "eval:v2": "tsx src/eval/fair.ts"
   },
   "dependencies": {
     "@ai-sdk/anthropic": "^4.0.129",
