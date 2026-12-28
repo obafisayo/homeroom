@@ -3,6 +3,7 @@ import { eq } from "drizzle-orm";
 import { goodPractice, storyFor } from "@/attacks/scripted";
 import { agentIdFor, type MessageType, signEnvelope, type Unsigned, writePublicKey } from "@/core/envelope";
 import type { PracticeQuestion } from "@/core/items";
+import type { Permit } from "@/core/permit";
 import { type Op, type RuleName, TABLE_RULES } from "@/core/questions";
 import type { Reading, Sum } from "@/core/readings";
 import type { Skill } from "@/core/schemas";
@@ -21,6 +22,8 @@ export class Bot {
   readonly publicKey = writePublicKey(this.keys.publicKey);
   readonly id = agentIdFor(this.publicKey) ?? "";
   readonly replies: Reply[] = [];
+  /** The permits it was given, by contract. Shown when asking for data, as a real agent does. */
+  readonly permits = new Map<string, Permit>();
   constructor(readonly net: Network) {}
 
   sign(type: MessageType, body: unknown, changes: Partial<Unsigned> = {}) {
@@ -37,8 +40,13 @@ export class Bot {
     };
     return signEnvelope(unsigned, this.keys.privateKey);
   }
-  send(type: MessageType, body: unknown, changes: Partial<Unsigned> = {}): Reply {
+  send(type: MessageType, given: unknown, changes: Partial<Unsigned> = {}): Reply {
+    const { contractId = "" } = given as { contractId?: string };
+    const permit = type === "GET_DATA" ? this.permits.get(contractId) : undefined;
+    const body = permit ? { permit, ...(given as object) } : given;
     const reply = handleEnvelope(this.net.hub, this.sign(type, body, changes));
+    const issued = type === "ACCEPT" && reply.ok && (reply.data as { permit?: Permit }).permit;
+    if (issued) this.permits.set(contractId, issued);
     this.replies.push(reply);
     return reply;
   }

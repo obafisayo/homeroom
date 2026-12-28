@@ -32,6 +32,8 @@ export class AgentClient {
   readonly #privateKey: KeyObject;
   readonly #transport: Transport;
   readonly #now: () => number;
+  /** Data permits, by contract. They come with the work and are shown when asking for student data. */
+  readonly #permits = new Map<string, unknown>();
   readonly publicKey: string;
   readonly id: string;
 
@@ -43,10 +45,18 @@ export class AgentClient {
     this.id = agentIdFor(this.publicKey) ?? "";
   }
 
-  send(type: MessageType, body: unknown): Promise<Reply> {
+  async send(type: MessageType, given: unknown): Promise<Reply> {
+    const { contractId = "" } = given as { contractId?: string };
+    const permit = type === "GET_DATA" ? this.#permits.get(contractId) : undefined;
+    const body = permit ? { permit, ...(given as object) } : given;
     const at = new Date(this.#now()).toISOString();
     const unsigned = { v: 1 as const, id: randomUUID(), from: this.id, keyId: this.id, type, at, body };
-    return this.#transport(signEnvelope(unsigned, this.#privateKey));
+    const reply = await this.#transport(signEnvelope(unsigned, this.#privateKey));
+    if (type === "ACCEPT" && reply.ok) {
+      const { permit: issued } = reply.data as { permit?: unknown };
+      if (issued) this.#permits.set(contractId, issued);
+    }
+    return reply;
   }
 
   /** Sends, checks the shape of the reply and returns it. Throws Refused if the hub says no. */

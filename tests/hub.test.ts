@@ -137,7 +137,10 @@ describe("saving", () => {
     ["the log", "events", "new.action = 'GET_DATA'"],
   ])("a crash in %s saves nothing, and the same message works later", (_, table, when) => {
     net.bots.Ada.ok("ACCEPT", { contractId });
-    const message = net.bots.Ada.sign("GET_DATA", { contractId });
+    const message = net.bots.Ada.sign("GET_DATA", {
+      contractId,
+      permit: net.bots.Ada.permits.get(contractId),
+    });
     const before = net.counts();
     const reads = () => net.hub.db.$client.prepare("select count(*) as n from data_access").get();
     breakWhen(table, when);

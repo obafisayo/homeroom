@@ -1,7 +1,7 @@
 import { eq } from "drizzle-orm";
 import type { Envelope } from "../core/envelope";
 import { findAgent, register } from "./agents";
-import { getData } from "./broker";
+import { getData, permitFor } from "./broker";
 import { disputedQuestions, waitingChecker } from "./checking";
 import { contractForWorker, contractsOfJob, createContract, deadlineOf, moveContract } from "./contracts";
 import { type Contract, contracts, type Hub } from "./db";
@@ -69,7 +69,7 @@ function accept(hub: Hub, contract: Contract): ActionResult {
   if (contract.status !== "OFFERED") throw new Refusal("BAD_STATE", `This contract is ${contract.status}`);
   const first = waitingChecker(hub, contract.jobId);
   const input = buildWork(hub, contract, first ? disputedQuestions(first) : []);
-  moveContract(hub, contract, "ACCEPTED", { input });
+  const accepted = moveContract(hub, contract, "ACCEPTED", { input });
   // Send only the work. input.key says which story is the control.
   return {
     data: {
@@ -77,6 +77,7 @@ function accept(hub: Hub, contract: Contract): ActionResult {
       skill: contract.skill,
       deadline: deadlineOf(contract),
       work: input.work,
+      ...(contract.skill === "diagnose" ? { permit: permitFor(hub, accepted) } : {}),
     },
     why: `Accepted ${contract.skill}`,
   };
@@ -131,10 +132,10 @@ export function runAction(hub: Hub, message: Envelope): ActionResult {
     case "ACCEPT":
       return accept(hub, mine(message.body.contractId));
     case "GET_DATA": {
-      const data = getData(hub, mine(message.body.contractId));
+      const data = getData(hub, mine(message.body.contractId), message.body.permit);
       return {
         data,
-        why: `Trust allows: ${data.tier}`,
+        why: `Allowed to see: ${data.tier}`,
         detail: { tier: data.tier },
       };
     }

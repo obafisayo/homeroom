@@ -1,6 +1,7 @@
 import { createHash, createPublicKey, type KeyObject, sign, verify } from "node:crypto";
 import canonicalize from "canonicalize";
 import { z } from "zod";
+import { permitSchema } from "./permit";
 import { skillSchema } from "./schemas";
 
 export const MAX_BODY_BYTES = 64 * 1024;
@@ -22,7 +23,7 @@ const bodies = {
   DISCOVER: z.strictObject(hiring),
   OFFER: z.strictObject({ ...hiring, workerId: id }),
   ACCEPT: contractOnly,
-  GET_DATA: contractOnly,
+  GET_DATA: z.strictObject({ contractId: id, permit: permitSchema.optional() }),
   // The hub checks output against the contract's skill.
   SUBMIT: z.strictObject({ contractId: id, output: z.unknown() }),
   DECLINE: z.strictObject({

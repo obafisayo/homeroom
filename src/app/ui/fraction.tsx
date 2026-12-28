@@ -35,8 +35,9 @@ export function Sum({ a, b, op, c, d }: Omit<Question, "id">) {
   );
 }
 
-export const RuleFraction = ({ rule }: { rule: Rule }) => (
-  <Fraction n={plainFormula(rule.top)} d={plainFormula(rule.bottom)} marked />
+/** Marked in yellow only when it is the class's mistake. */
+export const RuleFraction = ({ rule, marked = true }: { rule: Rule; marked?: boolean }) => (
+  <Fraction n={plainFormula(rule.top)} d={plainFormula(rule.bottom)} marked={marked} />
 );
 
 /** How a student with the mistake gets their answer. */

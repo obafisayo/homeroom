@@ -658,10 +658,10 @@ Version 1 is frozen on `main`: its 0.70 pass mark, 17 of 20 result, saved answer
 | Phase | What | Files it adds |
 |---|---|---|
 | V1 | **Tie-breaker question** and **answers the rule does not explain**. Teacher's view only, no verdict changes | `core/rivals.ts`, `core/leftovers.ts`, `ui/tie-breaker.tsx`, `ui/leftovers.tsx` |
-| V2 | **Fairer hidden questions:** at least 2 of the 4 share a factor in their bottoms. New classes and a new benchmark. Class 108 kept as a before and after case | `core/classroom.ts` (version 2 generator), `results/v2` |
-| V3 | **Tamper-evident record:** each event carries the hash of the one before. Signed refusal receipts, a downloadable proof file for a job, and a command that checks it offline | `core/chain.ts`, `hub/receipts.ts`, `src/verify` |
-| V4 | **Data passports:** signed permits that can only be narrowed (macaroon style), checked on `GET_DATA` | `core/passport.ts`, `hub/broker.ts` |
-| V5 | **Break a rule:** turn off one defence in a separate network and run the attacks again. The switch is passed in as a setting. No `if (attack)` in the hub | `hub/defences.ts`, `ui/break-a-rule.tsx` |
+| V2 | **Fairer hidden questions:** at least 2 of the 4 hidden and 2 of the 8 visible questions share a factor in their bottoms. New classes, numbered from 1000, and a new benchmark (`npm run eval:v2`). Class 108 kept as a before and after case | `core/classroom.ts` (version 2 generator), `eval/fair.ts`, `results/v2` |
+| V3 | **Tamper-evident record:** each event carries the hash of the one before. Signed refusal receipts, a downloadable proof file (`GET /api/proof`), and a command that checks it offline (`npm run verify`). New fields: `messages.envelope`, `events.messageHash`, `events.prevHash`, `events.hash` | `core/chain.ts`, `hub/proof.ts`, `src/verify` |
+| V4 | **Data permits:** sealed permits that can only be narrowed (macaroon style). Given with the work on `ACCEPT`, checked on `GET_DATA`. New reason codes: `NO_PERMIT`, `BAD_PERMIT` | `core/permit.ts`, `hub/broker.ts` |
+| V5 | **Break a rule:** turn off one defence in a separate network and run the attacks again. Four switches: signatures, replay, hidden questions, owner limit. The switch is passed in as a setting, only for a network in memory. No `if (attack)` in the hub. `npm run break` | `hub/defences.ts`, `attacks/break-a-rule.ts`, `ui/break-a-rule.tsx` |
 | V6 | **Trust per skill**, a probation tier with less data and a second check, and less credit from tightly linked owners | `core/trust.ts`, `hub/settle.ts`, `hub/discovery.ts` |
 | V7 | **Ambiguity court:** the first split between Checkers freezes the penalty and goes to a person. Counts how often each Checker says "unclear" | `hub/checking.ts` |
 | V8 | **Challenge court:** a reserve stakes trust against a passed rule, and needs a question that proves it wrong | `hub/challenge.ts` |

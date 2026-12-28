@@ -48,6 +48,8 @@ function doubtsAbout(rule: Rule, questions: Question[], rows: Row[]) {
   const op = questions[0].op;
   const rival = findRival(rule, op, questions, hiddenQuestions(questions), answers);
   const hidden = new Set(hiddenQuestions(questions).map((q) => q.id));
+  const left = leftovers(rule, questions, answers);
+  const unexplained = left.filter((item) => item.kind === "unexplained");
   return {
     formulasTried: SIMPLE_RULES.length,
     rival: rival && {
@@ -55,8 +57,13 @@ function doubtsAbout(rule: Rule, questions: Question[], rows: Row[]) {
       /** The passed rule's own count over the same answers, so the two can be compared. */
       passedMatched: measureCoverage(rule, questions, answers).matched,
       tieBreaker: tieBreaker(rule, rival.rule, op),
+      /** Answers the passed rule cannot explain and this one can. */
+      explainsLeftovers: unexplained.filter(({ questionId, given }) => {
+        const question = questions.find((q) => q.id === questionId);
+        return question && matches(rival.rule, question, given);
+      }).length,
     },
-    leftovers: leftovers(rule, questions, answers).map(({ row, questionId, ...rest }) => ({
+    leftovers: left.map(({ row, questionId, ...rest }) => ({
       ...rest,
       student: labelOf(row),
       question: questions.findIndex((q) => q.id === questionId) + 1,

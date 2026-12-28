@@ -21,19 +21,14 @@ export function TieBreaker({ mistake }: { mistake: Mistake }) {
   const { tieBreaker, matched, passedMatched, wrong } = rival;
   const fits =
     matched === passedMatched
-      ? "Both explain the whole quiz equally well"
-      : matched > passedMatched
-        ? "The other one explains the whole quiz better"
-        : "The first one explains the whole quiz better";
+      ? `Over the whole quiz, each explains ${matched} of ${wrong} wrong answers, so these answers cannot settle it.`
+      : `Over the whole quiz, the mistake the agent found explains ${passedMatched} of ${wrong} wrong answers. The other explains ${matched}${matched > passedMatched ? ", so it is the better fit" : ""}.`;
   return (
     <section aria-labelledby="tie-title" className="mt-10">
       <h2 id="tie-title" className="text-section font-bold">
         Could it be a different mistake? Yes, one other fits
       </h2>
-      <p className="mt-2 max-w-[46em]">
-        A second formula would also have passed the test. {fits}: {passedMatched} and {matched} of {wrong}{" "}
-        wrong answers.
-      </p>
+      <p className="mt-2 max-w-[46em]">A second formula would also have passed the test. {fits}</p>
       {tieBreaker && (
         <div className="mt-4 border-y border-ink py-4">
           <p className="flex flex-wrap items-center gap-x-3 gap-y-2 text-section">
@@ -46,9 +41,9 @@ export function TieBreaker({ mistake }: { mistake: Mistake }) {
                 className="flex flex-wrap items-center gap-x-3 gap-y-2"
               >
                 <span>If they write</span>
-                <Fraction {...tieBreaker.answers[index]} marked />
+                <Fraction {...tieBreaker.answers[index]} marked={index === 0} />
                 <span>they are following</span>
-                <RuleFraction rule={which} />
+                <RuleFraction rule={which} marked={index === 0} />
                 <span>{index === 0 ? "the mistake the agent found." : "the other mistake."}</span>
               </li>
             ))}

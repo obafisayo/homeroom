@@ -5,7 +5,7 @@ type Mistake = NonNullable<JobView["mistake"]>;
 
 /** The wrong answers the rule does not predict, so the headline number hides nothing. */
 export function Leftovers({ mistake }: { mistake: Mistake }) {
-  const { leftovers } = mistake;
+  const { leftovers, rival } = mistake;
   if (leftovers.length === 0) return null;
   const slips = leftovers.filter((item) => item.kind === "slip").length;
   const unexplained = leftovers.length - slips;
@@ -18,7 +18,11 @@ export function Leftovers({ mistake }: { mistake: Mistake }) {
         {slips} look like slips: the bottom is right and the top is 1 to 3 out.{" "}
         {unexplained === 0
           ? "None is left over, so there is no sign of a second shared mistake."
-          : `${unexplained} fit neither, and could be a second mistake.`}
+          : `${unexplained} fit neither. ${
+              rival && rival.explainsLeftovers > 0
+                ? `The other mistake above explains ${rival.explainsLeftovers} of them.`
+                : "They could be a second mistake."
+            }`}
       </p>
       <details className="mt-2">
         <summary className="link min-h-11 py-2">See all {leftovers.length}</summary>
