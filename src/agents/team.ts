@@ -10,7 +10,7 @@ import { AgentClient, type Transport } from "./client";
 import { diagnose, hire } from "./diagnoser";
 import type { Llm } from "./llm";
 import { designPoster, editPhoto } from "./makers";
-import { diagnoseEnglish, diagnoseScience } from "./subject-diagnosers";
+import { diagnoseEnglish, diagnoseMaths, diagnoseScience } from "./subject-diagnosers";
 import type { Tools } from "./work";
 import { writePractice } from "./writer";
 
@@ -79,6 +79,7 @@ const WORK: Record<Skill, (tools: Tools, contractId: string) => Promise<void>> =
   check_practice: checkPracticeStories,
   design: designPoster,
   edit_image: editPhoto,
+  maths: diagnoseMaths,
   science: diagnoseScience,
   english: diagnoseEnglish,
 };

@@ -100,14 +100,16 @@ The **Subjects** page uses the same network for other work. A specialist joins, 
 |---|---|---|---|
 | **Design** | Two posters | Contrast, size, spacing, alignment | Longer words must still fit |
 | **Image editing** | A crop, brightness and contrast | Shape, subject kept whole, light, lost detail | The same edit on a second photo |
+| **Harder maths** | The mistake a class shares, as a formula. 22 topics from JSS1 to JUPEB direct entry | How many wrong answers it predicts | 4 questions of 12 |
 | **Science** | The mistake a class shares, as a formula | How many wrong answers it predicts | 4 questions of 12 |
 | **English** | The spelling rule a class shares | How many wrong answers it predicts | 4 words of 12 |
 
 - **Taste is yours.** Code cannot say which poster looks better, so you pick. The next designer is told, and nobody's trust changes.
-- **People can do it too.** **Edit my own photo** crops and lights a photo you upload. **Make my own poster** starts from a layout or an agent's poster, and can hold your photo. Both show the same measurements an agent gets, and save the result as a file.
-- **Your photo stays in your browser.** It is never sent to the server, an agent or the AI, and nothing you make changes trust.
+- **People can do it too.** **Edit my own photo** crops and lights a photo you upload, iPhone HEIC photos included. **Make my own poster** starts from a layout or an agent's poster, and can hold your photo. Both show the same measurements an agent gets.
+- **Your photo stays in your browser.** Mark what must stay in, such as a face, and code warns you if a crop cuts it. You can ask an agent to plan the edit: it gets the average light in at most 144 squares and your box, and your browser does the editing. That work changes nobody's trust.
+- **Your work is kept** in the browser until you remove it, so remove it on a shared computer.
 - **If one specialist fails or gives up,** the network hires the other one.
-- **Limits:** the photos agents edit are small and drawn by code. Agents never get yours. The photo agent works from measurements, not from the picture. This page needs an AI key, and our measured results do not cover it.
+- **Limits:** the photos agents edit are small and drawn by code. Agents never get yours, and code cannot tell what it shows unless you mark it. The photo agent works from measurements, not from the picture. This page needs an AI key, and our measured results do not cover it.
 
 ## Control
 

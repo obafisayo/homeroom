@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { act, type State } from "../network";
+import { MathsForm } from "../subjects/maths-form";
 import { CLASS_TOPIC } from "../words";
 import { EditAnswers } from "./edit-answers";
 import { NewClassForm } from "./new-class";
@@ -21,6 +22,11 @@ export function PinPanel({ state }: { state: State }) {
         practice for it.
       </p>
       <NewClassForm live={state.live} off={off} />
+      <section className="mt-4 border-2 border-ink p-4">
+        <h3 className="font-hand text-[21px]">Harder maths</h3>
+        <p className="mt-1 mb-3">From JSS1 to JUPEB direct entry. A maths specialist finds the mistake.</p>
+        <MathsForm off={off || !state.live} linked />
+      </section>
       <h3 className="mt-6 font-hand text-[21px]">Classes with saved answers</h3>
       <p className="text-note">The same class gives the same result every time, so anyone can check it.</p>
       <ul className="mt-2">

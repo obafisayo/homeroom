@@ -6,6 +6,7 @@ import { loadKeys } from "@/agents/keys";
 import { Llm } from "@/agents/llm";
 import { joinTeam } from "@/agents/team";
 import { TASK_SKILLS, type TaskSkill } from "@/core/schemas";
+import { ownPhoto } from "@/core/studio/own-photo";
 import {
   applyEdit,
   checkEdit,
@@ -17,6 +18,8 @@ import {
 import { checkLongerWords, checkPoster, type Look, posterBrief } from "@/core/studio/poster";
 import { englishLesson, predictEnglish } from "@/core/subjects/english";
 import { judgeLesson } from "@/core/subjects/lesson";
+import { mathsAnswer, mathsLesson, mathsSeed, predictMaths } from "@/core/subjects/maths";
+import { MATHS_TOPICS } from "@/core/subjects/maths-topics";
 import { predictScience, scienceLesson } from "@/core/subjects/science";
 import { contracts, events, jobs, trustEvents } from "@/hub/db";
 import { CAST, openNetwork } from "@/hub/seed";
@@ -115,6 +118,33 @@ test("the real mistake passes the hidden test, and no other mistake does", () =>
   }
 });
 
+test.each(
+  MATHS_TOPICS.map((topic, index) => ({ ...topic, index })),
+)("$level $name: 16 clear questions, and only the real mistake passes", ({
+  index,
+  ask,
+  numbers,
+  right,
+  mistakes,
+}) => {
+  // Every letter in the question has numbers, and the other way round.
+  expect([...new Set(ask.match(/\{[abcd]\}/g))].sort()).toEqual(Object.keys(numbers).map((n) => `{${n}}`));
+  for (let i = 0; i < 25; i++) {
+    const lesson = mathsLesson(mathsSeed(index, 1000 + i * 91));
+    expect(lesson.items.length + lesson.spare.length).toBe(16);
+    for (const rule of [right, ...mistakes])
+      expect(judgeLesson(lesson, predictMaths(rule)).verdict === "PASSED").toBe(rule === lesson.mistake);
+  }
+});
+
+test("maths answers can be negative, are in lowest terms, and never divide by zero", () => {
+  const at = { a: 2, b: 6, c: 4, d: 0 };
+  expect(mathsAnswer({ top: "0 - b", bottom: "c" }, at)).toBe("-3/2");
+  expect(mathsAnswer({ top: "b", bottom: "0 - a" }, at)).toBe("-3");
+  expect(mathsAnswer({ top: "b - b", bottom: "0 - a" }, at)).toBe("0");
+  expect(mathsAnswer({ top: "b", bottom: "d" }, at)).toBeNull();
+});
+
 /** A model that answers each kind of task from its seed, or whatever `replies` says. */
 function model(hub: Visitor["hub"], replies: Partial<Record<TaskSkill, () => unknown>> = {}) {
   const asked: string[] = [];
@@ -124,9 +154,10 @@ function model(hub: Visitor["hub"], replies: Partial<Record<TaskSkill, () => unk
     if (replies[job.task]) return replies[job.task]?.();
     if (job.task === "design") return good;
     if (job.task === "edit_image") return { working: "", ...goodEdit(job.classSeed) };
-    const { mistake } = job.task === "science" ? scienceLesson(job.classSeed) : englishLesson(job.classSeed);
+    const make = { maths: mathsLesson, science: scienceLesson, english: englishLesson };
+    const { mistake } = make[job.task](job.classSeed);
     const explanation = "They use the wrong step.";
-    return job.task === "science"
+    return job.task !== "english"
       ? { working: "", candidates: [{ ...mistake, explanation }] }
       : { working: "", candidates: [{ rule: mistake, explanation }] };
   };
@@ -170,7 +201,8 @@ test.each(TASK_SKILLS)("%s: a specialist joins, is hired, passes and earns trust
     result: { kind: skill },
     tries: [{ status: "PASSED", points: 4, trust: 54 }],
   });
-  if (task.result.kind === "science" || task.result.kind === "english") {
+  if (task.result.kind !== "design" && task.result.kind !== "edit_image") {
+    expect(task.result.students).toBeGreaterThanOrEqual(15);
     expect(task.result.same).toBe(true);
     expect(task.result.practice).toHaveLength(4);
     for (const { right, faulty } of task.result.practice) expect(faulty).not.toBe(right);
@@ -196,6 +228,8 @@ test("nothing hidden is sent to the agent or to the AI", async () => {
       for (const words of Object.values(posterBrief(job.classSeed).hidden)) expect(sent).not.toContain(words);
     if (skill === "edit_image")
       expect(sent).not.toContain(JSON.stringify(photoBrief(job.classSeed).second.light));
+    if (skill === "maths")
+      for (const { ask } of mathsLesson(job.classSeed).items.slice(8)) expect(sent).not.toContain(ask);
     if (skill === "science")
       for (const { ask } of scienceLesson(job.classSeed).items.slice(8)) expect(sent).not.toContain(ask);
     if (skill === "english")
@@ -228,6 +262,39 @@ test("work that fails the hidden test costs trust, and the network asks the next
     tries: [
       { name: "Gloss", status: "FAILED", points: -20, trust: 30 },
       { name: "Comma", status: "PASSED", points: 4 },
+    ],
+  });
+});
+
+test("a person's own photo: the agent gets squares of light, and nobody's trust changes", async () => {
+  const visitor = await newVisitor();
+  const { hub } = visitor;
+  const light = Array.from({ length: 96 }, () => 60);
+  const photo = ownPhoto({ across: 12, down: 8, light }, { x: 0.4, y: 0.3, w: 0.2, h: 0.3 }, [1, 1]);
+  const edit = { crop: { x: 35, y: 15, w: 50, h: 50 }, brightness: 70, contrast: 1 };
+  const { llm, asked } = model(hub, { edit_image: () => ({ working: "", ...edit }) });
+  await askForTask(visitor, "edit_image", llm, { photo });
+  await finished(visitor);
+  expect(tasksView(hub)[0]).toMatchObject({
+    status: "ready",
+    result: { own: photo, edit, light: { before: 60, after: 130, second: null } },
+    tries: [{ status: "PASSED", points: 0, trust: 50 }],
+  });
+  expect(asked).toHaveLength(1);
+  // Bad work on it costs nothing either, so a person cannot use a photo to lower an agent's trust.
+  const editors = [...visitor.team.members.values()].filter((m) => ["Lumen", "Shutter"].includes(m.name));
+  for (const agent of editors)
+    agent.script = async (contractId) => {
+      await agent.client.send("ACCEPT", { contractId });
+      await agent.client.send("SUBMIT", { contractId, output: { ...edit, brightness: 0 } });
+    };
+  await askForTask(visitor, "edit_image", llm, { photo });
+  await finished(visitor);
+  expect(tasksView(hub)[0]).toMatchObject({
+    status: "failed",
+    tries: [
+      { status: "FAILED", points: 0 },
+      { status: "FAILED", points: 0 },
     ],
   });
 });

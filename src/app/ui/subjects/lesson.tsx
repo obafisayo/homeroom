@@ -3,7 +3,7 @@
 import { Fraction, RuleFraction } from "../fraction";
 import type { Task } from "../network";
 
-type Result = Extract<Task["result"], { kind: "science" | "english" }>;
+type Result = Extract<Task["result"], { kind: "maths" | "science" | "english" }>;
 
 /** Yellow is only for the class's mistake. */
 function Answer({ text, mistake = false }: { text: string; mistake?: boolean }) {
@@ -13,7 +13,7 @@ function Answer({ text, mistake = false }: { text: string; mistake?: boolean }) 
 }
 
 function Found({ result }: { result: Result }) {
-  const { rule, ruleText, letters, explanation, test, same } = result;
+  const { rule, ruleText, letters, explanation, method, students, test, same } = result;
   if (!explanation) return null;
   return (
     <div className="mt-4 max-w-[46em]">
@@ -29,11 +29,21 @@ function Found({ result }: { result: Result }) {
             ) : (
               <RuleFraction rule={rule} />
             )}
-            , where a is the {letters.a} and b is the {letters.b}
+            , where the letters are {letters}
           </>
         )}
         {ruleText && <mark className="px-[0.2em]">{ruleText}</mark>}
       </p>
+      {method && (
+        <p className="mt-2">
+          <strong>The right way:</strong> {method}
+        </p>
+      )}
+      {students !== null && (
+        <p className="mt-2">
+          <strong>{students}</strong> of 30 students gave this answer to at least 8 of the 12 questions.
+        </p>
+      )}
       {test && (
         <p className="mt-2">
           Tested on 4 questions it never saw, it predicted <strong>{test.matched}</strong> of {test.wrong}{" "}
@@ -47,7 +57,7 @@ function Found({ result }: { result: Result }) {
   );
 }
 
-/** A science or English class: what the students wrote, what was found, and what to ask next. */
+/** A maths, science or English class: what the students wrote, what was found, and what to ask next. */
 export function LessonResult({ result }: { result: Result }) {
   const { quiz, practice } = result;
   return (

@@ -70,6 +70,18 @@ export const GUESSER: CastMember = {
 
 /** Agents for work that is not a maths class. They join when their skill is first needed. */
 export const SPECIALISTS: CastMember[] = [
+  {
+    displayName: "Sigma",
+    ownerName: "Zuma Rock College",
+    skill: "maths",
+    about: "Finds the faulty step in harder maths",
+  },
+  {
+    displayName: "Abacus",
+    ownerName: "Palmgrove Academy",
+    skill: "maths",
+    about: "Finds the faulty step in harder maths",
+  },
   { displayName: "Mosaic", ownerName: "Paperkite Design", skill: "design", about: "Lays out posters" },
   { displayName: "Easel", ownerName: "Fernhill Studio", skill: "design", about: "Lays out posters" },
   {

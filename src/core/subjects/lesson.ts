@@ -1,9 +1,10 @@
 import { seededRandom } from "../classroom";
 import { MIN_WRONG_ANSWERS, PASS_MARK, type Verdict } from "../evidence";
 import type { Random } from "../questions";
+import type { Vars } from "../rule";
 
 /** One quiz question in any subject. Answers are plain text, so code can compare them exactly. */
-export type Item = { id: string; ask: string; right: string };
+export type Item = { id: string; ask: string; right: string; at?: Vars };
 export type Lesson = { topic: string; items: Item[]; rows: string[][] };
 export type Predict = (item: Item) => string | null;
 
@@ -63,10 +64,10 @@ export function judgeLesson(lesson: Lesson, predict: Predict) {
 
 /** What an agent gets: counts of each wrong answer to questions 1 to 8. No student and no hidden question. */
 export const countWrong = ({ items, rows }: Lesson) =>
-  items.slice(0, SEEN).map(({ ask, right }, i) => {
+  items.slice(0, SEEN).map(({ ask, right, at }, i) => {
     const counts = new Map<string, number>();
     for (const row of rows) if (row[i] !== right) counts.set(row[i], (counts.get(row[i]) ?? 0) + 1);
     const wrong = [...counts].map(([answer, students]) => ({ answer, students }));
     wrong.sort((x, y) => y.students - x.students || (x.answer < y.answer ? -1 : 1));
-    return { ask, right, wrong };
+    return { ask, right, wrong, ...(at ? { at } : {}) };
   });

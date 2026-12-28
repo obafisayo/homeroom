@@ -4,6 +4,7 @@ import useSWR, { mutate } from "swr";
 import type { AttackResult } from "@/attacks/report";
 import type { Op } from "@/core/questions";
 import type { Skill, TaskSkill } from "@/core/schemas";
+import type { Level } from "@/core/subjects/maths-topics";
 import type { Lens } from "@/hub/lens";
 import type { TeacherView } from "@/hub/view";
 import type { Activity } from "@/hub/view-activity";
@@ -64,7 +65,13 @@ export const useAgents = () => useSWR<NetworkAgent[], Error>(`${STATE}?show=netw
 export const useActivity = () => useSWR<Activity, Error>(`${STATE}?show=activity`, read, showing);
 
 export type Task = TaskView & { running: boolean; problem: string | null };
-export type Tasks = { live: boolean; waiting: { id: string; skill: TaskSkill }[]; tasks: Task[] };
+export type Topic = { level: Level; name: string; index: number };
+export type Tasks = {
+  live: boolean;
+  topics: Topic[];
+  waiting: { id: string; skill: TaskSkill }[];
+  tasks: Task[];
+};
 export const useTasks = () => useSWR<Tasks, Error>(TASKS, read, showing);
 
 /** Runs one attack for real and waits for its result. */

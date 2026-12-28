@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import type { Task } from "../network";
 
 type Result = Extract<Task["result"], { kind: "edit_image" }>;
@@ -34,7 +35,28 @@ function Picture({
 
 /** The photo before and after, and the second photo that tested the edit. */
 export function PhotoResult({ jobId, result }: { jobId: string; result: Result }) {
-  const { subject, ratio, edit, light } = result;
+  const { subject, ratio, edit, light, own } = result;
+  if (own)
+    return (
+      <>
+        <p className="mt-2 max-w-[46em]">
+          The agent never got your photo. It got this: the average light in {own.across} by {own.down}{" "}
+          squares, and the box you marked. There was no hidden test, and no trust changes, because you chose
+          the photo.
+        </p>
+        <div className="mt-4">
+          <Picture
+            jobId={jobId}
+            which="before"
+            label="All the agent had"
+            note={`Average light ${light.before}`}
+          />
+        </div>
+        <Link className="link mt-3 inline-block py-1" href="/subjects/photo">
+          Open the photo editor
+        </Link>
+      </>
+    );
   return (
     <>
       <p className="mt-2 max-w-[46em]">

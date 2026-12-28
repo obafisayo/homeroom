@@ -16,6 +16,7 @@ export const DOING: Record<Skill, string> = {
   check_practice: "is checking every story",
   design: "is designing two posters",
   edit_image: "is editing the photo",
+  maths: "is looking for the maths mistake",
   science: "is looking for the science mistake",
   english: "is looking for the English mistake",
 };
@@ -25,6 +26,7 @@ export const JOB_TITLE: Record<Skill, string> = {
   check_practice: "Checks the practice",
   design: "Designs posters",
   edit_image: "Edits photos",
+  maths: "Finds harder maths mistakes",
   science: "Finds science mistakes",
   english: "Finds English mistakes",
 };
@@ -34,6 +36,7 @@ export const TO_HIRE: Record<Skill, string> = {
   check_practice: "a checker",
   design: "a designer",
   edit_image: "a photo editor",
+  maths: "a maths agent",
   science: "a science agent",
   english: "an English agent",
 };

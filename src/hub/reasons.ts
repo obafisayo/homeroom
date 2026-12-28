@@ -3,6 +3,7 @@ import type { TaskSkill } from "../core/schemas";
 const TASK_NAMES: Record<TaskSkill, string> = {
   design: "the poster",
   edit_image: "the photo",
+  maths: "the maths class",
   science: "the science class",
   english: "the English class",
 };

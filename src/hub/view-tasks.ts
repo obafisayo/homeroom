@@ -1,15 +1,15 @@
 import { and, desc, eq, isNotNull } from "drizzle-orm";
 import type { Rule } from "../core/rule";
-import { applyEdit, type Edit, measureLight, photoBrief } from "../core/studio/photo";
+import { applyEdit, type Edit, measureLight } from "../core/studio/photo";
 import { type Look, posterBrief } from "../core/studio/poster";
-import { type EndingRule, englishLesson, predictEnglish } from "../core/subjects/english";
+import { type LessonSkill, openLesson, studentsWith } from "../core/subjects";
+import type { EndingRule } from "../core/subjects/english";
 import { countWrong } from "../core/subjects/lesson";
-import { predictScience, scienceLesson } from "../core/subjects/science";
 import { findAgent, trustOf } from "./agents";
 import { contractsOfJob } from "./contracts";
 import { type Contract, events, type Hub, type Job, jobs, type TaskSkill, trustEvents } from "./db";
 import { inWords } from "./reasons";
-import { lessonOf, tastes } from "./tasks";
+import { photoFor, tastes } from "./tasks";
 
 const MOST = 8;
 const quoted = (text: string) => `\u201c${text}\u201d`;
@@ -43,35 +43,35 @@ function poster(hub: Hub, job: Job, done: Contract | undefined) {
   };
 }
 
-function photo({ classSeed }: Job, done: Contract | undefined) {
-  const { photo: before, second, use, subject, ratio } = photoBrief(classSeed);
+function photo(job: Job, done: Contract | undefined) {
+  const { photo: before, second, use, subject, ratio } = photoFor(job);
   const edit = done ? (done.output as Edit) : null;
   const light = (of: typeof before) => measureLight(edit ? applyEdit(of, edit) : of).mean;
   return {
-    ...{ kind: "edit_image" as const, use, subject, ratio, edit },
-    light: { before: measureLight(before).mean, after: edit && light(before), second: edit && light(second) },
+    ...{ kind: "edit_image" as const, use, subject, ratio, edit, own: job.photo },
+    light: {
+      before: measureLight(before).mean,
+      after: edit && light(before),
+      second: edit && second && light(second),
+    },
   };
 }
 
 function lesson(hub: Hub, job: Job, done: Contract | undefined) {
-  const science = job.task === "science" ? scienceLesson(job.classSeed) : null;
-  const english = science ? null : englishLesson(job.classSeed);
-  const made = science ?? (english as NonNullable<typeof english>);
+  const kind = job.task as LessonSkill;
+  const { lesson: made, truth, predict, title, letters, method } = openLesson(kind, job.classSeed);
   const output = done?.output as { rule: unknown; explanation: string } | undefined;
-  const found = done && lessonOf(job, output).predict;
-  const truth = science
-    ? predictScience(science.mistake)
-    : predictEnglish((english as NonNullable<typeof english>).mistake);
+  const found = output && predict(output.rule);
   const every = [...made.items, ...made.spare];
   return {
-    kind: job.task as "science" | "english",
-    topic: made.topic,
+    ...{ kind, title, letters },
     quiz: countWrong(made).map(({ ask, right, wrong }) => ({ ask, right, common: wrong[0] ?? null })),
-    /** Science is a formula the screen writes as a fraction. English is a sentence. */
-    rule: output && science ? (output.rule as Rule) : null,
-    ruleText: output && english ? endingInWords(output.rule as EndingRule) : null,
-    letters: science && { a: science.about.a, b: science.about.b },
+    /** Maths and science are a formula the screen writes as a fraction. English is a sentence. */
+    rule: output && kind !== "english" ? (output.rule as Rule) : null,
+    ruleText: output && kind === "english" ? endingInWords(output.rule as EndingRule) : null,
     explanation: output?.explanation ?? null,
+    method: output ? method : null,
+    students: found ? studentsWith(made, found) : null,
     test: done ? (testOf(hub, done.id) ?? null) : null,
     /** Compared by the answers the two rules give, once the work has passed. */
     same: found ? every.every((item) => found(item) === truth(item)) : null,
@@ -131,8 +131,9 @@ export function taskNow(hub: Hub): { name: string; skill: TaskSkill } | null {
 export function taskPhoto(hub: Hub, jobId: string, which: "before" | "after" | "second") {
   const job = hub.db.select().from(jobs).where(eq(jobs.id, jobId)).get();
   if (job?.task !== "edit_image") return null;
-  const made = photoBrief(job.classSeed);
+  const made = photoFor(job);
   if (which === "before") return made.photo;
   const done = contractsOfJob(hub, jobId).find((c) => c.status === "PASSED");
-  return done ? applyEdit(which === "after" ? made.photo : made.second, done.output as Edit) : null;
+  const from = which === "after" ? made.photo : made.second;
+  return done && from ? applyEdit(from, done.output as Edit) : null;
 }

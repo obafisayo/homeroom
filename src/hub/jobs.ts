@@ -43,8 +43,8 @@ export function loadClass(hub: Hub, job: Job): ClassData {
 }
 
 /** How the teacher shaped this class, if they did. Its work then changes no trust, or they could score an agent. */
-export const shapedByTeacher = ({ edited, mistake }: Job): "edited" | "mistake" | null =>
-  edited > 0 ? "edited" : mistake?.by === "teacher" ? "mistake" : null;
+export const shapedByTeacher = ({ edited, mistake, photo }: Job): "edited" | "mistake" | "photo" | null =>
+  edited > 0 ? "edited" : mistake?.by === "teacher" ? "mistake" : photo ? "photo" : null;
 
 /** One answer the teacher changed. The student is a position in the class table, never a name. */
 export type AnswerEdit = { student: number; question: string; answer: Fraction };

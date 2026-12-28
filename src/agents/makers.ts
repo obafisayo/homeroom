@@ -2,11 +2,12 @@ import { z } from "zod";
 import {
   applyEdit,
   checkEdit,
+  cropSizes,
   type Edit,
   editSchema,
-  LEAST_SHARE,
   measureLight,
   type Photo,
+  ROOM,
 } from "../core/studio/photo";
 import { checkPoster, type Look, looksSchema, PARTS, type Words } from "../core/studio/poster";
 import { designPrompt } from "./prompts/design";
@@ -66,9 +67,6 @@ const photoWork = z.object({
   light: z.object({ mean: z.number(), spread: z.number(), lost: z.number() }),
 });
 
-/** Pixels kept free around the subject, because it moves a little between two photos. */
-const ROOM = 3;
-
 /** Average light of each 10 by 10 square, so the AI can reason about a crop without the picture. */
 function blocks(photo: Photo): number[][] {
   const at = (row: number, column: number) => {
@@ -77,19 +75,6 @@ function blocks(photo: Photo): number[][] {
   };
   const columns = Array.from({ length: photo.width / 10 }, (_, column) => column);
   return Array.from({ length: photo.height / 10 }, (_, row) => columns.map((column) => at(row, column)));
-}
-
-/** The crop sizes worth trying: the right shape, room for the subject, and the subject large enough. */
-function cropSizes({ width, height, subject }: Photo, [across, down]: [number, number]) {
-  const sizes = Array.from({ length: 80 }, (_, i) => ({ w: across * (i + 1), h: down * (i + 1) }));
-  return sizes.filter(
-    ({ w, h }) =>
-      w <= width &&
-      h <= height &&
-      w >= subject.w + 2 * ROOM &&
-      h >= subject.h + 2 * ROOM &&
-      (subject.w * subject.h) / (w * h) >= LEAST_SHARE,
-  );
 }
 
 export async function editPhoto(tools: Tools, contractId: string): Promise<void> {
@@ -120,11 +105,12 @@ export async function editPhoto(tools: Tools, contractId: string): Promise<void>
         return { fix: { last: draft, badFormat: whatIsWrong(read.error) }, why: "Bad format" };
       const wrong = checkEdit(photo, ratio, read.data);
       const s = subjectBox;
+      // A crop that already reaches the edge of the photo can give no more room on that side.
       const spare = Math.min(
-        s.x - whole.x,
-        s.y - whole.y,
-        whole.x + whole.w - s.x - s.w,
-        whole.y + whole.h - s.y - s.h,
+        whole.x === 0 ? ROOM : s.x - whole.x,
+        whole.y === 0 ? ROOM : s.y - whole.y,
+        whole.x + whole.w === width ? ROOM : whole.x + whole.w - s.x - s.w,
+        whole.y + whole.h === height ? ROOM : whole.y + whole.h - s.y - s.h,
       );
       if (wrong.length === 0 && spare >= ROOM) return { good: read.data };
       const cropLight = measureLight(applyEdit(photo, { crop: whole, brightness: 0, contrast: 1 })).mean;

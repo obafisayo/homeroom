@@ -7,10 +7,16 @@ import { TASK_ICON } from "../board/icons";
 import { act, type Task, useNetwork, useTasks } from "../network";
 import { DOING } from "../words";
 import { LessonResult } from "./lesson";
+import { MathsForm } from "./maths-form";
 import { PhotoResult } from "./photo";
 import { PosterResult } from "./poster";
 
 const ASK: Record<TaskSkill, { name: string; about: string; button: string }> = {
+  maths: {
+    name: "Harder maths",
+    about: "30 made-up students share a mistake, at any level from JSS1 to JUPEB direct entry.",
+    button: "Make a maths class",
+  },
   design: {
     name: "Design",
     about: "Two posters for a school event. You pick the one you like.",
@@ -52,7 +58,11 @@ function Tries({ tries }: Pick<Task, "tries">) {
         <li key={id}>
           {name}: {verdict(status)}
           {why && `. ${why}`}
-          {points !== null && `. Trust ${points > 0 ? "up" : "down"} ${Math.abs(points)}, now ${trust}`}.
+          {points !== null &&
+            (points === 0
+              ? ". No change in trust"
+              : `. Trust ${points > 0 ? "up" : "down"} ${Math.abs(points)}, now ${trust}`)}
+          .
         </li>
       ))}
     </ul>
@@ -68,8 +78,10 @@ function TaskCard({ task }: { task: Task }) {
         {result.kind === "design"
           ? `Posters for ${result.words.title}`
           : result.kind === "edit_image"
-            ? `A photo for ${result.use}`
-            : `${ASK[result.kind].name}: ${result.topic}`}
+            ? result.own
+              ? "Your own photo"
+              : `A photo for ${result.use}`
+            : result.title}
       </h2>
       <div aria-live="polite">
         <Tries tries={tries} />
@@ -85,7 +97,7 @@ function TaskCard({ task }: { task: Task }) {
       </div>
       {result.kind === "design" && <PosterResult jobId={id} result={result} />}
       {result.kind === "edit_image" && <PhotoResult jobId={id} result={result} />}
-      {(result.kind === "science" || result.kind === "english") && <LessonResult result={result} />}
+      {result.kind !== "design" && result.kind !== "edit_image" && <LessonResult result={result} />}
     </li>
   );
 }
@@ -103,15 +115,19 @@ export function Subjects() {
   const off = !data?.live || Boolean(network?.stopped) || asking !== null;
   return (
     <>
-      <ul className="mt-6 grid gap-x-8 gap-y-6 sm:grid-cols-2 xl:grid-cols-4">
+      <ul className="mt-6 grid gap-x-8 gap-y-6 sm:grid-cols-2 xl:grid-cols-3">
         {TASK_SKILLS.map((skill) => (
           <li key={skill} className="flex flex-col items-start">
             {TASK_ICON[skill]}
             <h2 className="mt-1 font-bold">{ASK[skill].name}</h2>
             <p className="mb-3 max-w-[24em] grow">{ASK[skill].about}</p>
-            <button type="button" className="button" disabled={off} onClick={() => ask(skill)}>
-              {asking === skill ? "Asking" : ASK[skill].button}
-            </button>
+            {skill === "maths" ? (
+              <MathsForm off={off} />
+            ) : (
+              <button type="button" className="button" disabled={off} onClick={() => ask(skill)}>
+                {asking === skill ? "Asking" : ASK[skill].button}
+              </button>
+            )}
             {OWN[skill] && (
               <Link className="link mt-2 py-1" href={OWN[skill].href}>
                 {OWN[skill].text}

@@ -113,6 +113,11 @@ export const SKILL_ICON: Record<Skill, ReactNode> = {
       <path d="M5 1v14h14M1 5h14v14" />
     </Small>
   ),
+  maths: (
+    <Small>
+      <path d="M15 4V3H4l6 7-6 7h11v-1" />
+    </Small>
+  ),
   science: (
     <Small>
       <path d="M7 2h6M8 2v6L3 17h14L12 8V2" />
@@ -141,6 +146,14 @@ export const TASK_ICON: Record<TaskSkill, ReactNode> = {
       <path d="M12 12h24v24H12Z" fill="#fff" />
       <path d="m12 32 8-9 6 6 4-4 6 6v5H12Z" fill="#35669C" />
       <circle cx="29" cy="18" r="2.500" fill="#F0C987" />
+    </Tool>
+  ),
+  maths: (
+    <Tool>
+      <rect x="5" y="8" width="38" height="30" rx="1.5" fill="#35669C" />
+      <path d="M20 15h-9l5 7.500-5 7.500h9" stroke="#fff" strokeWidth="2.5" />
+      <path d="m27 18 8 9M35 18l-8 9" stroke="#fff" strokeWidth="2.5" />
+      <path d="M3 40h42" strokeWidth="2.5" />
     </Tool>
   ),
   science: (

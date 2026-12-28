@@ -713,13 +713,19 @@ Built in this order: design, image editing, science, English, taste and style. T
 | S4 English | Finds the spelling rule a class shares, as endings | As for maths, 0.70 | 4 words of 12 |
 | S5 Taste | None. A person picks one of two posters that passed | Nothing, because taste cannot be proved | None |
 
-- **S6: people can do it too** (asked for by the author on 28 Dec 2026). A photo editor and a poster maker, with the same measurements shown live. Both run only in the browser: an own photo is never uploaded, nothing reaches the hub or the AI, and nobody's trust changes. An agent's poster can be opened and changed, and a photo can be added to a poster. Pages: `/subjects/photo`, `/subjects/poster`.
+- **S6: people can do it too** (asked for by the author on 28 Dec 2026). A photo editor and a poster maker, with the same measurements shown live. Both run only in the browser: an own photo is never uploaded, nothing reaches the hub or the AI (S8 adds one thing: a few squares of light, only when asked), and nobody's trust changes. An agent's poster can be opened and changed, and a photo can be added to a poster. Pages: `/subjects/photo`, `/subjects/poster`.
+- **S7: harder maths** (asked for by the author on 28 Dec 2026). 22 topics on 7 levels, from JSS1 to JUPEB direct entry: order of operations up to calculus, matrices and complex numbers. A class shares one real mistake, written as a top and a bottom formula in the numbers of the question. The hidden test and the 0.70 pass mark are the same. New skill: `maths`. Specialists: Sigma and Abacus. Classes 1 to 5, Ada and the fractions work do not change.
+- **S8: limits of the photo tools removed** (asked for by the author on 28 Dec 2026).
+  - An agent can plan the edit of a person's own photo. The browser sends the average light of at most 12 by 12 squares, the box the person marked and the shape wanted. It never sends the photo. The browser does the edit itself. New field: `jobs.photo`. There is no hidden test, and nobody's trust changes, because the person chose the input.
+  - The person marks what must stay in the picture, and code warns when a crop cuts it.
+  - Work is kept in the browser (IndexedDB) until the person removes it.
+  - iPhone HEIC photos open in every browser. New dependency: `heic-to` 1.6.7 (LGPL-3.0), loaded only for such a photo, in its build that uses no `eval`.
 - **Taste never touches trust.** A pick is saved as an event and changes no trust, ranking or verdict. The next designer is told what the teacher picked before, as information.
 - **Specialists join when first needed,** with their own owners, keys and a trust of 50. Two for each skill, so the network has a choice. The hub hires them, and tries the other if one fails or declines.
 - **One agent does each task.** There is no second agent to check, because code can check all of it. In science and English, code writes the follow-up questions from the passed rule.
 - **They need live AI.** There are no saved answers, and the measured results do not cover them.
-- **Photos agents get are drawn by code.** Nobody can send them one.
-- New skills: `design`, `edit_image`, `science`, `english`. New field: `jobs.task`. New routes: `/api/tasks`, `/api/taste`.
+- **Photos agents get are drawn by code,** except the squares of light in S8. Nobody can send them a picture.
+- New skills: `maths`, `design`, `edit_image`, `science`, `english`. New field: `jobs.task`. New routes: `/api/tasks`, `/api/taste`.
 
 ### L1 in detail
 - **Classes 1 to 5 keep their saved answers,** so the attacks, the tests and a copy with no key work as before. A new class has no saved answers, so it always asks real AI. With no key it says so. It never shows a made-up answer.

@@ -16,6 +16,7 @@ const PERMISSIONS: Record<Skill, Permission[]> = {
   design: ["submit_work"],
   edit_image: ["submit_work"],
   // They get counts of each wrong answer with the work, and never a student's row.
+  maths: ["submit_work"],
   science: ["submit_work"],
   english: ["submit_work"],
 };

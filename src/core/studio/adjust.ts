@@ -39,3 +39,46 @@ export function cropFor(
   const h = Math.max(1, Math.min(photo.height, Math.round(full / zoom / ratio)));
   return { x: Math.round((photo.width - w) * across), y: Math.round((photo.height - h) * down), w, h };
 }
+
+/** Turns an agent's crop, given as shares of the photo, into places for the sliders. The marked box stays whole. */
+export function frameFor(
+  photo: { width: number; height: number },
+  shape: number | null,
+  crop: Crop,
+  keep: Crop,
+  most: number,
+) {
+  const ratio = shape ?? photo.width / photo.height;
+  const full = Math.min(photo.width, photo.height * ratio);
+  // The squares are not quite the photo's shape, so the larger side decides.
+  const width = Math.max(crop.w * photo.width, crop.h * photo.height * ratio);
+  const zoom = Math.min(most, Math.max(1, full / width));
+  const { w, h } = cropFor(photo, { shape, zoom, across: 0, down: 0 });
+  /** Centred where the agent put it, then moved just enough to hold the whole box. */
+  const share = (
+    from: number,
+    long: number,
+    boxFrom: number,
+    boxLong: number,
+    size: number,
+    length: number,
+  ) => {
+    if (size >= length) return 0.5;
+    const start = (from + long / 2) * length - size / 2;
+    const holding = Math.max((boxFrom + boxLong) * length - size, Math.min(boxFrom * length, start));
+    return Math.max(0, Math.min(1, holding / (length - size)));
+  };
+  return {
+    zoom,
+    across: share(crop.x, crop.w, keep.x, keep.w, w, photo.width),
+    down: share(crop.y, crop.h, keep.y, keep.h, h, photo.height),
+  };
+}
+
+/** True if part of the marked box is outside the crop. The box is in shares of the photo. */
+export function isCut(photo: { width: number; height: number }, crop: Crop, keep: Crop): boolean {
+  const [x, y] = [keep.x * photo.width, keep.y * photo.height];
+  const [right, bottom] = [x + keep.w * photo.width, y + keep.h * photo.height];
+  // One pixel of rounding is not a cut.
+  return crop.x > x + 1 || crop.y > y + 1 || crop.x + crop.w < right - 1 || crop.y + crop.h < bottom - 1;
+}

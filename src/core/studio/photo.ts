@@ -113,6 +113,22 @@ export function measureLight({ light }: Photo) {
 
 export const LIGHT = { low: 105, high: 155, slack: 12, lost: 0.08 };
 export const LEAST_SHARE = 0.1;
+/** Pixels kept free around the subject, because it moves a little between two photos. */
+export const ROOM = 3;
+
+/** The crop sizes worth trying: the right shape, room for the subject, and the subject large enough. */
+export function cropSizes({ width, height, subject }: Photo, [across, down]: [number, number]) {
+  const sizes = Array.from({ length: 200 }, (_, i) => ({ w: across * (i + 1), h: down * (i + 1) }));
+  return sizes.filter(
+    ({ w, h }) =>
+      w <= width &&
+      h <= height &&
+      w >= Math.min(width, subject.w + 2 * ROOM) &&
+      h >= Math.min(height, subject.h + 2 * ROOM) &&
+      (subject.w * subject.h) / (w * h) >= LEAST_SHARE,
+  );
+}
+
 export type PhotoCode =
   | "CROP_OFF_PHOTO"
   | "WRONG_SHAPE"

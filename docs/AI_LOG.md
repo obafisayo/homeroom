@@ -308,3 +308,14 @@ I also used Claude in a separate chat to compare the problems, draft the plan an
 
 **What the AI got wrong**
 - It had built a page about design and photos where only agents could do the work, and nobody could use a photo of their own.
+
+## Harder maths, and the photo tools' limits removed (28 Dec 2026)
+
+**What the AI did**
+- Added 22 maths topics from JSS1 to JUPEB, each with three mistakes students really make. A test proves that only the hidden mistake passes in each one.
+- Let an agent plan the edit of a person's own photo from a few squares of light, so the photo still never leaves the browser. Added marking what must stay in, saved work and HEIC photos.
+
+**What the AI got wrong**
+- It first planned to send a light map 48 squares wide. A close-up face might have been recognised from that, so it was cut to 12.
+- Turning an agent's crop into a crop of the real photo could shave the edge off the marked part. A test found it.
+- Its first run of the photo page in a browser tested nothing, because the test photo had not been uploaded.

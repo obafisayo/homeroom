@@ -72,6 +72,7 @@ function earnedFrom(hub: Hub, agentId: string, ownerId: string): number {
 const NO_TRUST = {
   edited: ", the teacher edited this class",
   mistake: ", the teacher chose this class's mistake",
+  photo: ", the photo was the teacher's own",
 };
 
 function close(

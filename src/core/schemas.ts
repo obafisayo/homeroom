@@ -4,7 +4,7 @@ import type { Question } from "./questions";
 import { isFormula, type Rule } from "./rule";
 
 /** Work one specialist does alone, judged by code. */
-export const TASK_SKILLS = ["design", "edit_image", "science", "english"] as const;
+export const TASK_SKILLS = ["maths", "design", "edit_image", "science", "english"] as const;
 export type TaskSkill = (typeof TASK_SKILLS)[number];
 export const skillSchema = z.enum(["diagnose", "write_practice", "check_practice", ...TASK_SKILLS]);
 export type Skill = z.infer<typeof skillSchema>;

@@ -6,6 +6,7 @@ import { KEY_FOLDER, loadKeys } from "../agents/keys";
 import { llmFromEnv } from "../agents/llm";
 import { joinTeam, type Member, type Team } from "../agents/team";
 import type { NewClass } from "../core/new-class";
+import type { OwnPhoto } from "../core/studio/own-photo";
 import { type Hub, OldNetwork, type TaskSkill } from "../hub/db";
 import type { AnswerEdit } from "../hub/jobs";
 import { CAST, GUESSER, GUESTS, invitedGuests, openNetwork, SPECIALISTS } from "../hub/seed";
@@ -38,7 +39,14 @@ export type Visitor = {
   run: Run | null;
   lab: AbortController | null;
   /** Tasks pinned to the board that have not started. */
-  queue?: { id: string; classNumber: number; edits?: AnswerEdit[]; made?: NewClass; task?: TaskSkill }[];
+  queue?: {
+    id: string;
+    classNumber: number;
+    edits?: AnswerEdit[];
+    made?: NewClass;
+    task?: TaskSkill;
+    photo?: OwnPhoto;
+  }[];
   /** Why a job could not finish, by job. */
   problems?: Map<string, string>;
   /** What the hub answered to each stress test, newest first. */

@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { and, asc, eq } from "drizzle-orm";
-import type { Rule } from "../core/rule";
+import { type OwnPhoto, toPhoto } from "../core/studio/own-photo";
 import {
   checkEdit,
   checkSecondPhoto,
@@ -18,9 +18,11 @@ import {
   MOST_LETTERS,
   posterBrief,
 } from "../core/studio/poster";
-import { type EndingRule, englishLesson, englishSchema, predictEnglish } from "../core/subjects/english";
-import { countWrong, judgeLesson, type Lesson, type Predict } from "../core/subjects/lesson";
-import { predictScience, scienceLesson, scienceSchema } from "../core/subjects/science";
+import { type LessonSkill, openLesson } from "../core/subjects";
+import { englishSchema } from "../core/subjects/english";
+import { judgeLesson } from "../core/subjects/lesson";
+import { mathsSchema } from "../core/subjects/maths";
+import { scienceSchema } from "../core/subjects/science";
 import { contractsOfJob, createContract, HUB, moveContract, TEACHER } from "./contracts";
 import { type Contract, events, type Hub, type Job, jobs, type TaskSkill } from "./db";
 import { discover } from "./discovery";
@@ -32,17 +34,23 @@ import { fail, pass } from "./settle";
 export const TASK_FORMATS = {
   design: looksSchema,
   edit_image: editSchema,
+  maths: mathsSchema,
   science: scienceSchema,
   english: englishSchema,
 };
 
 /** The teacher asks for a kind of work. Discovery chooses the agent, as it does for a class. */
-export function postTask(hub: Hub, task: TaskSkill, classSeed: number): { jobId: string } {
+export function postTask(
+  hub: Hub,
+  task: TaskSkill,
+  classSeed: number,
+  photo: OwnPhoto | null = null,
+): { jobId: string } {
   return hub.db.transaction(() => {
     if (isStopped(hub)) throw new Refusal("NETWORK_STOPPED", "The network is stopped");
     const id = randomUUID();
     // A task has no fraction rule. The column cannot be empty, and nothing reads it for a task.
-    const job = { id, teacherName: "Ms Rivera", classSeed, ruleName: "addBoth" as const, task };
+    const job = { id, teacherName: "Ms Rivera", classSeed, ruleName: "addBoth" as const, task, photo };
     hub.db
       .insert(jobs)
       .values({ ...job, status: "open", createdAt: hub.now() })
@@ -88,8 +96,15 @@ export function tastes(hub: Hub): { jobId: string; look: number; likes: string[]
   return all.map((event) => event.detail as { jobId: string; look: number; likes: string[] });
 }
 
+/** The photo a job is about. A person's own photo has no second shot to test with. */
+export function photoFor({ classSeed, photo: own }: Pick<Job, "classSeed" | "photo">) {
+  if (!own) return photoBrief(classSeed);
+  const about = { use: "the person's own photo", subject: "the part the person marked", ratio: own.ratio };
+  return { ...about, photo: toPhoto(own), second: null };
+}
+
 /** Builds what the specialist may see. Longer words, the second photo and hidden questions stay here. */
-export function buildTaskWork(hub: Hub, { task, classSeed }: Job): unknown {
+export function buildTaskWork(hub: Hub, { task, classSeed, photo: own }: Job): unknown {
   if (task === "design") {
     const liked = tastes(hub).slice(-3);
     return {
@@ -99,35 +114,22 @@ export function buildTaskWork(hub: Hub, { task, classSeed }: Job): unknown {
     };
   }
   if (task === "edit_image") {
-    const { use, ratio, subject, photo } = photoBrief(classSeed);
+    const { use, ratio, subject, photo } = photoFor({ classSeed, photo: own });
     return { use, ratio, subject, photo, light: measureLight(photo) };
   }
-  if (task === "science") {
-    const lesson = scienceLesson(classSeed);
-    const { name, a, b, wanted } = lesson.about;
-    return { topic: name, a, b, wanted, questions: countWrong(lesson) };
-  }
-  const lesson = englishLesson(classSeed);
-  return { topic: lesson.topic, questions: countWrong(lesson) };
+  return openLesson(task as LessonSkill, classSeed).work;
 }
 
 /** Measures what was made. The last part of each check uses something the agent never saw. */
-function studioProblems({ task, classSeed }: Job, output: unknown) {
+function studioProblems({ task, classSeed, photo: own }: Job, output: unknown) {
   if (task === "design") {
     const { shown, hidden } = posterBrief(classSeed);
     const { looks } = output as { looks: Look[] };
     return [...checkPoster(looks, shown), ...checkLongerWords(looks, hidden)];
   }
-  const { photo, second, ratio } = photoBrief(classSeed);
-  return [...checkEdit(photo, ratio, output as Edit), ...checkSecondPhoto(second, output as Edit)];
-}
-
-/** The class behind a science or English task, and a rule turned into answers. */
-export function lessonOf({ task, classSeed }: Job, output: unknown): { lesson: Lesson; predict: Predict } {
-  const { rule } = output as { rule: unknown };
-  return task === "science"
-    ? { lesson: scienceLesson(classSeed), predict: predictScience(rule as Rule) }
-    : { lesson: englishLesson(classSeed), predict: predictEnglish(rule as EndingRule) };
+  const { photo, second, ratio } = photoFor({ classSeed, photo: own });
+  const hidden = second ? checkSecondPhoto(second, output as Edit) : [];
+  return [...checkEdit(photo, ratio, output as Edit), ...hidden];
 }
 
 /** Code judges a task alone, so there is no Checker to hire. */
@@ -141,8 +143,9 @@ export function settleTask(hub: Hub, contract: Contract): void {
     logDone(hub, { ...entry, action: "CHECK_TASK", reason, detail: problems });
     failed = problems[0]?.code ?? null;
   } else {
-    const { lesson, predict } = lessonOf(job, contract.output);
-    const result = judgeLesson(lesson, predict);
+    const { lesson, predict } = openLesson(job.task as LessonSkill, job.classSeed);
+    const { rule } = contract.output as { rule: unknown };
+    const result = judgeLesson(lesson, predict(rule));
     const reason = "Ran the rule on answers the agent never saw";
     logDone(hub, { ...entry, action: "TEST_RULE", reason, detail: result });
     if (result.verdict === "NOT_ENOUGH_EVIDENCE") {

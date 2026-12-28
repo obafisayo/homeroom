@@ -4,6 +4,7 @@ import { APICallError } from "ai";
 import { AiError, type Answer, Llm, llmFromEnv, MissingAnswer, type Prompt } from "../agents/llm";
 import { continueJob, type Member, RECORDED_CLASSES } from "../agents/team";
 import type { NewClass } from "../core/new-class";
+import type { OwnPhoto } from "../core/studio/own-photo";
 import { pause, resume, stopAll } from "../hub/control";
 import type { TaskSkill } from "../hub/db";
 import { type AnswerEdit, getJob, postJob } from "../hub/jobs";
@@ -48,6 +49,7 @@ export function startJob(
   edits?: AnswerEdit[],
   made?: NewClass,
   task?: TaskSkill,
+  photo?: OwnPhoto,
 ): { jobId: string } {
   const choice = task ? undefined : (made ?? RECORDED_CLASSES.find((c) => c.classSeed === classNumber));
   if (!choice && !task) throw new HttpError(400, "Choose one of the classes on the page.");
@@ -57,7 +59,7 @@ export function startJob(
     llm ?? (made || task ? needLive() : usesRecordings() ? new PausedLlm() : llmFromEnv(process.env));
   const { jobId } = choice
     ? postJob(visitor.hub, { teacherName: "Ms Rivera", ...choice, edits })
-    : postTask(visitor.hub, task as TaskSkill, classNumber);
+    : postTask(visitor.hub, task as TaskSkill, classNumber, photo);
   const stop = new AbortController();
   const agents = new Map([...visitor.team.members.keys()].map((id) => [id, new AbortController()]));
   const members = new Map<string, Member>();
@@ -119,8 +121,11 @@ export const pinNewClass = (visitor: Visitor, made: NewClass, llm?: Llm): { pinn
   addToQueue(visitor, [{ classNumber: made.classSeed, made }], llm);
 
 /** Asks a specialist for work. It waits its turn like a class. */
-export const pinTask = (visitor: Visitor, task: TaskSkill, seed: number, llm?: Llm): { pinned: number } =>
-  addToQueue(visitor, [{ classNumber: seed, task }], llm);
+export const pinTask = (
+  visitor: Visitor,
+  task: Pick<Task, "classNumber" | "task" | "photo">,
+  llm?: Llm,
+): { pinned: number } => addToQueue(visitor, [task], llm);
 
 type Task = Omit<NonNullable<Visitor["queue"]>[number], "id">;
 
@@ -137,7 +142,7 @@ function addToQueue(visitor: Visitor, tasks: Task[], llm?: Llm): { pinned: numbe
 function startNext(visitor: Visitor, llm?: Llm): void {
   if (visitor.run?.active || isStopped(visitor.hub)) return;
   const next = visitor.queue?.shift();
-  if (next) startJob(visitor, next.classNumber, llm, next.edits, next.made, next.task);
+  if (next) startJob(visitor, next.classNumber, llm, next.edits, next.made, next.task, next.photo);
 }
 
 /** The hub refuses the agent first. Then the AI call it is waiting for is cut off. */
