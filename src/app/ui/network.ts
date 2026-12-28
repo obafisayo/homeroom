@@ -3,11 +3,13 @@
 import useSWR, { mutate } from "swr";
 import type { AttackResult } from "@/attacks/report";
 import type { Op } from "@/core/questions";
+import type { Skill } from "@/core/schemas";
 import type { ClassTable, TeacherView } from "@/hub/view";
 import type { Activity } from "@/hub/view-activity";
 import type { NetworkAgent } from "@/hub/view-network";
 
 export type State = TeacherView & {
+  guests: { name: string; owner: string; skill: Skill; agentId: string | null }[];
   recorded: boolean;
   running: boolean;
   problem: string | null;
@@ -48,14 +50,20 @@ export async function runAttack(name: string): Promise<AttackResult> {
   return read<AttackResult>(`/api/attacks/${name}`, { method: "POST" });
 }
 
-/** Sends one action, then shows the result at once. Returns a problem to show, or null. */
-export async function act(path: "/api/jobs" | "/api/control", body: object): Promise<string | null> {
+type Path = "/api/jobs" | "/api/control" | "/api/ask" | "/api/invite" | "/api/rule";
+type Sent<T> = { data: T; problem: null } | { data: null; problem: string };
+
+/** Sends one action, then shows the result at once. Gives back the answer, or a problem to show. */
+export async function send<T>(path: Path, body: object): Promise<Sent<T>> {
   try {
     const headers = { "content-type": "application/json" };
-    await read(path, { method: "POST", headers, body: JSON.stringify(body) });
+    const data = await read<T>(path, { method: "POST", headers, body: JSON.stringify(body) });
     await Promise.all([STATE, `${STATE}?show=network`, `${STATE}?show=activity`].map((key) => mutate(key)));
-    return null;
+    return { data, problem: null };
   } catch (error) {
-    return error instanceof Error ? error.message : UNREACHABLE;
+    return { data: null, problem: error instanceof Error ? error.message : UNREACHABLE };
   }
 }
+
+export const act = async (path: Path, body: object): Promise<string | null> =>
+  (await send(path, body)).problem;

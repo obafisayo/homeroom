@@ -44,6 +44,8 @@ const TRIED: Record<string, string> = {
   DECLINE: "turn down work",
   GET_DATA: "see student answers",
   REVIEW: "leave a review",
+  SAY: "answer the teacher",
+  ASK: "ask",
   STOP_ALL: "stop everything",
   RESUME_ALL: "turn the network back on",
   STOP_NOTE: "add a note",
@@ -169,6 +171,14 @@ export function activityView(hub: Hub) {
             : `${names.get(contract?.requesterId ?? "")} offered it the work`,
           "Work started",
         );
+      case "ASK":
+        return line(
+          `Asked ${about} a question`,
+          `\u201c${reason.replace(/[.?]$/, "")}\u201d`,
+          "Waiting for an answer",
+        );
+      case "SAY":
+        return line("Answered the teacher", "The teacher asked", "Trust does not change");
       case "GET_DATA":
         return line(
           `Asked to see student answers${inClass}`,

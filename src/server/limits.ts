@@ -35,6 +35,7 @@ export const LIMITS = {
   attacks: new RateLimit(12, MINUTE),
   jobs: new RateLimit(12, MINUTE),
   control: new RateLimit(30, MINUTE),
+  asks: new RateLimit(15, MINUTE),
   hub: new RateLimit(120, MINUTE),
   /** Refused messages are logged, so they get their own small limit. Junk cannot fill the log. */
   hubRefusals: new RateLimit(20, 10 * MINUTE),

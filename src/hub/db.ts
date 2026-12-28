@@ -5,6 +5,7 @@ import { integer, primaryKey, sqliteTable, text } from "drizzle-orm/sqlite-core"
 import type { Answers } from "../core/classroom";
 import type { RuleName } from "../core/questions";
 import type { Skill } from "../core/schemas";
+import type { Topic } from "../core/talk";
 
 export type AgentStatus = "active" | "paused" | "quarantined";
 export type Permission = "hire" | "read_answers" | "submit_work";
@@ -43,6 +44,8 @@ export const jobs = sqliteTable("jobs", {
   ruleName: text().$type<RuleName>().notNull(),
   status: text().$type<JobStatus>().notNull(),
   createdAt: integer().notNull(),
+  /** Agents the teacher asked for by name. They still have to pass every hiring rule. */
+  requested: text({ mode: "json" }).$type<string[]>(),
 });
 export const students = sqliteTable("students", {
   id: text().primaryKey(),
@@ -118,6 +121,19 @@ export const events = sqliteTable("events", {
   hash: text().notNull(),
 });
 
+/** Questions from the teacher and the agents' answers. Nothing here affects trust. */
+export const talk = sqliteTable("talk", {
+  id: text().primaryKey(),
+  contractId: text().notNull(),
+  agentId: text().notNull(),
+  topic: text().$type<Topic>().notNull(),
+  item: integer(),
+  question: text().notNull(),
+  answer: text(),
+  askedAt: integer().notNull(),
+  closedAt: integer(),
+});
+
 export type Agent = typeof agents.$inferSelect;
 export type Job = typeof jobs.$inferSelect;
 export type Contract = typeof contracts.$inferSelect;
@@ -128,7 +144,7 @@ create table if not exists owners (id text primary key, name text not null, invi
 create table if not exists agents (id text primary key, ownerId text not null, displayName text not null, publicKey text not null,
   skills text not null, permissions text not null, about text not null, status text not null, joinOrder integer not null unique, createdAt integer not null);
 create table if not exists jobs (id text primary key, teacherName text not null, classSeed integer not null, ruleName text not null,
-  status text not null, createdAt integer not null);
+  status text not null, createdAt integer not null, requested text);
 create table if not exists students (id text primary key, jobId text not null, realName text not null, answers text not null);
 create table if not exists contracts (id text primary key, jobId text not null, requesterId text not null, workerId text not null,
   skill text not null, status text not null, input text, output text, reasonCode text, createdAt integer not null, settledAt integer);
@@ -142,6 +158,8 @@ create table if not exists data_access (id integer primary key autoincrement, ag
 create table if not exists events (seq integer primary key autoincrement, at integer not null, actorId text not null, action text not null,
   reason text not null, result text not null, reasonCode text, contractId text, detail text,
   messageHash text, prevHash text not null unique, hash text not null unique);
+create table if not exists talk (id text primary key, contractId text not null, agentId text not null, topic text not null, item integer,
+  question text not null, answer text, askedAt integer not null, closedAt integer);
 create trigger if not exists events_no_update before update on events begin select raise(abort, 'events is append-only'); end;
 create trigger if not exists events_no_delete before delete on events begin select raise(abort, 'events is append-only'); end;
 create trigger if not exists trust_no_update before update on trust_events begin select raise(abort, 'trust_events is append-only'); end;
@@ -156,7 +174,7 @@ export type Hub = {
   key: KeyObject;
 };
 
-/** Thrown for a file made before entries were chained. Its history cannot be proved, so it is not used. */
+/** Thrown for a file made by an older version, whose tables do not match. */
 export class OldNetwork extends Error {}
 
 /** Opens a hub on a file, or in memory with ":memory:". */
@@ -167,8 +185,11 @@ export function openHub(
 ): Hub {
   const client = new Database(file);
   client.pragma("journal_mode = WAL");
-  const columns = client.pragma("table_info(events)") as { name: string }[];
-  if (columns.length > 0 && !columns.some((column) => column.name === "hash")) {
+  const lacks = (table: string, column: string) => {
+    const columns = client.pragma(`table_info(${table})`) as { name: string }[];
+    return columns.length > 0 && !columns.some(({ name }) => name === column);
+  };
+  if (lacks("events", "hash") || lacks("jobs", "requested")) {
     client.close();
     throw new OldNetwork("This network was made by an older version");
   }

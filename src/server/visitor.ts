@@ -4,9 +4,9 @@ import { join } from "node:path";
 import { cookies, headers } from "next/headers";
 import { KEY_FOLDER, loadKeys } from "../agents/keys";
 import { llmFromEnv } from "../agents/llm";
-import { joinTeam, type Team } from "../agents/team";
+import { joinTeam, type Member, type Team } from "../agents/team";
 import { type Hub, OldNetwork } from "../hub/db";
-import { CAST, openNetwork } from "../hub/seed";
+import { CAST, GUESTS, invitedGuests, openNetwork } from "../hub/seed";
 import { HttpError, tooMany } from "./http";
 import { LIMITS } from "./limits";
 import { addressOf, isHttps } from "./proxy";
@@ -25,8 +25,18 @@ export type Run = {
   agents: Map<string, AbortController>;
   active: boolean;
   problem: string | null;
+  /** Lets a guest who joins in the middle of a job take work on it. */
+  add: (id: string, member: Member) => void;
 };
-export type Visitor = { id: string; hub: Hub; team: Team; run: Run | null; lab: AbortController | null };
+export type Visitor = {
+  id: string;
+  hub: Hub;
+  team: Team;
+  run: Run | null;
+  lab: AbortController | null;
+  /** Set while an agent is answering the teacher. */
+  asking?: AbortController | null;
+};
 
 // Next.js reloads modules while developing, and open databases must survive that.
 const store = globalThis as typeof globalThis & { homeroomVisitors?: Map<string, Promise<Visitor>> };
@@ -42,7 +52,7 @@ async function open(id: string): Promise<Visitor> {
   mkdirSync(FOLDER, { recursive: true });
   // Without their keys the agents can never sign again, so that network is of no use. Start a new one.
   if (!existsSync(keyFile(id))) deleteNetwork(id);
-  const names = CAST.map((member) => member.displayName);
+  const names = [...CAST, ...GUESTS].map((member) => member.displayName);
   // The network's own signing key sits beside the agents' keys. Hub code is handed it, and never reads the file.
   const { [NETWORK_KEY]: networkKey, ...keys } = loadKeys(id, [...names, NETWORK_KEY]);
   const start = () => openNetwork(join(FOLDER, `${id}.sqlite`), undefined, networkKey);
@@ -54,7 +64,8 @@ async function open(id: string): Promise<Visitor> {
     deleteNetwork(id);
     hub = start();
   }
-  const team = await joinTeam({ hub, keys, llm: llmFromEnv(process.env) });
+  const cast = [...CAST, ...invitedGuests(hub)];
+  const team = await joinTeam({ hub, keys, llm: llmFromEnv(process.env), cast });
   return { id, hub, team, run: null, lab: null };
 }
 
@@ -70,6 +81,7 @@ async function sweep(): Promise<void> {
     const known = await visitors.get(id);
     known?.run?.stop.abort();
     known?.lab?.abort();
+    known?.asking?.abort();
     known?.hub.db.$client.close();
     visitors.delete(id);
     deleteNetwork(id);

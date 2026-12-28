@@ -13,6 +13,7 @@ import { type Contract, events, type Hub, type Job, jobs, students } from "./db"
 import { loadClass } from "./jobs";
 import { isStopped } from "./log";
 import { hiddenTest, nextStep } from "./progress";
+import { talkAbout } from "./talk";
 import { nameOf, teamOf } from "./view-team";
 
 // The teacher's own view of the network. Agents never receive any of this.
@@ -163,6 +164,7 @@ function jobView(hub: Hub, job: Job) {
     hiring: step.kind === "hire" ? { name: nameOf(hub, step.leadWorkerId), skill: step.skill } : null,
     table: classTable(questions, rows, rule),
     mistake: lead ? mistakeOf(hub, lead, questions, rows) : null,
+    talk: talkAbout(hub, job.id),
     practice: rule ? practice.map((question) => showQuestion(question, rule)) : [],
     approval: approval(hub, job),
     // Real names, and only once the teacher has approved.

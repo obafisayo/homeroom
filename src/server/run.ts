@@ -5,7 +5,7 @@ import { pause, resume, stopAll } from "../hub/control";
 import { getJob, postJob } from "../hub/jobs";
 import { isStopped } from "../hub/log";
 import { HttpError } from "./http";
-import type { Visitor } from "./visitor";
+import type { Run, Visitor } from "./visitor";
 
 const PAUSE_MS = 1500;
 
@@ -31,34 +31,39 @@ function explain(error: unknown): string {
 }
 
 /** Starts a job and returns at once. The agents carry on in the background. */
-export function startJob(visitor: Visitor, classNumber: number, llm?: Llm): { jobId: string } {
+export function startJob(
+  visitor: Visitor,
+  classNumber: number,
+  llm?: Llm,
+  requested: string[] = [],
+): { jobId: string } {
   const choice = RECORDED_CLASSES.find((c) => c.classSeed === classNumber);
   if (!choice) throw new HttpError(400, "Choose one of the classes on the page.");
   if (visitor.run?.active) throw new HttpError(409, "A job is already running.");
-  const { jobId } = postJob(visitor.hub, { teacherName: "Ms Rivera", ...choice });
+  const { jobId } = postJob(visitor.hub, { teacherName: "Ms Rivera", ...choice, requested });
   const stop = new AbortController();
   const agents = new Map([...visitor.team.members.keys()].map((id) => [id, new AbortController()]));
-  const run = { jobId, stop, agents, active: true, problem: null as string | null };
-  visitor.run = run;
-
   const brain = llm ?? (usesRecordings() ? new PausedLlm() : llmFromEnv(process.env));
-  const members = new Map(
-    [...visitor.team.members].map(([id, member]) => {
-      const own = () => (agents.get(id) as AbortController).signal;
-      const worker: Member = {
-        ...member,
-        llm: brain,
-        // Read each time work starts, because a resumed agent gets a new signal.
-        get paused() {
-          return own();
-        },
-        get signal() {
-          return AbortSignal.any([stop.signal, own()]);
-        },
-      };
-      return [id, worker];
-    }),
-  );
+  const members = new Map<string, Member>();
+  const add = (id: string, member: Member) => {
+    if (!agents.has(id)) agents.set(id, new AbortController());
+    const own = () => (agents.get(id) as AbortController).signal;
+    const worker: Member = {
+      ...member,
+      llm: brain,
+      // Read each time work starts, because a resumed agent gets a new signal.
+      get paused() {
+        return own();
+      },
+      get signal() {
+        return AbortSignal.any([stop.signal, own()]);
+      },
+    };
+    members.set(id, worker);
+  };
+  for (const [id, member] of visitor.team.members) add(id, member);
+  const run: Run = { jobId, stop, agents, add, active: true, problem: null };
+  visitor.run = run;
   continueJob({ hub: visitor.hub, members }, jobId)
     .then((status) => {
       if (status === "nobody left to hire") run.problem = "No agent is left who can take the next step.";
@@ -90,12 +95,13 @@ export function resumeAgent({ hub, run }: Visitor, agentId: string, reason: stri
 }
 
 /** The hub is stopped first, so nothing an agent sends after this can count. */
-export function stopEverything({ hub, run, lab }: Visitor, reason: string) {
+export function stopEverything({ hub, run, lab, asking }: Visitor, reason: string) {
   if (isStopped(hub)) return { ok: true, data: null };
   const reply = stopAll(hub, reason);
   if (reply.ok) {
     run?.stop.abort();
     lab?.abort();
+    asking?.abort();
   }
   return reply;
 }

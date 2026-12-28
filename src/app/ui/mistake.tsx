@@ -7,10 +7,11 @@ type Props = {
   finder: string;
   studentTotal: number;
   drawIt: boolean;
+  ask: () => void;
 };
 
 /** The answer to "What mistake is the class making?", and the proof that it is right. */
-export function Mistake({ mistake, finder, studentTotal, drawIt }: Props) {
+export function Mistake({ mistake, finder, studentTotal, drawIt, ask }: Props) {
   const { example, rule, explanation, studentCount, test } = mistake;
   const { working } = example;
   return (
@@ -54,7 +55,10 @@ export function Mistake({ mistake, finder, studentTotal, drawIt }: Props) {
         <RuleFraction rule={rule} />
       </div>
       <p className="mt-3 max-w-[42em] text-quiet">
-        {finder} explains: <WithFractions text={explanation} />
+        {finder} explains: <WithFractions text={explanation} />{" "}
+        <button type="button" className="link" onClick={ask}>
+          Ask {finder} about this
+        </button>
       </p>
     </>
   );

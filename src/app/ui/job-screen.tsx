@@ -1,9 +1,14 @@
 "use client";
 
 import { useState } from "react";
+import type { Skill } from "@/core/schemas";
 import type { JobView } from "@/hub/view";
+import { AskPanel, canAnswer } from "./board/ask-panel";
 import { Area, Board } from "./board/board";
+import { InvitePanel } from "./board/invite-panel";
 import { Magnets } from "./board/magnets";
+import { PANEL_TITLE, type PanelName } from "./board/panel";
+import { RulePanel } from "./board/rule-panel";
 import { ClassTable } from "./class-table";
 import { Leftovers } from "./leftovers";
 import { Mistake } from "./mistake";
@@ -47,13 +52,14 @@ function ClassPicker(props: {
   chosen: number;
   busy: boolean;
   choose: (n: number | null) => void;
+  requested: string[];
 }) {
-  const { state, chosen, busy, choose } = props;
+  const { state, chosen, busy, choose, requested } = props;
   const [problem, setProblem] = useState<string | null>(null);
   const [starting, setStarting] = useState(false);
   const start = async () => {
     setStarting(true);
-    const failed = await act("/api/jobs", { classNumber: chosen });
+    const failed = await act("/api/jobs", { classNumber: chosen, requested });
     setProblem(failed);
     setStarting(false);
     if (failed) return;
@@ -96,6 +102,9 @@ function ClassPicker(props: {
 export function JobScreen() {
   const { data: state, error } = useNetwork();
   const [chosen, setChosen] = useState<number | null>(null);
+  const [panel, setPanel] = useState<PanelName | null>(null);
+  const [asking, setAsking] = useState<string | null>(null);
+  const [requested, setRequested] = useState<string[]>([]);
   // Picking another class shows that class, without the last job's result.
   const job = state?.job && (chosen === null || chosen === state.job.classNumber) ? state.job : null;
   const classNumber = chosen ?? state?.job?.classNumber ?? 1;
@@ -113,6 +122,16 @@ export function JobScreen() {
 
   const table = job?.table ?? preview.data;
   const mistake = job?.mistake;
+  const askAbout = (skill: Skill) => {
+    setAsking(canAnswer(job).findLast((member) => member.skill === skill)?.contractId ?? null);
+    setPanel("ask");
+  };
+  const op = state.classes.find((c) => c.number === classNumber)?.op ?? "+";
+  const side = {
+    rule: <RulePanel key={classNumber} classNumber={classNumber} op={op} />,
+    ask: <AskPanel state={state} job={job} chosen={asking} choose={setAsking} />,
+    invite: <InvitePanel state={state} requested={requested} request={setRequested} />,
+  };
   return (
     <>
       {error && (
@@ -120,7 +139,13 @@ export function JobScreen() {
           {error.message} This page may be out of date.
         </p>
       )}
-      <Board key={classNumber} classNumber={classNumber}>
+      <Board
+        key={classNumber}
+        classNumber={classNumber}
+        panel={panel}
+        openPanel={setPanel}
+        side={panel && side[panel]}
+      >
         <Area width={620}>
           {job && mistake ? (
             <Mistake
@@ -128,6 +153,7 @@ export function JobScreen() {
               finder={
                 job.team.find((m) => m.skill === "diagnose" && m.status === "PASSED")?.name ?? "the agent"
               }
+              ask={() => askAbout("diagnose")}
               drawIt={justFound}
               studentTotal={job.table.rows.length}
             />
@@ -144,7 +170,15 @@ export function JobScreen() {
             chosen={classNumber}
             busy={state.running || state.stopped !== null}
             choose={setChosen}
+            requested={requested}
           />
+          <div className="mt-6 flex flex-wrap gap-x-6 md:hidden">
+            {(["rule", "ask", "invite"] as const).map((name) => (
+              <button key={name} type="button" className="link min-h-11" onClick={() => setPanel(name)}>
+                {PANEL_TITLE[name]}
+              </button>
+            ))}
+          </div>
           <div className="mt-8">
             <Team state={state} job={job} />
           </div>
@@ -168,7 +202,7 @@ export function JobScreen() {
         {job && (
           <Area width={920}>
             <Magnets state={state} skills={["write_practice", "check_practice"]} />
-            <Practice job={job} stopped={state.stopped !== null} />
+            <Practice job={job} ask={() => askAbout("write_practice")} stopped={state.stopped !== null} />
           </Area>
         )}
       </Board>

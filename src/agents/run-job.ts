@@ -6,13 +6,16 @@ import type { PracticeQuestion } from "../core/items";
 import type { Reading } from "../core/readings";
 import { type Rule, showWorking, workingAsText } from "../core/rule";
 import type { Diagnosis } from "../core/schemas";
+import { readyAsks } from "../core/talk";
 import { disagreements } from "../hub/checking";
 import { pause } from "../hub/control";
 import { hiddenTest, jobSummary } from "../hub/progress";
-import { CAST, openNetwork } from "../hub/seed";
+import { CAST, GUESTS, openNetwork, welcomeOwner } from "../hub/seed";
+import { askAgent } from "../hub/talk";
 import { loadKeys } from "./keys";
 import { AiError, type Llm, llmFromEnv } from "./llm";
-import { type ClassChoice, joinTeam, RECORDED_CLASSES, runJob } from "./team";
+import { answerTeacher } from "./talk";
+import { type ClassChoice, joinTeam, RECORDED_CLASSES, runJob, type Team } from "./team";
 
 // Usage: npm run demo            the first class
 //        npm run demo -- 3       class 3 of 5
@@ -34,22 +37,53 @@ function printQuestion(question: PracticeQuestion, rule: Rule, index: number): v
 const showSum = (sum: Reading) => (sum ? `${sum.a}/${sum.b} ${sum.op} ${sum.c}/${sum.d}` : "unclear");
 
 /** Reserves lead once they are trusted more, so each mix of Writer and Checker needs saved answers. */
-const AWAY = [["Quill"], ["Proof"], ["Quill", "Proof"]];
+const MIXES: Setup[] = [
+  { away: ["Quill"] },
+  { away: ["Proof"] },
+  { away: ["Quill", "Proof"] },
+  { guests: ["Fern", "Rook"], ask: true },
+  { guests: ["Fern"] },
+  { guests: ["Fern"], away: ["Proof"] },
+  { guests: ["Rook"] },
+  { guests: ["Rook"], away: ["Quill"] },
+];
 
-async function runClass(llm: Llm, choice: ClassChoice, away: string[] = []): Promise<boolean> {
+/** Asks every ready-made question about a finished job, so each has a saved answer. */
+async function askAll(team: Team, jobId: string): Promise<void> {
+  for (const { contractId, skill, output } of jobSummary(team.hub, jobId)) {
+    if (!output) continue;
+    const count = skill === "write_practice" ? (output as { questions: unknown[] }).questions.length : 0;
+    for (const ready of readyAsks(skill, count)) {
+      const open = askAgent(team.hub, contractId, ready);
+      const member = team.members.get(open.agentId);
+      if (member) await answerTeacher(member, open).catch((error) => console.log(String(error)));
+    }
+  }
+}
+
+type Setup = { away?: string[]; guests?: string[]; ask?: boolean };
+
+async function runClass(llm: Llm, choice: ClassChoice, setup: Setup = {}): Promise<boolean> {
+  const { away = [], guests = [], ask = false } = setup;
   console.log(`\n=== Class ${choice.classSeed}: 30 students, 12 questions ===`);
+  if (guests.length > 0) console.log(`Asking for ${guests.join(" and ")}`);
   if (away.length > 0) console.log(`Without ${away.join(" and ")}`);
   console.log(llm.mode === "replay" ? "Recorded AI responses\n" : `Real AI calls (${llm.mode} mode)\n`);
   const hub = openNetwork(":memory:");
+  const invited = GUESTS.filter((guest) => guests.includes(guest.displayName));
+  for (const guest of invited) welcomeOwner(hub, guest);
+  const cast = [...CAST, ...invited];
   const keys = loadKeys(
     "demo",
-    CAST.map((member) => member.displayName),
+    cast.map((member) => member.displayName),
   );
   const say = (name: string, text: string) => console.log(`${name.padEnd(8)} ${text}`);
-  const team = await joinTeam({ hub, keys, llm, say });
+  const team = await joinTeam({ hub, keys, llm, say, cast });
   for (const [id, { name }] of team.members) if (away.includes(name)) pause(hub, id, "Trying the reserve");
+  const requested = [...team.members].filter(([, m]) => guests.includes(m.name)).map(([id]) => id);
   const before = llm.calls;
-  const { jobId, status } = await runJob(team, choice);
+  const { jobId, status } = await runJob(team, { ...choice, requested });
+  if (ask) await askAll(team, jobId);
 
   console.log("\nWhat the hub decided");
   const work = jobSummary(hub, jobId);
@@ -89,11 +123,11 @@ async function main(): Promise<void> {
   if (record) process.on("exit", () => console.log(`Real AI calls this run: ${llm.calls}`));
   let ready = 0;
   const classes = record ? RECORDED_CLASSES : [chosen];
-  for (const choice of classes) if (await runClass(llm, choice)) ready++;
+  for (const choice of classes) if (await runClass(llm, choice, { ask: record })) ready++;
   if (record) {
     for (const choice of classes)
-      for (const away of AWAY)
-        if (!(await runClass(llm, choice, away))) console.log(`NOT FINISHED without ${away.join(" and ")}`);
+      for (const setup of MIXES)
+        if (!(await runClass(llm, choice, setup))) console.log(`NOT FINISHED: ${JSON.stringify(setup)}`);
     // The attacks use AI too. Anything already asked above is reused, not asked again.
     for (const run of Object.values(ATTACKS)) printResult(await run(llm));
     console.log(`\n${ready} of ${classes.length} classes finished.`);

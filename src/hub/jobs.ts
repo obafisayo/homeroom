@@ -30,8 +30,10 @@ export function loadClass(hub: Hub, job: Job): ClassData {
   };
 }
 
-/** The teacher starts a job. The Diagnoser comes from discovery, so no person chooses. */
-export function postJob(hub: Hub, input: { teacherName: string; classSeed: number; ruleName: RuleName }) {
+type NewJob = { teacherName: string; classSeed: number; ruleName: RuleName; requested?: string[] };
+
+/** The teacher starts a job. The Diagnoser comes from discovery, unless the teacher asked for one by name. */
+export function postJob(hub: Hub, input: NewJob) {
   return hub.db.transaction(() => {
     if (isStopped(hub)) throw new Refusal("NETWORK_STOPPED", "The network is stopped");
     const jobId = randomUUID();

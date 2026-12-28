@@ -24,6 +24,7 @@ const NEEDS: Record<MessageType, Permission | null> = {
   DECLINE: "submit_work",
   GET_DATA: "read_answers",
   REVIEW: null,
+  SAY: "submit_work",
 };
 
 /** Saves the message ID. Returns false if this sender has used it before. */

@@ -1,9 +1,9 @@
-import { asc } from "drizzle-orm";
+import { asc, eq } from "drizzle-orm";
 import type { Skill } from "../core/schemas";
 import { HIRE_LINE } from "../core/trust";
 import { completedJobs, trustOf } from "./agents";
 import { contractsOfJob } from "./contracts";
-import { type Agent, agents, type Hub, owners } from "./db";
+import { type Agent, agents, type Hub, jobs, owners } from "./db";
 
 export type Candidate = {
   rank: number;
@@ -12,6 +12,8 @@ export type Candidate = {
   ownerName: string;
   trust: number;
   completedJobs: number;
+  /** The teacher asked for this agent by name. */
+  requested?: true;
 };
 export type Excluded = {
   agentId: string;
@@ -38,6 +40,7 @@ export function discover(hub: Hub, { skill, jobId, excludeOwners }: Search): Dis
       .map((c) => c.workerId),
   );
 
+  const requested = hub.db.select().from(jobs).where(eq(jobs.id, jobId)).get()?.requested ?? [];
   const whyNot = (agent: Agent, trust: number): string | null => {
     if (!agent.skills.includes(skill)) return "NO_SKILL";
     if (agent.status === "paused") return "AGENT_PAUSED";
@@ -64,10 +67,13 @@ export function discover(hub: Hub, { skill, jobId, excludeOwners }: Search): Dis
         ownerName,
         trust,
         completedJobs: completedJobs(hub, agentId),
+        ...(requested.includes(agentId) ? { requested: true as const } : {}),
       });
     }
   }
-  ranked.sort((x, y) => y.trust - x.trust || x.completedJobs - y.completedJobs);
+  // The teacher's choice comes first, but only among agents that passed every rule above.
+  const asked = (agent: { requested?: true }) => Number(agent.requested ?? false);
+  ranked.sort((x, y) => asked(y) - asked(x) || y.trust - x.trust || x.completedJobs - y.completedJobs);
   return {
     ranked: ranked.map((candidate, i) => ({ rank: i + 1, ...candidate })),
     excluded,

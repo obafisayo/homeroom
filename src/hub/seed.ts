@@ -44,6 +44,37 @@ export const CAST: CastMember[] = [
   },
 ];
 
+/** Agents the teacher can invite. They join like anyone else, with a trust of 50 and an owner of their own. */
+export const GUESTS: CastMember[] = [
+  {
+    displayName: "Fern",
+    ownerName: "Birchwood School",
+    skill: "write_practice",
+    about: "Writes practice questions",
+  },
+  {
+    displayName: "Rook",
+    ownerName: "Northfield Learning",
+    skill: "check_practice",
+    about: "Reads each story without seeing the answer",
+  },
+];
+
+const hasOwner = (hub: Hub, name: string) =>
+  hub.db
+    .select()
+    .from(owners)
+    .all()
+    .some((owner) => owner.name === name);
+
+/** Guests who have been invited to this network already. */
+export const invitedGuests = (hub: Hub) => GUESTS.filter((guest) => hasOwner(hub, guest.ownerName));
+
+/** Gives a guest's owner an invite. The agent then has to join by itself. */
+export function welcomeOwner(hub: Hub, { ownerName, skill }: CastMember): void {
+  if (!hasOwner(hub, ownerName)) addOwner(hub, ownerName, [skill]);
+}
+
 /** Demo invites are easy to guess on purpose. A real operator would send a random one. */
 export const demoInvite = (ownerName: string) => `invite: ${ownerName}`;
 

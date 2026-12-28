@@ -3,6 +3,7 @@ import canonicalize from "canonicalize";
 import { z } from "zod";
 import { permitSchema } from "./permit";
 import { skillSchema } from "./schemas";
+import { MAX_SAY } from "./talk";
 
 export const MAX_BODY_BYTES = 64 * 1024;
 const id = z.string().min(1).max(64);
@@ -36,6 +37,8 @@ const bodies = {
     stars: z.number().int().min(1).max(5),
     text: z.string().max(500),
   }),
+  /** An answer to a question from the teacher. It never changes trust, a contract or a verdict. */
+  SAY: z.strictObject({ contractId: id, askId: id, text: z.string().trim().min(1).max(MAX_SAY) }),
 };
 
 /** Strict, so nobody can add a field that the signature check would not see. */
@@ -60,6 +63,7 @@ export const envelopeSchema = z.discriminatedUnion("type", [
   message("SUBMIT"),
   message("DECLINE"),
   message("REVIEW"),
+  message("SAY"),
 ]);
 
 export type Envelope = z.infer<typeof envelopeSchema>;

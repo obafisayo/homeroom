@@ -33,7 +33,7 @@ function PracticeQuestion({ question, number }: { question: Question; number: nu
 }
 
 /** The finished questions, the teacher's decision, and then who should get them. */
-export function Practice({ job, stopped }: { job: JobView; stopped: boolean }) {
+export function Practice({ job, stopped, ask }: { job: JobView; stopped: boolean; ask: () => void }) {
   const [problem, setProblem] = useState<string | null>(null);
   const { practice, approval, practiceGroup } = job;
   const approve = async () => {
@@ -47,9 +47,16 @@ export function Practice({ job, stopped }: { job: JobView; stopped: boolean }) {
       aria-labelledby="practice-title"
       className="scroll-mt-6 outline-none"
     >
-      <h2 id="practice-title" className="text-section font-bold">
-        Practice questions
-      </h2>
+      <div className="flex items-baseline justify-between gap-4">
+        <h2 id="practice-title" className="text-section font-bold">
+          Practice questions
+        </h2>
+        {practice.length > 0 && (
+          <button type="button" className="link" onClick={ask}>
+            Ask for a hint
+          </button>
+        )}
+      </div>
       {practice.length === 0 ? (
         <p className="mt-1 text-quiet">
           {job.status === "open"

@@ -11,6 +11,7 @@ import { getJob } from "./jobs";
 import { settleSubmission } from "./judge";
 import { Refusal } from "./log";
 import { addReview } from "./reviews";
+import { sayToTeacher } from "./talk";
 import { buildWork, pendingPractice } from "./work";
 
 /** `why` goes in the log. `data` goes back to the agent. */
@@ -148,5 +149,7 @@ export function runAction(hub: Hub, message: Envelope): ActionResult {
         data: addReview(hub, message.keyId, message.body),
         why: "Left a review",
       };
+    case "SAY":
+      return { data: sayToTeacher(hub, message.keyId, message.body), why: "Answered the teacher" };
   }
 }

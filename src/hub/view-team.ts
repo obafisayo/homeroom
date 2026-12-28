@@ -32,6 +32,7 @@ export function whyChosen({ ranked, excluded }: Discovery, workerId: string): st
   const mine = ranked.find((c) => c.agentId === workerId);
   if (!mine) return "";
   if (mine.rank !== 1) return `ranked ${mine.rank} of ${ranked.length}`;
+  if (mine.requested) return "you asked for it";
   const next = ranked[1];
   if (!next)
     return excluded.every((c) => c.reasonCode === "NO_SKILL")

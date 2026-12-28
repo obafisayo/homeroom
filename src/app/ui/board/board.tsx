@@ -4,17 +4,27 @@ import { type PointerEvent, type ReactNode, useEffect, useLayoutEffect, useRef, 
 import { Ink } from "./ink";
 import { useMarks } from "./marks";
 import { StickyNotes } from "./notes";
+import { Panel, type PanelName } from "./panel";
 import { type Tool, Tray } from "./tray";
 
 const LEAST = 0.3;
 const MOST = 2;
 const clamp = (zoom: number) => Math.min(MOST, Math.max(LEAST, zoom));
 
+type Props = {
+  classNumber: number;
+  panel: PanelName | null;
+  openPanel: (name: PanelName | null) => void;
+  /** What the open panel shows. */
+  side: ReactNode;
+  children: ReactNode;
+};
+
 /**
  * The whiteboard. It is an ordinary scrolling area with an ordinary page inside, so the keyboard, screen readers
  * and links to a section all work. On a phone it has no zoom and no pens, and the page inside is a list.
  */
-export function Board({ classNumber, children }: { classNumber: number; children: ReactNode }) {
+export function Board({ classNumber, panel, openPanel, side, children }: Props) {
   const view = useRef<HTMLElement>(null);
   const world = useRef<HTMLDivElement>(null);
   const [tool, setTool] = useState<Tool>("select");
@@ -99,30 +109,37 @@ export function Board({ classNumber, children }: { classNumber: number; children
   };
   return (
     <div className="board flex min-h-0 grow flex-col md:border-[10px] md:border-b-0 md:border-metal">
-      <section
-        ref={view}
-        aria-label="Whiteboard"
-        // biome-ignore lint/a11y/noNoninteractiveTabindex: a scrolling area must be reachable by keyboard
-        tabIndex={0}
-        className="relative min-h-0 grow md:overflow-auto"
-        onPointerDown={down}
-        onPointerMove={move}
-        onPointerUp={release}
-        onPointerCancel={release}
-      >
-        <div
-          ref={world}
-          data-board
-          style={{ "--zoom": zoom } as React.CSSProperties}
-          className="board-world relative grid gap-y-10 md:w-max md:items-start md:gap-x-20 md:p-10"
+      <div className="flex min-h-0 grow">
+        <section
+          ref={view}
+          aria-label="Whiteboard"
+          // biome-ignore lint/a11y/noNoninteractiveTabindex: a scrolling area must be reachable by keyboard
+          tabIndex={0}
+          className="relative min-h-0 min-w-0 grow md:overflow-auto"
+          onPointerDown={down}
+          onPointerMove={move}
+          onPointerUp={release}
+          onPointerCancel={release}
         >
-          {children}
-          <Ink tool={tool} zoom={zoom} marks={marks} change={change} />
-          <StickyNotes zoom={zoom} marks={marks} change={change} />
-        </div>
-      </section>
+          <div
+            ref={world}
+            data-board
+            style={{ "--zoom": zoom } as React.CSSProperties}
+            className="board-world relative grid gap-y-10 md:w-max md:items-start md:gap-x-20 md:p-10"
+          >
+            {children}
+            <Ink tool={tool} zoom={zoom} marks={marks} change={change} />
+            <StickyNotes zoom={zoom} marks={marks} change={change} />
+          </div>
+        </section>
+        {panel && (
+          <Panel name={panel} close={() => openPanel(null)}>
+            {side}
+          </Panel>
+        )}
+      </div>
       <Tray
-        {...{ tool, addNote, undo, canUndo, zoom, fit }}
+        {...{ tool, addNote, undo, canUndo, zoom, fit, panel, openPanel }}
         pick={setTool}
         zoomBy={(factor) => zoomTo(zoom * factor)}
       />
